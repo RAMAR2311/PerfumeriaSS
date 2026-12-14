@@ -53,7 +53,7 @@
                         {% for maneo in activos %}
                         <tr>
                             <td class="ps-4 text-center fw-bolder fs-5 text-brand-blue">{{ maneo.cantidad }}</td>
-                            <td class="text-center fw-bold text-success">${{ '{:,.0f}'.format(maneo.cantidad * (maneo.valor_fijo if maneo.valor_fijo else (maneo.variante.precio_sugerido if maneo.variante else maneo.producto.precio_sugerido))) }}</td>
+                            <td class="text-center fw-bold text-success">${{ '{:,.0f}'.format(maneo.cantidad * (maneo.valor_fijo if maneo.valor_fijo is not none else (maneo.variante.precio_minimo if maneo.variante and maneo.variante.precio_minimo is not none else maneo.producto.precio_minimo))) }}</td>
                             <td class="fw-bold text-brand-black">{{ maneo.local_vecino }}</td>
                             <td>
                                 <div class="fw-bold">{{ maneo.producto.nombre }} {% if maneo.variante %}<span class="text-muted small">({{ maneo.variante.nombre_variante }})</span>{% endif %}</div>
@@ -97,8 +97,8 @@
                                                     </p>
                                                     <div class="mb-3">
                                                         <label class="form-label fw-bold small text-muted">Precio Unitario de Venta ($)</label>
-                                                        <input type="number" step="1" min="0" class="form-control" name="precio_unidad" value="{{ "%.0f"|format(maneo.valor_fijo) if maneo.valor_fijo else "%.0f"|format((maneo.variante.precio_sugerido if maneo.variante else maneo.producto.precio_sugerido)|float) }}" required>
-                                                        <small class="text-muted d-block mt-1">Precio Mínimo permitido: ${{ "{:,.0f}".format(maneo.producto.precio_minimo) }}</small>
+                                                        <input type="number" step="1" min="{{ [maneo.producto.precio_costo|float, (maneo.producto.precio_minimo|float) - 30000]|max|int }}" class="form-control" name="precio_unidad" value="{{ "%.0f"|format(maneo.valor_fijo) if maneo.valor_fijo is not none else "%.0f"|format((maneo.variante.precio_minimo if maneo.variante and maneo.variante.precio_minimo is not none else maneo.producto.precio_minimo)|float) }}" required>
+                                                        <small class="text-muted d-block mt-1">Precio Maneo: ${{ "{:,.0f}".format(maneo.producto.precio_minimo) }} · Piso máx. (-$30k / Costo): ${{ "{:,.0f}".format([maneo.producto.precio_costo|float, (maneo.producto.precio_minimo|float) - 30000]|max) }}</small>
                                                     </div>
                                                     <div class="mb-3">
                                                         <label class="form-label fw-bold small text-muted">Método de Pago</label>
@@ -153,7 +153,7 @@
                         {% for maneo in historial %}
                         <tr>
                             <td class="ps-4 text-center fw-bold">{{ maneo.cantidad }}</td>
-                            <td class="text-center fw-bold text-success">${{ '{:,.0f}'.format(maneo.cantidad * (maneo.valor_fijo if maneo.valor_fijo else (maneo.variante.precio_sugerido if maneo.variante else maneo.producto.precio_sugerido))) }}</td>
+                            <td class="text-center fw-bold text-success">${{ '{:,.0f}'.format(maneo.cantidad * (maneo.valor_fijo if maneo.valor_fijo is not none else (maneo.variante.precio_minimo if maneo.variante and maneo.variante.precio_minimo is not none else maneo.producto.precio_minimo))) }}</td>
                             <td class="fw-bold text-brand-black">{{ maneo.local_vecino }}</td>
                             <td class="text-muted">
                                 <div class="fw-bold text-brand-black">{{ maneo.producto.nombre }}</div>
@@ -214,9 +214,17 @@
                         <label class="form-label fw-bold text-muted small text-brand-pink">Seleccione la Subcategoría *</label>
                         <select name="variant_id" id="variantesManeoSelect" class="form-select border-brand-pink"></select>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-bold text-muted small">Cantidad a prestar *</label>
-                        <input type="number" name="cantidad" class="form-control" min="1" value="1" required>
+                    <div class="row g-2 mb-3">
+                        <div class="col-5">
+                            <label class="form-label fw-bold text-muted small">Cantidad a prestar *</label>
+                            <input type="number" name="cantidad" class="form-control" min="1" value="1" required>
+                        </div>
+                        <div class="col-7">
+                            <label class="form-label fw-bold text-muted small">Precio Maneo ($) *</label>
+                            <input type="hidden" name="product_id" id="maneoProductId">
+                            <input type="number" name="valor_fijo" id="maneoValorFijo" class="form-control fw-bold" step="100" min="0" required placeholder="Se precarga automático">
+                            <small class="text-muted d-block mt-1" id="maneoPrecioHint"></small>
+                        </div>
                     </div>
                 </div>
                 <div class="modal-footer border-top-0 pt-0">
@@ -285,14 +293,26 @@
 
                         btn.innerHTML = `
                             <div>
-                                <div class="fw-bold">${p.nombre}</div>
-                                <small class="text-muted">${p.sku}</small>
+                                <div class="fw-bold">${p.nombre} ${p.socio_nombre ? `<span class="badge bg-secondary ms-1">${p.socio_nombre}</span>` : ''}</div>
+                                <small class="text-muted">${p.sku} · Maneo: $${Number(p.precio_minimo || 0).toLocaleString('es-CO')}</small>
                             </div>
                             ${stockBadge}
                         `;
                         
                         btn.addEventListener('click', () => {
                             maneoSkuInput.value = p.sku;
+                            const pidEl = document.getElementById('maneoProductId');
+                            if (pidEl) pidEl.value = p.id;
+                            const vfEl = document.getElementById('maneoValorFijo');
+                            const hintEl = document.getElementById('maneoPrecioHint');
+                            if (vfEl) {
+                                const minP = Math.round(p.precio_minimo || 0);
+                                const costoP = Math.round(p.precio_costo || 0);
+                                const pisoP = Math.max(costoP, minP - 30000);
+                                vfEl.value = minP;
+                                vfEl.min = pisoP;
+                                if (hintEl) hintEl.textContent = `Mínimo/Maneo: $${minP.toLocaleString('es-CO')} · Piso: $${pisoP.toLocaleString('es-CO')}`;
+                            }
                             maneoAutocompleteResults.style.display = 'none';
                             checkSku(); // Autodisparar la búsqueda exacta
                         });
@@ -329,6 +349,18 @@
             .then(data => {
                 maneoSkuStatus.textContent = "✓ Producto: " + data.nombre;
                 maneoSkuStatus.className = "text-success d-block mt-1 fw-bold";
+                const pidEl = document.getElementById('maneoProductId');
+                if (pidEl && !pidEl.value) pidEl.value = data.id;
+                const vfEl = document.getElementById('maneoValorFijo');
+                const hintEl = document.getElementById('maneoPrecioHint');
+                if (vfEl && !vfEl.value) {
+                    const minP = Math.round(data.precio_minimo || 0);
+                    const costoP = Math.round(data.precio_costo || 0);
+                    const pisoP = Math.max(costoP, minP - 30000);
+                    vfEl.value = minP;
+                    vfEl.min = pisoP;
+                    if (hintEl) hintEl.textContent = `Mínimo/Maneo: $${minP.toLocaleString('es-CO')} · Piso: $${pisoP.toLocaleString('es-CO')}`;
+                }
                 
                 if(data.variantes && data.variantes.length > 0) {
                     variantesManeoSelect.innerHTML = '';

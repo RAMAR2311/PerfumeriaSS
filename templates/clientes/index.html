@@ -1,216 +1,264 @@
 {% extends "base.html" %}
 
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --btq-bg: #F1EFEA;
+        --btq-ivory: #F8F7F4;
+        --btq-surface: #FFFFFF;
+        --btq-border: #E6E2D8;
+        --btq-gold-border: #C8A96E;
+        --btq-charcoal: #18181B;
+        --btq-muted: #6B6860;
+        --btq-gold: #B69354;
+        --btq-gold-light: #E5C158;
+        --btq-gold-gradient: linear-gradient(90deg, #D4AF37, #F3E5AB, #B69354);
+        --btq-emerald: #1F4E3D;
+        --btq-crimson: #8B2635;
+        --btq-shadow: 0 12px 30px -12px rgba(24, 24, 27, 0.1), 0 4px 12px -4px rgba(182, 147, 84, 0.1);
+    }
+
+    body, .content-wrapper, main {
+        background-color: var(--btq-bg) !important;
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .btq-serif { font-family: 'Playfair Display', Georgia, serif; }
+    .btq-eyebrow {
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--btq-muted);
+    }
+
+    .btq-card {
+        background: linear-gradient(180deg, #FFFFFF 0%, #FAF8F3 100%) !important;
+        border: 1px solid var(--btq-border) !important;
+        border-radius: 10px !important;
+        box-shadow: var(--btq-shadow) !important;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btq-kpi-dark {
+        background: linear-gradient(145deg, #18181B 0%, #27272A 100%) !important;
+        border: 1px solid #32323A !important;
+        border-radius: 10px !important;
+        box-shadow: var(--btq-shadow) !important;
+        color: var(--btq-ivory) !important;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btq-kpi-dark::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0; height: 3px;
+        background: var(--btq-gold-gradient);
+    }
+
+    .btq-gold-text-grad {
+        background: linear-gradient(135deg, #F3E5AB 0%, #E5C158 50%, #B69354 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .btq-btn-primary {
+        background-color: var(--btq-charcoal) !important;
+        color: var(--btq-ivory) !important;
+        border: 1px solid var(--btq-gold) !important;
+        border-radius: 8px !important;
+        font-weight: 600;
+        font-size: 0.85rem;
+        padding: 9px 18px;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .btq-btn-primary:hover {
+        background-color: #27272A !important;
+        color: #FFFFFF !important;
+        transform: translateY(-1px);
+    }
+
+    .btq-filter-pill {
+        border-radius: 6px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        padding: 6px 14px;
+        border: 1px solid var(--btq-border);
+        background-color: var(--btq-ivory);
+        color: var(--btq-charcoal);
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .btq-filter-pill.active {
+        background-color: var(--btq-charcoal);
+        border-color: var(--btq-charcoal);
+        color: var(--btq-ivory);
+    }
+
+    .btq-table thead th {
+        background-color: var(--btq-ivory) !important;
+        color: var(--btq-muted) !important;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        border-bottom: 1px solid var(--btq-border) !important;
+        padding-top: 14px;
+        padding-bottom: 14px;
+    }
+
+    .btq-table tbody td {
+        border-bottom: 1px solid #EFECE4 !important;
+        padding-top: 14px;
+        padding-bottom: 14px;
+        vertical-align: middle;
+    }
+
+    .btq-table tbody tr:hover {
+        background-color: #FAF8F3 !important;
+    }
+
+    .btq-badge-debt {
+        background-color: #FEF2F2;
+        border: 1px solid #FECACA;
+        color: #991B1B;
+        font-weight: 700;
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-size: 0.82rem;
+    }
+
+    .btq-badge-ok {
+        background-color: #ECFDF5;
+        border: 1px solid #A7F3D0;
+        color: #065F46;
+        font-weight: 600;
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-size: 0.78rem;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4 pb-3 pt-2" style="border-bottom: 1px solid var(--btq-border);">
     <div>
-        <h2 class="fw-bold text-brand-black m-0 font-orbitron">
-            <i class="fa-solid fa-users-line text-brand-blue me-2"></i>Directorio de Locales Maneos
-        </h2>
-        <p class="text-muted small m-0 mt-1">Cuentas corrientes, préstamos de mercancía y control de saldos por local comercial.</p>
+        <div class="btq-eyebrow mb-1" style="color: var(--btq-gold);">Perfumería SS · Cuentas por Cobrar</div>
+        <h1 class="btq-serif fw-bold mb-0" style="font-size: 2rem; color: var(--btq-charcoal);">Directorio de Clientes y Cartera</h1>
     </div>
-    <div class="d-flex gap-2 flex-wrap">
-        <a href="{{ url_for('maneos_bp.index') }}" class="btn btn-outline-secondary rounded-pill px-3 fw-semibold">
-            <i class="fa-solid fa-handshake me-1 text-brand-blue"></i> Módulo Maneos
-        </a>
-        <a href="{{ url_for('clientes_bp.nuevo') }}" class="btn btn-blue rounded-pill px-4 fw-bold shadow-sm">
-            <i class="fa-solid fa-plus me-1"></i> Nuevo Local Maneo
-        </a>
-    </div>
+    <a href="{{ url_for('clientes_bp.nuevo') }}" class="btq-btn-primary d-inline-flex align-items-center">
+        <i class="fa-solid fa-user-plus me-2" style="color: var(--btq-gold-light);"></i> Nuevo Cliente
+    </a>
 </div>
 
-<!-- Tarjetas KPI Resumen -->
+<!-- 3 KPIs Superiores -->
 <div class="row g-3 mb-4">
-    <div class="col-6 col-lg-3">
-        <div class="card card-custom p-3 bg-white border-0 shadow-sm h-100">
-            <div class="d-flex align-items-center">
-                <div class="rounded-circle p-3 bg-primary bg-opacity-10 text-primary me-3" style="width: 48px; height: 48px; display:flex; align-items:center; justify-content:center;">
-                    <i class="fa-solid fa-store fs-5"></i>
-                </div>
-                <div>
-                    <span class="text-muted small fw-bold text-uppercase d-block" style="font-size: 0.72rem;">Locales Registrados</span>
-                    <h4 class="fw-bold text-brand-black m-0">{{ total_clientes }}</h4>
-                </div>
-            </div>
+    <div class="col-12 col-md-4">
+        <div class="btq-card h-100 p-4">
+            <span class="btq-eyebrow d-block mb-1">Total Clientes</span>
+            <h2 class="btq-serif fw-bold mb-1" style="font-size: 2rem; color: var(--btq-charcoal);">{{ total_clientes }}</h2>
+            <small style="color: var(--btq-muted);">Clientes activos en directorio</small>
         </div>
     </div>
-    <div class="col-6 col-lg-3">
-        <div class="card card-custom p-3 bg-white border-0 shadow-sm h-100">
-            <div class="d-flex align-items-center">
-                <div class="rounded-circle p-3 bg-danger bg-opacity-10 text-danger me-3" style="width: 48px; height: 48px; display:flex; align-items:center; justify-content:center;">
-                    <i class="fa-solid fa-hand-holding-dollar fs-5"></i>
-                </div>
-                <div>
-                    <span class="text-muted small fw-bold text-uppercase d-block" style="font-size: 0.72rem;">Saldo en la Calle</span>
-                    <h4 class="fw-bold text-danger m-0">${{ '{:,.0f}'.format(total_saldo_calle) }}</h4>
-                </div>
-            </div>
+
+    <div class="col-12 col-md-4">
+        <div class="btq-kpi-dark h-100 p-4">
+            <span class="btq-eyebrow d-block mb-1" style="color: rgba(248, 247, 244, 0.72);">Cartera Total por Cobrar</span>
+            <h2 class="btq-serif fw-bold mb-1 btq-gold-text-grad" style="font-size: 2rem;">${{ (cartera_total_cobrar)|cop }}</h2>
+            <small style="color: rgba(248, 247, 244, 0.72);">Saldo pendiente en créditos</small>
         </div>
     </div>
-    <div class="col-6 col-lg-3">
-        <div class="card card-custom p-3 bg-white border-0 shadow-sm h-100">
-            <div class="d-flex align-items-center">
-                <div class="rounded-circle p-3 bg-warning bg-opacity-10 text-warning me-3" style="width: 48px; height: 48px; display:flex; align-items:center; justify-content:center;">
-                    <i class="fa-solid fa-boxes-stacked fs-5"></i>
-                </div>
-                <div>
-                    <span class="text-muted small fw-bold text-uppercase d-block" style="font-size: 0.72rem;">Unidades Prestadas</span>
-                    <h4 class="fw-bold text-brand-black m-0">{{ total_unidades_calle }} <small class="text-muted fw-normal fs-6">uds</small></h4>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-6 col-lg-3">
-        <div class="card card-custom p-3 bg-white border-0 shadow-sm h-100">
-            <div class="d-flex align-items-center">
-                <div class="rounded-circle p-3 bg-info bg-opacity-10 text-info me-3" style="width: 48px; height: 48px; display:flex; align-items:center; justify-content:center;">
-                    <i class="fa-solid fa-triangle-exclamation fs-5"></i>
-                </div>
-                <div>
-                    <span class="text-muted small fw-bold text-uppercase d-block" style="font-size: 0.72rem;">Con Deuda Activa</span>
-                    <h4 class="fw-bold text-brand-black m-0">{{ clientes_con_deuda_count }} <small class="text-muted fw-normal fs-6">locales</small></h4>
-                </div>
-            </div>
+
+    <div class="col-12 col-md-4">
+        <div class="btq-card h-100 p-4">
+            <span class="btq-eyebrow d-block mb-1">Clientes con Saldo Pendiente</span>
+            <h2 class="btq-serif fw-bold mb-1" style="font-size: 2rem; color: {% if clientes_con_deuda_count > 0 %}var(--btq-crimson){% else %}var(--btq-emerald){% endif %};">{{ clientes_con_deuda_count }}</h2>
+            <small style="color: var(--btq-muted);">Cuentas activas por recaudar</small>
         </div>
     </div>
 </div>
 
 <!-- Filtros y Buscador -->
-<div class="card card-custom p-3 mb-4 border-0 shadow-sm bg-white">
-    <div class="row align-items-center g-3">
-        <div class="col-md-6 col-lg-7">
-            <form method="GET" action="{{ url_for('clientes_bp.index') }}" class="m-0">
-                <div class="input-group rounded-pill border bg-white overflow-hidden shadow-sm">
-                    <span class="input-group-text bg-white border-0 ps-3 text-muted">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                    </span>
-                    <input type="text" 
-                           name="q" 
-                           class="form-control border-0 bg-white shadow-none ps-2" 
-                           placeholder="Buscar por Nombre, Local, Contacto o Teléfono..." 
-                           value="{{ q or '' }}">
-                    {% if q %}
-                    <a href="{{ url_for('clientes_bp.index') }}" class="btn btn-light border-0 px-3 text-muted" title="Limpiar búsqueda">
-                        <i class="fa-solid fa-xmark"></i>
-                    </a>
-                    {% endif %}
-                    <input type="hidden" name="filtro" value="{{ filtro }}">
-                    <button type="submit" class="btn btn-blue px-4 fw-bold">Buscar</button>
-                </div>
-            </form>
+<div class="btq-card p-3 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <a href="{{ url_for('clientes_bp.index', filtro='todos', q=q) }}" class="btq-filter-pill {% if filtro == 'todos' %}active{% endif %}">Todos</a>
+            <a href="{{ url_for('clientes_bp.index', filtro='con_deuda', q=q) }}" class="btq-filter-pill {% if filtro == 'con_deuda' %}active{% endif %}">Con Deuda</a>
+            <a href="{{ url_for('clientes_bp.index', filtro='al_dia', q=q) }}" class="btq-filter-pill {% if filtro == 'al_dia' %}active{% endif %}">Al Día</a>
         </div>
-        <div class="col-md-6 col-lg-5 text-md-end">
-            <div class="btn-group btn-group-sm rounded-pill p-1 bg-light border shadow-sm" role="group">
-                <a href="{{ url_for('clientes_bp.index', q=q, filtro='todos') }}" class="btn rounded-pill px-3 fw-bold {% if filtro == 'todos' %}btn-blue text-white{% else %}text-muted{% endif %}">
-                    Todos ({{ total_clientes }})
-                </a>
-                <a href="{{ url_for('clientes_bp.index', q=q, filtro='con_deuda') }}" class="btn rounded-pill px-3 fw-bold {% if filtro == 'con_deuda' %}btn-danger text-white{% else %}text-muted{% endif %}">
-                    Con Deuda ({{ clientes_con_deuda_count }})
-                </a>
-                <a href="{{ url_for('clientes_bp.index', q=q, filtro='al_dia') }}" class="btn rounded-pill px-3 fw-bold {% if filtro == 'al_dia' %}btn-success text-white{% else %}text-muted{% endif %}">
-                    Al Día
-                </a>
-            </div>
-        </div>
+
+        <form method="GET" action="{{ url_for('clientes_bp.index') }}" class="d-flex gap-2 flex-grow-1" style="max-width: 420px;">
+            <input type="hidden" name="filtro" value="{{ filtro }}">
+            <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Buscar por nombre o teléfono..." style="background-color: var(--btq-ivory); border-color: var(--btq-border);">
+            <button type="submit" class="btn btn-sm px-3 fw-semibold" style="background-color: var(--btq-charcoal); color: var(--btq-ivory);">Buscar</button>
+        </form>
     </div>
 </div>
 
 <!-- Tabla de Clientes -->
-<div class="card card-custom p-0 overflow-hidden border-0 shadow-sm bg-white">
+<div class="btq-card p-0">
     <div class="table-responsive">
-        <table class="table table-hover table-custom mb-0 align-middle">
-            <thead class="bg-light">
+        <table class="table btq-table mb-0">
+            <thead>
                 <tr>
-                    <th class="ps-4">LOCAL / PERSONA</th>
-                    <th>CONTACTO & TELÉFONO</th>
-                    <th class="text-center">MANEOS ACTIVOS</th>
-                    <th class="text-end">SALDO PENDIENTE</th>
-                    <th class="text-center pe-4" width="260">ACCIONES</th>
+                    <th class="ps-4">Cliente</th>
+                    <th>Teléfono / WhatsApp</th>
+                    <th class="text-end">Total Comprado</th>
+                    <th class="text-end">Total Abonado</th>
+                    <th class="text-end">Saldo Pendiente</th>
+                    <th class="text-end pe-4">Acciones</th>
                 </tr>
             </thead>
             <tbody>
                 {% for c in clientes %}
+                {% set saldo = c.saldo_credito_pendiente %}
                 <tr>
                     <td class="ps-4">
-                        <div class="d-flex align-items-center">
-                            <div class="rounded-circle bg-light border me-3 d-flex align-items-center justify-content-center text-brand-blue fw-bold" style="width: 40px; height: 40px;">
-                                <i class="fa-solid fa-store"></i>
-                            </div>
-                            <div>
-                                <a href="{{ url_for('clientes_bp.estado_cuenta', id=c.id) }}" class="fw-bold text-brand-black text-decoration-none hover-primary" style="font-size: 1rem;">
-                                    {{ c.nombre_o_razon_social }}
-                                </a>
-                                <div class="small text-muted">
-                                    {% if c.local_numero %}
-                                        <span class="badge bg-light text-dark border me-1"><i class="fa-solid fa-location-dot me-1 text-danger"></i>{{ c.local_numero }}</span>
-                                    {% endif %}
-                                    {% if c.documento_o_nit %}
-                                        <span class="text-muted">NIT/CC: {{ c.documento_o_nit }}</span>
-                                    {% endif %}
-                                </div>
-                            </div>
-                        </div>
+                        <div class="fw-bold" style="color: var(--btq-charcoal);">{{ c.nombre }}</div>
+                        {% if c.documento %}
+                        <small class="text-muted">Doc: {{ c.documento }}</small>
+                        {% endif %}
                     </td>
                     <td>
-                        {% if c.contacto_persona %}
-                            <div class="fw-semibold text-brand-black small"><i class="fa-solid fa-user me-1 text-muted"></i>{{ c.contacto_persona }}</div>
-                        {% endif %}
                         {% if c.telefono %}
-                            <div class="small mt-1">
-                                <a href="https://wa.me/{{ c.telefono|replace(' ', '')|replace('-', '')|replace('+', '') }}" target="_blank" class="btn btn-sm btn-outline-success rounded-pill px-2 py-0" style="font-size: 0.78rem;" title="Chatear por WhatsApp">
-                                    <i class="fa-brands fa-whatsapp me-1"></i>{{ c.telefono }}
-                                </a>
-                            </div>
+                        {% set tel_digits = c.telefono|replace(' ', '')|replace('-', '')|replace('+', '') %}
+                        <a href="https://wa.me/{% if not tel_digits.startswith('57') and tel_digits|length == 10 %}57{% endif %}{{ tel_digits }}" target="_blank" class="btn btn-sm btn-outline-success rounded-2 px-2 py-1" style="font-size: 0.78rem;">
+                            <i class="fa-brands fa-whatsapp me-1"></i>{{ c.telefono }}
+                        </a>
                         {% else %}
-                            <span class="text-muted small">Sin teléfono</span>
+                        <span class="text-muted small">—</span>
                         {% endif %}
                     </td>
-                    <td class="text-center">
-                        {% if c.unidades_maneos_pendientes > 0 %}
-                            <span class="badge bg-warning text-dark border border-warning rounded-pill px-3 py-1 fw-bold">
-                                <i class="fa-solid fa-handshake me-1"></i>{{ c.maneos_activos|length }} registros ({{ c.unidades_maneos_pendientes }} uds)
-                            </span>
-                        {% else %}
-                            <span class="badge bg-light text-muted border rounded-pill px-3 py-1">
-                                Sin pendientes
-                            </span>
-                        {% endif %}
-                    </td>
+                    <td class="text-end fw-semibold" style="color: var(--btq-charcoal);">${{ (c.total_comprado_pos)|cop }}</td>
+                    <td class="text-end fw-semibold" style="color: var(--btq-emerald);">${{ (c.total_abonado_pos)|cop }}</td>
                     <td class="text-end">
-                        {% if c.saldo_maneos_pendiente > 0 %}
-                            <div class="fw-bolder text-danger fs-6">${{ '{:,.0f}'.format(c.saldo_maneos_pendiente) }}</div>
-                            <small class="text-danger opacity-75" style="font-size: 0.72rem;">Por cobrar</small>
+                        {% if saldo > 0 %}
+                        <span class="btq-badge-debt">${{ (saldo)|cop }}</span>
                         {% else %}
-                            <div class="fw-bold text-success"><i class="fa-solid fa-circle-check me-1"></i>$0</div>
-                            <small class="text-muted" style="font-size: 0.72rem;">Al día</small>
+                        <span class="btq-badge-ok">Al día</span>
                         {% endif %}
                     </td>
-                    <td class="text-center pe-4">
-                        <div class="d-flex justify-content-center gap-1">
-                            <a href="{{ url_for('clientes_bp.estado_cuenta', id=c.id) }}" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold shadow-sm" title="Ver Estado de Cuenta Completo">
-                                <i class="fa-solid fa-file-invoice-dollar me-1"></i> Estado Cuenta
-                            </a>
-                            <a href="{{ url_for('clientes_bp.editar', id=c.id) }}" class="btn btn-sm btn-light border text-secondary rounded-pill px-2" title="Editar Local">
-                                <i class="fa-solid fa-pen"></i>
-                            </a>
-                            {% if c.saldo_maneos_pendiente == 0 and c.maneos_activos|length == 0 %}
-                            <form method="POST" action="{{ url_for('clientes_bp.eliminar', id=c.id) }}" class="d-inline" onsubmit="return confirm('¿Seguro que deseas eliminar este cliente/local?');">
-                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                <button type="submit" class="btn btn-sm btn-light border text-danger rounded-pill px-2" title="Eliminar">
-                                    <i class="fa-solid fa-trash"></i>
-                                </button>
-                            </form>
-                            {% endif %}
-                        </div>
+                    <td class="text-end pe-4 text-nowrap">
+                        <a href="{{ url_for('clientes_bp.perfil', id=c.id) }}" class="btn btn-sm fw-semibold px-3" style="background-color: var(--btq-charcoal); color: var(--btq-ivory); border-radius: 6px;">
+                            Ver Historial
+                        </a>
                     </td>
                 </tr>
                 {% else %}
                 <tr>
-                    <td colspan="5" class="text-center py-5 text-muted">
-                        <i class="fa-solid fa-users-slash fs-1 mb-3 text-muted opacity-50"></i>
-                        <p class="mb-2 fw-semibold">No se encontraron clientes o locales registrados.</p>
-                        <a href="{{ url_for('clientes_bp.nuevo') }}" class="btn btn-sm btn-blue rounded-pill px-3">
-                            <i class="fa-solid fa-plus me-1"></i> Registrar Primer Local
-                        </a>
+                    <td colspan="6" class="text-center py-5 text-muted">
+                        <i class="fa-solid fa-users fs-2 mb-2" style="color: var(--btq-gold);"></i>
+                        <p class="mb-0">No se encontraron clientes con los filtros actuales.</p>
                     </td>
                 </tr>
                 {% endfor %}

@@ -239,7 +239,24 @@ def create_app():
                 'nequi_num': '3505422186'
             }
 
-        return dict(pago_servidor=pago_servidor)
+        ventas_cruzadas_pendientes = []
+        try:
+            if current_user.is_authenticated:
+                from models import SaleDetail, Sale
+                q_cruz = SaleDetail.query.join(Sale).filter(
+                    SaleDetail.es_venta_cruzada.is_(True),
+                    SaleDetail.notificacion_vista.is_(False)
+                )
+                if getattr(current_user, 'socio_id', None):
+                    q_cruz = q_cruz.filter(SaleDetail.socio_id == current_user.socio_id)
+                ventas_cruzadas_pendientes = q_cruz.order_by(Sale.fecha_venta.desc()).limit(20).all()
+        except Exception:
+            ventas_cruzadas_pendientes = []
+
+        return dict(
+            pago_servidor=pago_servidor,
+            ventas_cruzadas_pendientes=ventas_cruzadas_pendientes
+        )
 
 
     @app.template_filter('cop')
@@ -302,12 +319,13 @@ if __name__ == '__main__':
     
     # ---------------- LÓGICA DE INICIALIZACIÓN ----------------
     with app.app_context():
-        from models import db, User, seed_initial_socios
+        from models import db, User, seed_initial_socios, seed_initial_profiles
         from werkzeug.security import generate_password_hash
         
         # Aseguramos que las tablas existan sin romper migraciones
         db.create_all()
         seed_initial_socios()
+        seed_initial_profiles()
         
         # Crear la carpeta de imágenes si no existe
         os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)

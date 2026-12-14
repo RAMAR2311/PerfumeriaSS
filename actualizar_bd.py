@@ -1,5 +1,5 @@
 from app import create_app
-from models import db, seed_initial_socios
+from models import db, seed_initial_socios, seed_initial_profiles
 
 def main():
     app = create_app()
@@ -34,6 +34,18 @@ def main():
             ("sale_details", "socio_id", "INTEGER"),
             ("sale_details", "costo_unitario", "NUMERIC(10, 2) DEFAULT 0.00"),
             ("expenses", "socio_id", "INTEGER"),
+            ("clientes", "activo", "BOOLEAN DEFAULT TRUE"),
+            ("sales", "cliente_id", "INTEGER"),
+            ("sales", "es_credito", "BOOLEAN DEFAULT FALSE"),
+            ("sales", "monto_abonado", "NUMERIC(10, 2) DEFAULT 0.00"),
+            ("sales", "saldo_pendiente", "NUMERIC(10, 2) DEFAULT 0.00"),
+            ("sales", "estado_pago", "VARCHAR(30) DEFAULT 'pagado'"),
+            ("users", "socio_id", "INTEGER"),
+            ("sale_details", "socio_vendedor_id", "INTEGER"),
+            ("sale_details", "es_venta_cruzada", "BOOLEAN DEFAULT FALSE"),
+            ("sale_details", "utilidad_dueno", "NUMERIC(10, 2) DEFAULT 0.00"),
+            ("sale_details", "utilidad_vendedor", "NUMERIC(10, 2) DEFAULT 0.00"),
+            ("sale_details", "notificacion_vista", "BOOLEAN DEFAULT FALSE"),
         ]
 
         for tabla, col, tipo in columnas_pg:
@@ -121,6 +133,21 @@ def main():
                     db.session.commit()
                 except Exception:
                     db.session.rollback()
+
+        # 7. Inicializar perfiles Santiago, Sebastián y Paula y backfill de utilidades en sale_details previos
+        seed_initial_profiles()
+        try:
+            db.session.execute(db.text("""
+                UPDATE sale_details
+                SET utilidad_dueno = (precio_venta_final - costo_unitario) * cantidad_vendida,
+                    utilidad_vendedor = 0,
+                    es_venta_cruzada = FALSE,
+                    notificacion_vista = TRUE
+                WHERE utilidad_dueno = 0 AND utilidad_vendedor = 0 AND precio_venta_final != costo_unitario;
+            """))
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
 
         print("[OK] Base de datos actualizada y todas las columnas sincronizadas correctamente.")
 

@@ -4,7 +4,7 @@ import time
 from werkzeug.utils import secure_filename
 from flask import Blueprint, request, jsonify, flash, redirect, render_template, abort, url_for, current_app
 from flask_login import login_required, current_user
-from models import db, Product, ProductVariant, Sale, SaleDetail, SalePayment, Expense, obtener_hora_bogota, ArqueoCaja, PriceApproval, Socio
+from models import db, Product, ProductVariant, Sale, SaleDetail, SalePayment, Expense, obtener_hora_bogota, ArqueoCaja, PriceApproval, Socio, Cliente, CreditPayment
 from decorators import admin_required
 from decimal import Decimal
 from datetime import datetime, timedelta
@@ -28,12 +28,26 @@ def comodin_vocales(texto):
 
 sales_bp = Blueprint('sales_bp', __name__)
 
+def _calcular_reparto_utilidad(socio_dueno_id, socio_vendedor_id, precio_venta, costo_unitario, cantidad):
+    """Calcula el reparto de utilidad entre dueño del perfume y vendedor en ventas cruzadas (50/50)."""
+    utilidad_total = (Decimal(str(precio_venta)) - Decimal(str(costo_unitario))) * Decimal(str(cantidad))
+    if socio_vendedor_id is not None and int(socio_vendedor_id) != int(socio_dueno_id):
+        if utilidad_total > 0:
+            utilidad_vendedor = (utilidad_total / Decimal('2')).quantize(Decimal('0.01'))
+            utilidad_dueno = utilidad_total - utilidad_vendedor
+        else:
+            utilidad_vendedor = Decimal('0.00')
+            utilidad_dueno = utilidad_total
+        return True, utilidad_dueno, utilidad_vendedor, False
+    return False, utilidad_total, Decimal('0.00'), True
+
 @sales_bp.route('/nueva', methods=['GET', 'POST'])
 @login_required # Importante: Te bloqueará el acceso si no hay current_user logeado (Flask-Login)
 def procesar_venta():
     if request.method == 'GET':
         socios = Socio.query.filter_by(activo=True).order_by(Socio.id).all()
-        return render_template('sales/nueva.html', socios=socios)
+        clientes = Cliente.query.filter_by(activo=True).order_by(Cliente.nombre_o_razon_social).all()
+        return render_template('sales/nueva.html', socios=socios, clientes=clientes)
 
     """
     Se espera que los datos vengan en el cuerpo de la petición (JSON)
@@ -43,17 +57,35 @@ def procesar_venta():
     items = data.get('items', [])
     pagos_data = data.get('pagos', [])  # Nuevo: array de pagos mixtos
     metodo_pago_legacy = data.get('metodo_pago', 'efectivo')  # Retrocompatibilidad
+    es_credito = bool(data.get('es_credito', False))
+    cliente_id_raw = data.get('cliente_id')
+    abono_inicial_raw = data.get('abono_inicial', 0)
+    metodo_abono = (data.get('metodo_abono') or 'efectivo').strip().lower()
+    if 'socio_vendedor_id' in data:
+        raw_sv = data.get('socio_vendedor_id')
+        socio_vendedor_global = int(raw_sv) if (raw_sv is not None and str(raw_sv).strip().isdigit()) else None
+    else:
+        socio_vendedor_global = current_user.socio_id
+    if socio_vendedor_global and not Socio.query.get(socio_vendedor_global):
+        return jsonify({'error': 'El socio vendedor seleccionado no es válido.'}), 400
     
     if not items:
         return jsonify({'error': 'No se enviaron productos para la venta'}), 400
 
+    cliente_id = int(cliente_id_raw) if (cliente_id_raw and str(cliente_id_raw).isdigit()) else None
+    if es_credito:
+        if not cliente_id or not Cliente.query.get(cliente_id):
+            return jsonify({'error': 'Debes seleccionar un cliente válido para una venta a crédito.'}), 400
+
     # Si no se envían pagos en el nuevo formato, crear uno único con el método legacy
-    if not pagos_data:
+    if not pagos_data and not es_credito:
         pagos_data = [{'metodo_pago': metodo_pago_legacy, 'monto': None}]  # monto=None se llenará con el total
 
     try:
         # Determinar el método de pago principal (para la columna legacy de retrocompatibilidad)
-        if len(pagos_data) == 1:
+        if es_credito:
+            metodo_pago_principal = 'credito'
+        elif len(pagos_data) == 1:
             metodo_pago_principal = pagos_data[0].get('metodo_pago', 'efectivo')
         else:
             metodo_pago_principal = 'mixto'
@@ -79,8 +111,10 @@ def procesar_venta():
 
         nueva_venta = Sale(
             vendedor_id=current_user.id,
+            cliente_id=cliente_id,
             monto_total=Decimal('0.00'),
             metodo_pago=metodo_pago_principal,
+            es_credito=es_credito,
             fecha_venta=fecha_venta_obj
         )
         db.session.add(nueva_venta)
@@ -108,14 +142,25 @@ def procesar_venta():
                     raise ValueError(f"Debes seleccionar un socio (Santiago o Sebastián) para el producto manual '{nombre_manual}'.")
                 manual_socio_id = int(manual_socio_id)
 
+                item_sv_raw = item.get('socio_vendedor_id') if 'socio_vendedor_id' in item else socio_vendedor_global
+                item_sv_id = int(item_sv_raw) if (item_sv_raw is not None and str(item_sv_raw).strip().isdigit()) else None
+                es_cruzada, ut_dueno, ut_vend, notif_vista = _calcular_reparto_utilidad(
+                    manual_socio_id, item_sv_id, precio_venta_final, precio_costo_manual, cantidad_vendida
+                )
+
                 detalle = SaleDetail(
                     sale_id=nueva_venta.id,
                     socio_id=manual_socio_id,
+                    socio_vendedor_id=item_sv_id,
+                    es_venta_cruzada=es_cruzada,
                     product_id=None,
                     variant_id=None,
                     cantidad_vendida=cantidad_vendida,
                     precio_venta_final=precio_venta_final,
                     costo_unitario=precio_costo_manual,
+                    utilidad_dueno=ut_dueno,
+                    utilidad_vendedor=ut_vend,
+                    notificacion_vista=notif_vista,
                     nombre_manual=nombre_manual,
                     precio_costo_manual=precio_costo_manual
                 )
@@ -180,39 +225,59 @@ def procesar_venta():
                     )
                     db.session.add(ajuste)
 
-                if not es_obsequio and precio_venta_final < precio_limite_autorizado:
-                    # Si no es admin, verificar si cuenta con una aprobación remota activa
-                    if current_user.rol != 'admin':
-                        aprobacion = PriceApproval.query.filter(
-                            PriceApproval.vendedor_id == current_user.id,
-                            PriceApproval.product_id == (producto.id if producto else None),
-                            PriceApproval.variant_id == variant_id,
-                            PriceApproval.estado == 'aprobado',
-                            PriceApproval.precio_aprobado <= precio_venta_final
-                        ).order_by(PriceApproval.id.desc()).first()
-
-                        if not aprobacion:
-                            raise ValueError(f"No autorizado: El precio (${precio_venta_final:,.0f}) del producto '{producto.nombre}' está por debajo del mínimo permitido (${precio_limite_autorizado:,.0f}) y no cuenta con autorización remota aprobada por el administrador.")
-                        
-                        # Consumir la aprobación para que no sea reutilizable y vincular a la venta
-                        aprobacion.estado = 'utilizada'
-                        aprobacion.fecha_resolucion = obtener_hora_bogota()
-                        aprobacion.sale_id = nueva_venta.id
-
                 costo_item = (
                     Decimal(str(variante.precio_costo))
                     if (variant_id and variante.precio_costo is not None)
                     else Decimal(str(producto.precio_costo or '0.00'))
                 )
+                minimo_item = (
+                    Decimal(str(variante.precio_minimo))
+                    if (variant_id and variante.precio_minimo is not None)
+                    else Decimal(str(producto.precio_minimo or '0.00'))
+                )
+                piso_permitido = max(costo_item, minimo_item - Decimal('30000'))
+
+                if not es_obsequio and precio_venta_final < piso_permitido:
+                    # Solo se permite por debajo del piso si existe una aprobación remota autorizada
+                    aprobacion = None
+                    if current_user.rol != 'admin':
+                        aprobacion = PriceApproval.query.filter(
+                            PriceApproval.vendedor_id == current_user.id,
+                            PriceApproval.product_id == producto.id,
+                            PriceApproval.variant_id == variant_id,
+                            PriceApproval.estado == 'aprobado',
+                            PriceApproval.precio_aprobado <= precio_venta_final
+                        ).order_by(PriceApproval.id.desc()).first()
+
+                    if aprobacion:
+                        aprobacion.estado = 'utilizada'
+                        aprobacion.fecha_resolucion = obtener_hora_bogota()
+                        aprobacion.sale_id = nueva_venta.id
+                    else:
+                        raise ValueError(
+                            f"No se puede vender '{producto.nombre}' por debajo de ${piso_permitido:,.0f} "
+                            f"(límite máximo de descuento -$30.000 sobre precio mínimo / nunca menor al costo)."
+                        )
+
+                item_sv_raw = item.get('socio_vendedor_id') if 'socio_vendedor_id' in item else socio_vendedor_global
+                item_sv_id = int(item_sv_raw) if (item_sv_raw is not None and str(item_sv_raw).strip().isdigit()) else None
+                es_cruzada, ut_dueno, ut_vend, notif_vista = _calcular_reparto_utilidad(
+                    producto.socio_id, item_sv_id, precio_venta_final, costo_item, cantidad_vendida
+                )
 
                 detalle = SaleDetail(
                     sale_id=nueva_venta.id,
                     socio_id=producto.socio_id,
+                    socio_vendedor_id=item_sv_id,
+                    es_venta_cruzada=es_cruzada,
                     product_id=producto.id,
                     variant_id=variant_id,
                     cantidad_vendida=cantidad_vendida,
                     precio_venta_final=precio_venta_final,
-                    costo_unitario=costo_item
+                    costo_unitario=costo_item,
+                    utilidad_dueno=ut_dueno,
+                    utilidad_vendedor=ut_vend,
+                    notificacion_vista=notif_vista
                 )
                 db.session.add(detalle)
                 db.session.flush() # Importante para tener el id de la venta si se quisiera, pero ya lo tenemos en nueva_venta.id
@@ -224,46 +289,83 @@ def procesar_venta():
 
         nueva_venta.monto_total = monto_total
 
-        # Registrar los pagos mixtos en la tabla sale_payments
-        total_pagos = Decimal('0.00')
-        for pago_info in pagos_data:
-            metodo = pago_info.get('metodo_pago', 'efectivo')
-            monto_pago = pago_info.get('monto')
-            
-            if monto_pago is None:
-                # Si solo hay un pago sin monto explícito, asignar el total completo
-                monto_pago = monto_total
+        if es_credito:
+            abono_inicial = Decimal(str(abono_inicial_raw or '0.00'))
+            if abono_inicial < 0:
+                raise ValueError("El abono inicial no puede ser negativo.")
+            if abono_inicial > monto_total:
+                raise ValueError(f"El abono inicial (${abono_inicial:,.0f}) no puede superar el total de la venta (${monto_total:,.0f}).")
+
+            saldo_restante = monto_total - abono_inicial
+            nueva_venta.monto_abonado = abono_inicial
+            nueva_venta.saldo_pendiente = saldo_restante
+            if saldo_restante <= 0:
+                nueva_venta.estado_pago = 'pagado'
+            elif abono_inicial > 0:
+                nueva_venta.estado_pago = 'abono_parcial'
             else:
-                monto_pago = Decimal(str(monto_pago))
-            
-            if monto_pago <= 0:
-                raise ValueError(f"El monto del pago por '{metodo}' debe ser mayor a 0.")
-            
-            pago = SalePayment(
-                sale_id=nueva_venta.id,
-                metodo_pago=metodo,
-                monto=monto_pago
-            )
-            db.session.add(pago)
-            total_pagos += monto_pago
+                nueva_venta.estado_pago = 'pendiente'
 
-        # Sincronización y tolerancia inteligente a redondeos de centavos (evita rechazos por $0.01)
-        diferencia = monto_total - total_pagos
+            if abono_inicial > 0:
+                db.session.add(SalePayment(
+                    sale_id=nueva_venta.id,
+                    metodo_pago=metodo_abono,
+                    monto=abono_inicial
+                ))
+                db.session.add(CreditPayment(
+                    sale_id=nueva_venta.id,
+                    cliente_id=cliente_id,
+                    monto=abono_inicial,
+                    metodo_pago=metodo_abono,
+                    fecha_pago=fecha_venta_obj,
+                    observacion='Abono inicial en POS',
+                    usuario_id=current_user.id
+                ))
+        else:
+            nueva_venta.monto_abonado = monto_total
+            nueva_venta.saldo_pendiente = Decimal('0.00')
+            nueva_venta.estado_pago = 'pagado'
 
-        if len(pagos_data) == 1:
-            # En pago único, el monto del pago se ajusta al monto total exacto de la venta
-            if nueva_venta.pagos:
-                nueva_venta.pagos[0].monto = monto_total
-                total_pagos = monto_total
-        elif abs(diferencia) <= Decimal('0.50'):
-            # En pagos mixtos, diferencias ínfimas por redondeo se absorben en el último pago
-            if nueva_venta.pagos:
-                nueva_venta.pagos[-1].monto += diferencia
-                total_pagos = monto_total
+            # Registrar los pagos mixtos en la tabla sale_payments
+            total_pagos = Decimal('0.00')
+            for pago_info in pagos_data:
+                metodo = pago_info.get('metodo_pago', 'efectivo')
+                monto_pago = pago_info.get('monto')
+                
+                if monto_pago is None:
+                    # Si solo hay un pago sin monto explícito, asignar el total completo
+                    monto_pago = monto_total
+                else:
+                    monto_pago = Decimal(str(monto_pago))
+                
+                if monto_pago <= 0:
+                    raise ValueError(f"El monto del pago por '{metodo}' debe ser mayor a 0.")
+                
+                pago = SalePayment(
+                    sale_id=nueva_venta.id,
+                    metodo_pago=metodo,
+                    monto=monto_pago
+                )
+                db.session.add(pago)
+                total_pagos += monto_pago
 
-        # Validar que la suma de pagos cubra el total de la venta
-        if total_pagos != monto_total:
-            raise ValueError(f"La suma de los pagos (${total_pagos}) no coincide con el total de la venta (${monto_total}). Diferencia: ${monto_total - total_pagos}.")
+            # Sincronización y tolerancia inteligente a redondeos de centavos (evita rechazos por $0.01)
+            diferencia = monto_total - total_pagos
+
+            if len(pagos_data) == 1:
+                # En pago único, el monto del pago se ajusta al monto total exacto de la venta
+                if nueva_venta.pagos:
+                    nueva_venta.pagos[0].monto = monto_total
+                    total_pagos = monto_total
+            elif abs(diferencia) <= Decimal('0.50'):
+                # En pagos mixtos, diferencias ínfimas por redondeo se absorben en el último pago
+                if nueva_venta.pagos:
+                    nueva_venta.pagos[-1].monto += diferencia
+                    total_pagos = monto_total
+
+            # Validar que la suma de pagos cubra el total de la venta
+            if total_pagos != monto_total:
+                raise ValueError(f"La suma de los pagos (${total_pagos}) no coincide con el total de la venta (${monto_total}). Diferencia: ${monto_total - total_pagos}.")
 
 
         db.session.commit()
@@ -368,7 +470,7 @@ def api_search_products():
                 v_costo = float(v.precio_costo) if v.precio_costo is not None else float(p.precio_costo or 0)
                 v_minimo = float(v.precio_minimo) if v.precio_minimo is not None else float(p.precio_minimo or 0)
                 v_sugerido = float(v.precio_sugerido) if v.precio_sugerido is not None else float(p.precio_sugerido or 0)
-                v_limite = v_costo if is_admin else v_minimo
+                v_limite = max(v_costo, v_minimo - 30000.0)
                 
                 variantes_data.append({
                     'id': v.id,
@@ -377,13 +479,14 @@ def api_search_products():
                     'precio_costo': v_costo,
                     'precio_minimo': v_minimo,
                     'precio_sugerido': v_sugerido,
-                    'precio_limite': v_limite
+                    'precio_limite': v_limite,
+                    'piso_permitido': v_limite
                 })
         
         p_costo = float(p.precio_costo or 0)
         p_minimo = float(p.precio_minimo or 0)
         p_sugerido = float(p.precio_sugerido or 0)
-        p_limite = p_costo if is_admin else p_minimo
+        p_limite = max(p_costo, p_minimo - 30000.0)
         
         results.append({
             'id': p.id,
@@ -435,13 +538,14 @@ def api_buscar_producto(sku):
         v_costo = float(v.precio_costo) if v.precio_costo is not None else float(producto.precio_costo or 0)
         v_minimo = float(v.precio_minimo) if v.precio_minimo is not None else float(producto.precio_minimo or 0)
         v_sugerido = float(v.precio_sugerido) if v.precio_sugerido is not None else float(producto.precio_sugerido or 0)
-        v_limite = v_costo if is_admin else v_minimo
+        v_limite = max(v_costo, v_minimo - 30000.0)
         variantes_data.append({
             'id': v.id,
             'nombre': v.nombre_variante,
             'stock': v.cantidad_stock,
             'precio_minimo': v_minimo,
             'precio_limite': v_limite,
+            'piso_permitido': v_limite,
             'precio_sugerido': v_sugerido,
             'precio_costo': v_costo
         })
@@ -455,8 +559,10 @@ def api_buscar_producto(sku):
         'socio_color': producto.socio.color_badge if producto.socio else 'secondary',
         'tipo_inventario': producto.tipo_inventario,
         'cantidad_stock': producto.total_stock,
+        'precio_costo': float(producto.precio_costo or 0),
         'precio_minimo': float(producto.precio_minimo or 0),
-        'precio_limite': float(producto.precio_costo or 0) if is_admin else float(producto.precio_minimo or 0),
+        'precio_limite': max(float(producto.precio_costo or 0), float(producto.precio_minimo or 0) - 30000.0),
+        'piso_permitido': max(float(producto.precio_costo or 0), float(producto.precio_minimo or 0) - 30000.0),
         'precio_sugerido': float(producto.precio_sugerido or 0),
         'variantes': variantes_data,
         'auto_select_variant': None
@@ -892,5 +998,57 @@ def caja_visual():
     from models import obtener_hora_bogota
     hoy_bogota = obtener_hora_bogota()
     productos = Product.query.filter(Product.tipo_inventario == 'tienda', Product.activo.is_(True)).order_by(Product.nombre.asc()).all()
-    return render_template('sales/caja_visual.html', productos=productos, hoy=hoy_bogota.strftime('%Y-%m-%d'))
+    clientes = Cliente.query.filter(Cliente.activo.is_(True)).order_by(Cliente.nombre_o_razon_social.asc()).all()
+    socios = Socio.query.filter_by(activo=True).order_by(Socio.id).all()
+    return render_template('sales/caja_visual.html', productos=productos, clientes=clientes, socios=socios, hoy=hoy_bogota.strftime('%Y-%m-%d'))
+
+@sales_bp.route('/api/clientes', methods=['GET', 'POST'])
+@login_required
+def api_clientes():
+    if request.method == 'POST':
+        data = request.get_json() or {}
+        nombre = (data.get('nombre') or '').strip()
+        telefono = (data.get('telefono') or '').strip()
+        documento = (data.get('documento') or '').strip() or None
+        notas = (data.get('notas') or '').strip() or None
+        if not nombre:
+            return jsonify({'error': 'El nombre del cliente es obligatorio.'}), 400
+        if documento:
+            existente = Cliente.query.filter_by(documento_o_nit=documento).first()
+            if existente:
+                return jsonify({'error': f'Ya existe un cliente con el documento {documento}.'}), 400
+        nuevo = Cliente(
+            nombre_o_razon_social=nombre,
+            telefono=telefono,
+            documento_o_nit=documento,
+            notas=notas,
+            creado_por_id=current_user.id,
+            activo=True
+        )
+        db.session.add(nuevo)
+        db.session.commit()
+        return jsonify({
+            'id': nuevo.id,
+            'nombre': nuevo.nombre_o_razon_social,
+            'telefono': nuevo.telefono or '',
+            'saldo_pendiente': 0.0
+        }), 201
+
+    q = request.args.get('q', '').strip()
+    query = Cliente.query.filter(Cliente.activo.is_(True))
+    if q:
+        query = query.filter(
+            or_(
+                Cliente.nombre_o_razon_social.ilike(f'%{q}%'),
+                Cliente.telefono.ilike(f'%{q}%'),
+                Cliente.documento_o_nit.ilike(f'%{q}%')
+            )
+        )
+    clientes = query.order_by(Cliente.nombre_o_razon_social.asc()).limit(25).all()
+    return jsonify([{
+        'id': c.id,
+        'nombre': c.nombre_o_razon_social,
+        'telefono': c.telefono or '',
+        'saldo_pendiente': c.saldo_credito_pendiente
+    } for c in clientes])
 

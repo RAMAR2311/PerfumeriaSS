@@ -678,6 +678,11 @@
                 <span>Efectivo: <strong style="color: var(--btq-charcoal);">${{ (ventas_efectivo)|cop }}</strong></span>
                 <span>Digital: <strong style="color: var(--btq-charcoal);">${{ (ventas_transferencia)|cop }}</strong></span>
             </div>
+            {% if cartera_por_cobrar and cartera_por_cobrar > 0 %}
+            <div class="small mt-1" style="color: var(--btq-crimson); font-weight: 600;">
+                Por cobrar (Créditos): ${{ (cartera_por_cobrar)|cop }}
+            </div>
+            {% endif %}
         </a>
 
         <!-- 2. Fragancias Vendidas -> /inventory/ -->
@@ -751,6 +756,52 @@
         </button>
     </div>
 </div>
+
+<!-- ALERTAS DE VENTAS CRUZADAS (INVENTARIO COMPARTIDO 50/50) -->
+{% if ventas_cruzadas_pendientes %}
+<div id="alertas-cruzadas" class="btq-card mb-4" style="border-left: 4px solid var(--btq-gold) !important;">
+    <div class="px-4 py-3 d-flex flex-wrap justify-content-between align-items-center gap-2" style="border-bottom: 1px solid var(--btq-border); background: #FAF8F3;">
+        <div>
+            <span class="btq-eyebrow d-block" style="color: var(--btq-gold);">Inventario Compartido · Utilidad 50/50</span>
+            <h5 class="btq-serif fw-bold mb-0" style="color: var(--btq-charcoal);">
+                Ventas Cruzadas Pendientes por Revisar ({{ ventas_cruzadas_pendientes|length }})
+            </h5>
+        </div>
+        <form method="POST" action="{{ url_for('admin_bp.marcar_todas_ventas_cruzadas') }}" class="m-0">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btq-btn-subtle">Marcar todas vistas</button>
+        </form>
+    </div>
+    <div>
+        {% for d in ventas_cruzadas_pendientes %}
+        {% set total_item = (d.precio_venta_final|float) * d.cantidad_vendida %}
+        {% set costo_item = (d.costo_unitario|float) * d.cantidad_vendida %}
+        {% set para_dueno = costo_item + (d.utilidad_dueno|float) %}
+        <div class="btq-op-row" style="cursor: default;">
+            <div>
+                <div class="fw-bold" style="color: var(--btq-charcoal); font-size: 0.92rem;">
+                    <strong>{{ d.socio_vendedor.nombre if d.socio_vendedor else 'Otro socio' }}</strong> vendió
+                    {{ d.cantidad_vendida }}x <strong>{{ d.nombre_manual if d.nombre_manual else d.producto.nombre }}</strong>
+                    de <strong>{{ d.socio.nombre }}</strong>
+                    <span class="text-muted fw-normal">(Factura #{{ d.sale_id }} &middot; {{ d.venta.fecha_venta.strftime('%d/%m %I:%M %p') }})</span>
+                </div>
+                <div class="small mt-1" style="color: var(--btq-muted);">
+                    Vendido en: <strong style="color: var(--btq-charcoal);">${{ total_item|cop }}</strong>
+                    &middot; Costo recuperado: <strong>${{ costo_item|cop }}</strong>
+                    &middot; Tu 50% utilidad: <strong style="color: var(--btq-emerald);">+${{ (d.utilidad_dueno)|cop }}</strong>
+                    &middot; Total dueño: <strong style="color: var(--btq-santiago);">${{ para_dueno|cop }}</strong>
+                    (Vendedor: <strong style="color: var(--btq-sebastian);">+${{ (d.utilidad_vendedor)|cop }}</strong>)
+                </div>
+            </div>
+            <form method="POST" action="{{ url_for('admin_bp.marcar_venta_cruzada_vista', detail_id=d.id) }}" class="m-0">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btq-btn-subtle">Marcar visto</button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
 
 <!-- BLOQUE 3: Protagonista — Liquidación y Cuadre por Socio -->
 {% if resumen_socios %}
@@ -839,6 +890,22 @@
                             <strong style="color: {{ partner_color }}; font-size: 0.92rem;">${{ (rs.inv_costo)|cop }}</strong>
                         </div>
                     </div>
+                    {% if rs.comisiones_cruzadas and rs.comisiones_cruzadas > 0 %}
+                    <div class="col-12 mt-2">
+                        <div class="d-flex justify-content-between align-items-center px-3 py-1 rounded-2 small" style="background-color: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46;">
+                            <span><i class="fa-solid fa-arrows-rotate me-1"></i>50% Utilidad por Ventas Cruzadas:</span>
+                            <strong>+${{ (rs.comisiones_cruzadas)|cop }}</strong>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if rs.cartera_pendiente and rs.cartera_pendiente > 0 %}
+                    <div class="col-12 mt-2">
+                        <div class="d-flex justify-content-between align-items-center px-3 py-1 rounded-2 small" style="background-color: #FEF2F2; border: 1px solid #FECACA; color: #991B1B;">
+                            <span><i class="fa-solid fa-clock me-1"></i>Cartera por Cobrar (en la calle):</span>
+                            <strong>${{ (rs.cartera_pendiente)|cop }}</strong>
+                        </div>
+                    </div>
+                    {% endif %}
                 </div>
             </a>
         </div>

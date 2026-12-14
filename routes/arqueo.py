@@ -4,7 +4,7 @@ from decimal import Decimal
 import pytz
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
 from flask_login import login_required, current_user
-from models import db, Sale, SalePayment, ArqueoCaja, Expense, User, SaleDetail, Socio
+from models import db, Sale, SalePayment, ArqueoCaja, Expense, User, SaleDetail, Socio, CreditPayment
 from decorators import admin_required
 
 arqueo_bp = Blueprint('arqueo_bp', __name__)
@@ -58,7 +58,18 @@ def calcular_conciliacion_dia(fecha_seleccionada):
     }
 
     for v in ventas:
-        if v.pagos and len(v.pagos) > 0:
+        if v.es_credito:
+            # En ventas a crédito, solo entra a caja lo efectivamente abonado en SalePayment
+            for pago in v.pagos:
+                monto = Decimal(str(pago.monto or 0))
+                metodo = (pago.metodo_pago or '').lower().strip()
+                if metodo == 'efectivo':
+                    total_efectivo += monto
+                else:
+                    total_digital += monto
+                    categoria_canal = clasificar_metodo_digital(metodo)
+                    desglose_digital[categoria_canal] += monto
+        elif v.pagos and len(v.pagos) > 0:
             for pago in v.pagos:
                 monto = Decimal(str(pago.monto or 0))
                 metodo = (pago.metodo_pago or '').lower().strip()
@@ -77,6 +88,26 @@ def calcular_conciliacion_dia(fecha_seleccionada):
                 total_digital += monto
                 categoria_canal = clasificar_metodo_digital(metodo)
                 desglose_digital[categoria_canal] += monto
+
+    # Abonos de cartera recibidos hoy de créditos de días anteriores
+    abonos_posteriores = CreditPayment.query.join(Sale).filter(
+        CreditPayment.fecha_pago >= inicio_dia,
+        CreditPayment.fecha_pago < fin_dia,
+        Sale.fecha_venta < inicio_dia
+    ).all()
+    abonos_cartera_dia = Decimal('0')
+    for ab in abonos_posteriores:
+        monto_ab = Decimal(str(ab.monto or 0))
+        abonos_cartera_dia += monto_ab
+        metodo_ab = (ab.metodo_pago or 'efectivo').lower().strip()
+        if metodo_ab == 'efectivo':
+            total_efectivo += monto_ab
+        else:
+            total_digital += monto_ab
+            desglose_digital[clasificar_metodo_digital(metodo_ab)] += monto_ab
+
+    creditos_pendientes_totales = Sale.query.filter(Sale.es_credito.is_(True), Sale.saldo_pendiente > 0).all()
+    cartera_por_cobrar_total = sum(float(vc.saldo_pendiente or 0) for vc in creditos_pendientes_totales)
 
     # Gastos del día pagados en EFECTIVO tomados de caja chica
     gastos_query = Expense.query.filter(
@@ -103,10 +134,19 @@ def calcular_conciliacion_dia(fecha_seleccionada):
 
     liquidacion_socios = []
     for s in socios:
-        det_s = [d for d in detalles_dia if d.socio_id == s.id]
-        uds_s = sum(d.cantidad_vendida for d in det_s)
-        ventas_s = sum(float(d.precio_venta_final or 0) * (d.cantidad_vendida or 0) for d in det_s)
-        costo_s = sum(float(d.costo_unitario or 0) * (d.cantidad_vendida or 0) for d in det_s)
+        det_propios = [d for d in detalles_dia if d.socio_id == s.id and not d.es_venta_cruzada]
+        det_cruz_dueno = [d for d in detalles_dia if d.socio_id == s.id and d.es_venta_cruzada]
+        det_cruz_vend = [d for d in detalles_dia if d.socio_vendedor_id == s.id and d.es_venta_cruzada]
+
+        uds_s = sum(d.cantidad_vendida for d in det_propios) + sum(d.cantidad_vendida for d in det_cruz_dueno)
+        ventas_propias = sum(float(d.precio_venta_final or 0) * (d.cantidad_vendida or 0) for d in det_propios)
+        ingresos_dueno_cruzada = sum(
+            (float(d.costo_unitario or 0) * (d.cantidad_vendida or 0)) + float(d.utilidad_dueno or 0)
+            for d in det_cruz_dueno
+        )
+        comisiones_vend_cruzada = sum(float(d.utilidad_vendedor or 0) for d in det_cruz_vend)
+        ventas_s = ventas_propias + ingresos_dueno_cruzada + comisiones_vend_cruzada
+        costo_s = sum(float(d.costo_unitario or 0) * (d.cantidad_vendida or 0) for d in det_propios + det_cruz_dueno)
         gastos_propios_s = sum(float(g.monto or 0) for g in gastos_query if g.socio_id == s.id)
         total_gastos_s = gastos_propios_s + gasto_comp_socio
         liquidacion_socios.append({
@@ -129,7 +169,9 @@ def calcular_conciliacion_dia(fecha_seleccionada):
         'total_digital': total_digital,
         'desglose_digital': desglose_digital,
         'gastos_efectivo_caja': gastos_efectivo_caja,
-        'liquidacion_socios': liquidacion_socios
+        'liquidacion_socios': liquidacion_socios,
+        'abonos_cartera_dia': float(abonos_cartera_dia),
+        'cartera_por_cobrar_total': cartera_por_cobrar_total
     }
 
 @arqueo_bp.route('/nuevo', methods=['GET', 'POST'])
@@ -249,7 +291,9 @@ def nuevo():
         observaciones=observaciones_val,
         caja_cerrada=caja_cerrada,
         arqueo=arqueo_existente,
-        liquidacion_socios=datos_calc['liquidacion_socios']
+        liquidacion_socios=datos_calc['liquidacion_socios'],
+        abonos_cartera_dia=datos_calc['abonos_cartera_dia'],
+        cartera_por_cobrar_total=datos_calc['cartera_por_cobrar_total']
     )
 
 @arqueo_bp.route('/eliminar/<int:id>', methods=['POST'])

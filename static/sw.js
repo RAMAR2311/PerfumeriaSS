@@ -1,4 +1,4 @@
-const CACHE_NAME = 'perfumeriass-pwa-v1';
+const CACHE_NAME = 'perfumeriass-pwa-v2';
 
 const PRECACHE_ASSETS = [
     '/',

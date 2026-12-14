@@ -372,13 +372,45 @@ def dashboard():
     gasto_compartido_por_socio = gastos_compartidos_total / num_socios
     todos_productos_activos = Product.query.filter(Product.activo.is_(True)).all()
 
+    # Cartera pendiente por cobrar (créditos activos en todo el sistema, prorrateados por socio en ventas mixtas)
+    creditos_pendientes = Sale.query.filter(Sale.es_credito.is_(True), Sale.saldo_pendiente > 0).all()
+    cartera_por_cobrar_total = sum(float(v.saldo_pendiente or 0) for v in creditos_pendientes)
+    cartera_por_socio = {s.id: 0.0 for s in socios}
+    for vc in creditos_pendientes:
+        tot_vc = float(vc.monto_total or 0)
+        if tot_vc > 0:
+            ratio_pend = float(vc.saldo_pendiente or 0) / tot_vc
+            for d in vc.detalles:
+                if d.socio_id in cartera_por_socio:
+                    cartera_por_socio[d.socio_id] += (float(d.precio_venta_final or 0) * (d.cantidad_vendida or 0)) * ratio_pend
+    if socio_id_filtro and socio_id_filtro in cartera_por_socio:
+        cartera_por_cobrar_vista = cartera_por_socio[socio_id_filtro]
+    else:
+        cartera_por_cobrar_vista = cartera_por_cobrar_total
+
     resumen_socios = []
     for s in socios:
-        det_s = [d for d in detalles_todos_rango if d.socio_id == s.id]
-        uds_s = sum(d.cantidad_vendida for d in det_s)
-        ventas_s = sum(float(d.precio_venta_final or 0) * (d.cantidad_vendida or 0) for d in det_s)
+        det_propios = [d for d in detalles_todos_rango if d.socio_id == s.id and not d.es_venta_cruzada]
+        det_cruz_dueno = [d for d in detalles_todos_rango if d.socio_id == s.id and d.es_venta_cruzada]
+        det_cruz_vend = [d for d in detalles_todos_rango if d.socio_vendedor_id == s.id and d.es_venta_cruzada]
+
+        uds_s = sum(d.cantidad_vendida for d in det_propios) + sum(d.cantidad_vendida for d in det_cruz_dueno)
+
+        # Ingresos brutos propios (cuando vende el dueño o Paula)
+        ventas_propias = sum(float(d.precio_venta_final or 0) * (d.cantidad_vendida or 0) for d in det_propios)
+
+        # Cuando otro socio vende mi perfume: recupero mi costo + mi 50% de utilidad
+        ingresos_como_dueno_cruzada = sum(
+            (float(d.costo_unitario or 0) * (d.cantidad_vendida or 0)) + float(d.utilidad_dueno or 0)
+            for d in det_cruz_dueno
+        )
+        # Cuando yo vendo un perfume del otro socio: recibo mi 50% de utilidad
+        comisiones_cruzadas_s = sum(float(d.utilidad_vendedor or 0) for d in det_cruz_vend)
+
+        ventas_s = ventas_propias + ingresos_como_dueno_cruzada + comisiones_cruzadas_s
+
         costo_s = 0.0
-        for d in det_s:
+        for d in det_propios + det_cruz_dueno:
             if d.costo_unitario is not None and float(d.costo_unitario) > 0:
                 costo_s += float(d.costo_unitario) * d.cantidad_vendida
             elif d.nombre_manual:
@@ -420,11 +452,13 @@ def dashboard():
             'ventas_brutas': ventas_s,
             'costo_vendido': costo_s,
             'ganancia_bruta': ganancia_bruta_s,
+            'comisiones_cruzadas': comisiones_cruzadas_s,
             'gastos_propios': gastos_propios_s,
             'gastos_compartidos': gasto_compartido_por_socio,
             'total_gastos': total_gastos_s,
             'ganancia_neta': ganancia_neta_s,
             'liquidacion_neta': liquidacion_s,
+            'cartera_pendiente': cartera_por_socio.get(s.id, 0.0),
             'inv_unidades': inv_uds_s,
             'inv_costo': inv_costo_s,
             'inv_venta': inv_venta_s,
@@ -477,6 +511,7 @@ def dashboard():
                            socio_id_filtro=socio_id_filtro,
                            socio_activo_obj=socio_activo_obj,
                            resumen_socios=resumen_socios,
+                           cartera_por_cobrar=cartera_por_cobrar_vista,
                            valor_inventario_costo=valor_inventario_costo,
                            valor_inventario_venta=valor_inventario_venta,
                            label_periodo=label_periodo,
@@ -523,6 +558,28 @@ def dashboard():
                            pendientes_activas=pendientes_activas,
                            # Retrocompatibilidad
                            nombre_mes=meses_nombres.get(mes, 'Mes Actual'))
+
+@admin_bp.route('/ventas-cruzadas/<int:detail_id>/visto', methods=['POST'])
+@login_required
+@admin_required
+def marcar_venta_cruzada_vista(detail_id):
+    detalle = SaleDetail.query.get_or_404(detail_id)
+    detalle.notificacion_vista = True
+    db.session.commit()
+    flash('Notificación de venta cruzada marcada como vista.', 'success')
+    return redirect(url_for('admin_bp.dashboard'))
+
+@admin_bp.route('/ventas-cruzadas/marcar-todas', methods=['POST'])
+@login_required
+@admin_required
+def marcar_todas_ventas_cruzadas():
+    q = SaleDetail.query.filter(SaleDetail.es_venta_cruzada.is_(True), SaleDetail.notificacion_vista.is_(False))
+    if getattr(current_user, 'socio_id', None):
+        q = q.filter(SaleDetail.socio_id == current_user.socio_id)
+    q.update({SaleDetail.notificacion_vista: True}, synchronize_session=False)
+    db.session.commit()
+    flash('Todas las notificaciones de ventas cruzadas fueron marcadas como vistas.', 'success')
+    return redirect(url_for('admin_bp.dashboard'))
 
 @admin_bp.route('/aprobaciones')
 @login_required

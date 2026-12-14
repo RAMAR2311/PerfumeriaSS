@@ -567,22 +567,48 @@ def eliminar_variante(id):
         
     return redirect(url_for('inventory_bp.index'))
 
+def _normalizar_col(nombre):
+    import unicodedata, re
+    txt = unicodedata.normalize('NFKD', str(nombre or ''))
+    txt = ''.join(ch for ch in txt if not unicodedata.combining(ch))
+    txt = txt.lower().replace('_', ' ')
+    return re.sub(r'\s+', ' ', txt).strip()
+
+def _parse_num(val, default=0.0):
+    if pd.isna(val):
+        return default
+    if isinstance(val, (int, float)):
+        return float(val)
+    s = str(val).strip().replace('$', '').replace(' ', '')
+    if not s or s.lower() == 'nan':
+        return default
+    # Quitar separadores de miles si viene formato COP (ej: 240.000 o 240,000)
+    if s.count('.') > 1 or ('.' in s and len(s.split('.')[-1]) == 3):
+        s = s.replace('.', '')
+    if s.count(',') > 1 or (',' in s and len(s.split(',')[-1]) == 3):
+        s = s.replace(',', '')
+    s = s.replace(',', '.')
+    try:
+        return float(s)
+    except ValueError:
+        return default
+
 @inventory_bp.route('/plantilla-importacion')
 @login_required
 @admin_or_bodega_required
 def descargar_plantilla():
-    # Crear un DataFrame de estructura requerida
-    df = pd.DataFrame(columns=['sku', 'nombre', 'socio', 'subcategoria', 'cantidad_stock', 'precio_costo', 'precio_minimo', 'precio_sugerido', 'observacion'])
-    
-    # Filas de ejemplo para guiar al usuario
-    df.loc[0] = ['SKU-EJEMPLO-01', 'Dior Sauvage 100ml', 'Santiago', '', 5, 180000, 240000, 280000, 'Perfume de Santiago']
-    df.loc[1] = ['SKU-EJEMPLO-01', 'Dior Sauvage 100ml', 'Sebastián', '', 3, 185000, 245000, 285000, 'Mismo SKU permitido para otro socio']
-    df.loc[2] = ['SKU-EJEMPLO-02', 'Bleu de Chanel', 'Santiago', '100ml EDP', 4, 210000, 290000, 340000, 'Ejemplo con variante']
-    
+    # Crear un DataFrame compatible con Inventario_Perfumeria_Limpio.xlsx
+    df = pd.DataFrame(columns=[
+        'SKU', 'Nombre', 'Pertenece', 'Cantidad', 'Precio Costo',
+        'Precio Minimo', 'Precio Sugerido', 'Tipo / concentracion',
+        'Publico', 'Medida', 'Codigo de barras', 'Referencia de fabrica', 'Observacion'
+    ])
+    df.loc[0] = ['SAU-100', 'Dior Sauvage EDP 100ml', 'Santiago', 5, 290000, 390000, 440000, 'EDP', 'Hombre', '100ml', '', '', '']
+    df.loc[1] = ['SAU-100', 'Dior Sauvage EDP 100ml', 'Sebastián', 3, 300000, 395000, 450000, 'EDP', 'Hombre', '100ml', '', '', 'Mismo SKU permitido para otro socio']
+
     output = BytesIO()
     df.to_excel(output, index=False, engine='openpyxl')
     output.seek(0)
-    
     return send_file(output, download_name="plantilla_importacion.xlsx", as_attachment=True)
 
 @inventory_bp.route('/importar', methods=['POST'])
@@ -592,188 +618,200 @@ def importar_inventario():
     if 'archivo' not in request.files:
         flash('No se seleccionó ningún archivo.', 'danger')
         return redirect(url_for('inventory_bp.index'))
-        
+
     archivo = request.files['archivo']
     if archivo.filename == '':
         flash('Ningún archivo seleccionado.', 'danger')
         return redirect(url_for('inventory_bp.index'))
-        
+
     if not (archivo.filename.endswith('.xlsx') or archivo.filename.endswith('.csv')):
         flash('Formato no válido. Solo debes subir archivos .xlsx o .csv', 'warning')
         return redirect(url_for('inventory_bp.index'))
-        
+
     try:
-        # Lectura con pandas según la extensión
         if archivo.filename.endswith('.csv'):
             df = pd.read_csv(archivo)
         else:
             df = pd.read_excel(archivo)
-            
-        required_cols = ['sku', 'nombre', 'cantidad_stock', 'precio_costo', 'precio_minimo', 'precio_sugerido', 'observacion']
-        
-        # Limpieza de encabezados para evitar problemas por mayúsculas o espacios accidentales
-        df.columns = [str(c).strip().lower() for c in df.columns]
-        
-        missing = [c for c in required_cols if c not in df.columns]
-        if missing:
-            flash(f"El archivo rechazado. Faltan las siguientes columnas: {', '.join(missing)}", 'danger')
+
+        df.columns = [_normalizar_col(c) for c in df.columns]
+
+        # Mapeo flexible de columnas (Excel limpio y formato legacy con guiones bajos)
+        col_sku = next((c for c in ['sku'] if c in df.columns), None)
+        col_nombre = next((c for c in ['nombre'] if c in df.columns), None)
+        col_cant = next((c for c in ['cantidad', 'cantidad stock'] if c in df.columns), None)
+        col_costo = next((c for c in ['precio costo'] if c in df.columns), None)
+        col_min = next((c for c in ['precio minimo'] if c in df.columns), None)
+        col_sug = next((c for c in ['precio sugerido'] if c in df.columns), None)
+        col_socio = next((c for c in ['pertenece', 'socio'] if c in df.columns), None)
+
+        faltantes = [lbl for lbl, col in [
+            ('SKU', col_sku), ('Nombre', col_nombre), ('Cantidad', col_cant),
+            ('Precio Costo', col_costo), ('Precio Minimo', col_min), ('Precio Sugerido', col_sug)
+        ] if not col]
+        if faltantes:
+            flash(f"Archivo rechazado. Faltan las columnas requeridas: {', '.join(faltantes)}", 'danger')
             return redirect(url_for('inventory_bp.index'))
-            
-        if 'subcategoria' not in df.columns:
-            df['subcategoria'] = ''
-            
+
         tipo = 'bodega' if current_user.rol == 'bodega' else 'tienda'
         socios_list = Socio.query.filter_by(activo=True).order_by(Socio.id).all()
-        socio_por_nombre = {s.nombre.lower(): s.id for s in socios_list}
-        socio_por_nombre.update({s.slug.lower(): s.id for s in socios_list})
+        socio_por_nombre = {_normalizar_col(s.nombre): s.id for s in socios_list}
+        socio_por_nombre.update({_normalizar_col(s.slug): s.id for s in socios_list})
         default_socio_id = request.form.get('socio_id', type=int) or (socios_list[0].id if socios_list else None)
+
+        campos_desc = [
+            ('Tipo', ['tipo / concentracion', 'tipo/concentracion', 'tipo', 'concentracion']),
+            ('Público', ['publico']),
+            ('Medida', ['medida']),
+            ('Cód. Barras', ['codigo de barras']),
+            ('Ref. Fábrica', ['referencia de fabrica']),
+        ]
+
         creados = 0
         actualizados = 0
-        
-        for idx, row in df.iterrows():
-            sku_raw = str(row['sku']).strip()
-            if not sku_raw or sku_raw.lower() == 'nan':
-                continue
-                
-            # Limpiar cantidades para evitar errores NaN o Nulls
-            cant = int(row['cantidad_stock']) if pd.notna(row['cantidad_stock']) else 0
-            costo = float(row['precio_costo']) if pd.notna(row['precio_costo']) else 0.0
-            minimo = float(row['precio_minimo']) if pd.notna(row['precio_minimo']) else 0.0
-            sugerido = float(row['precio_sugerido']) if pd.notna(row['precio_sugerido']) else 0.0
-            nombre_val = str(row['nombre']).strip()
-            
-            subcat_val = str(row['subcategoria']).strip() if 'subcategoria' in row and pd.notna(row['subcategoria']) else ''
-            if subcat_val.lower() == 'nan': subcat_val = ''
-            
-            obs_val = str(row['observacion']).strip() if pd.notna(row['observacion']) else ''
-            if obs_val.lower() == 'nan':
-                obs_val = ''
+        omitidos = 0
 
-            socio_raw = str(row['socio']).strip().lower() if 'socio' in row and pd.notna(row['socio']) else ''
-            socio_normalizado = socio_raw.replace('á', 'a').replace('é', 'e').replace('í', 'i').replace('ó', 'o').replace('ú', 'u')
-            row_socio_id = socio_por_nombre.get(socio_raw) or socio_por_nombre.get(socio_normalizado) or default_socio_id
+        for _, row in df.iterrows():
+            sku_raw = str(row[col_sku]).strip() if pd.notna(row[col_sku]) else ''
+            nombre_val = str(row[col_nombre]).strip() if pd.notna(row[col_nombre]) else ''
+            if not sku_raw or sku_raw.lower() == 'nan' or not nombre_val or nombre_val.lower() == 'nan':
+                omitidos += 1
+                continue
+
+            cant = int(_parse_num(row[col_cant], 0))
+            costo = _parse_num(row[col_costo], 0.0)
+            minimo = _parse_num(row[col_min], 0.0)
+            sugerido = _parse_num(row[col_sug], 0.0)
+
+            subcat_val = ''
+            if 'subcategoria' in df.columns and pd.notna(row['subcategoria']):
+                subcat_val = str(row['subcategoria']).strip()
+                if subcat_val.lower() == 'nan':
+                    subcat_val = ''
+
+            obs_val = ''
+            if 'observacion' in df.columns and pd.notna(row['observacion']):
+                obs_val = str(row['observacion']).strip()
+                if obs_val.lower() == 'nan':
+                    obs_val = ''
+
+            if not obs_val:
+                partes_obs = []
+                for etiqueta, candidatos in campos_desc:
+                    col_match = next((c for c in candidatos if c in df.columns), None)
+                    if col_match and pd.notna(row[col_match]):
+                        v_txt = str(row[col_match]).strip()
+                        if v_txt and v_txt.lower() != 'nan':
+                            partes_obs.append(f"{etiqueta}: {v_txt}")
+                obs_val = ' | '.join(partes_obs)
+
+            socio_raw = _normalizar_col(row[col_socio]) if (col_socio and pd.notna(row[col_socio])) else ''
+            row_socio_id = socio_por_nombre.get(socio_raw) or default_socio_id
             if not row_socio_id:
                 raise ValueError('No hay socios configurados en el sistema para asignar el inventario.')
 
             prod = Product.query.filter_by(sku=sku_raw, socio_id=row_socio_id, tipo_inventario=tipo).first()
-            
+
             if prod:
-                # Si EXISTE el producto padre
+                prod.activo = True
                 if subcat_val:
                     variante = ProductVariant.query.filter_by(product_id=prod.id, nombre_variante=subcat_val).first()
                     if variante:
-                        # Actualizar variante existente
                         stock_anterior = variante.cantidad_stock
                         variante.cantidad_stock += cant
                         variante.precio_costo = costo
                         variante.precio_minimo = minimo
                         variante.precio_sugerido = sugerido
-                        
                         if cant > 0:
-                            ajuste = StockAdjustment(
+                            db.session.add(StockAdjustment(
                                 product_id=prod.id,
                                 admin_id=current_user.id,
                                 tipo_movimiento=f'Ingreso Masivo Subcategoría {subcat_val}',
                                 stock_anterior=stock_anterior,
                                 stock_nuevo=variante.cantidad_stock
-                            )
-                            db.session.add(ajuste)
+                            ))
                         actualizados += 1
                     else:
-                        # Crear nueva variante dentro del producto existente
-                        nueva_variante = ProductVariant(
+                        db.session.add(ProductVariant(
                             product_id=prod.id,
                             nombre_variante=subcat_val,
                             cantidad_stock=cant,
                             precio_costo=costo,
                             precio_minimo=minimo,
                             precio_sugerido=sugerido
-                        )
-                        db.session.add(nueva_variante)
-                        # También sumar al historial para el Kardex
-                        ajuste = StockAdjustment(
+                        ))
+                        db.session.add(StockAdjustment(
                             product_id=prod.id,
                             admin_id=current_user.id,
                             tipo_movimiento=f'Creación Excel Subcategoría {subcat_val}',
                             stock_anterior=0,
                             stock_nuevo=cant
-                        )
-                        db.session.add(ajuste)
+                        ))
                         creados += 1
                 else:
-                    # Sin variante, actualizar producto base
                     stock_anterior = prod.cantidad_stock
                     prod.cantidad_stock += cant
                     prod.precio_costo = costo
                     prod.precio_minimo = minimo
                     prod.precio_sugerido = sugerido
-                    prod.nombre = nombre_val 
-                    prod.observacion = obs_val
-                    
+                    prod.nombre = nombre_val
+                    if obs_val:
+                        prod.observacion = obs_val
                     if cant > 0:
-                        ajuste = StockAdjustment(
+                        db.session.add(StockAdjustment(
                             product_id=prod.id,
                             admin_id=current_user.id,
                             tipo_movimiento='Suma por Ingreso Masivo (Excel)',
                             stock_anterior=stock_anterior,
                             stock_nuevo=prod.cantidad_stock
-                        )
-                        db.session.add(ajuste)
+                        ))
                     actualizados += 1
             else:
-                # CREAR NUEVO PRODUCTO MAESTRO
                 nuevo_prod = Product(
                     socio_id=row_socio_id,
                     sku=sku_raw,
                     nombre=nombre_val,
                     tipo_inventario=tipo,
-                    cantidad_stock=cant if not subcat_val else 0, # Si provee subcat, todo el stock se va a la subcat
+                    cantidad_stock=cant if not subcat_val else 0,
                     precio_costo=costo,
                     precio_minimo=minimo,
                     precio_sugerido=sugerido,
                     observacion=obs_val
                 )
                 db.session.add(nuevo_prod)
-                db.session.flush() # Generar ID autoincremental
-                
+                db.session.flush()
                 if subcat_val:
-                    # Insertar variante atada al nuevo producto
-                    nueva_variante = ProductVariant(
+                    db.session.add(ProductVariant(
                         product_id=nuevo_prod.id,
                         nombre_variante=subcat_val,
                         cantidad_stock=cant,
                         precio_costo=costo,
                         precio_minimo=minimo,
                         precio_sugerido=sugerido
-                    )
-                    db.session.add(nueva_variante)
-                    
-                    ajuste = StockAdjustment(
+                    ))
+                    db.session.add(StockAdjustment(
                         product_id=nuevo_prod.id,
                         admin_id=current_user.id,
                         tipo_movimiento=f'Cr. Inicial Excel + Subcat {subcat_val}',
                         stock_anterior=0,
                         stock_nuevo=cant
-                    )
-                    db.session.add(ajuste)
+                    ))
                 else:
-                    ajuste = StockAdjustment(
+                    db.session.add(StockAdjustment(
                         product_id=nuevo_prod.id,
                         admin_id=current_user.id,
                         tipo_movimiento='Creación Inicial (Excel)',
                         stock_anterior=0,
                         stock_nuevo=nuevo_prod.cantidad_stock
-                    )
-                    db.session.add(ajuste)
+                    ))
                 creados += 1
-                
+
         db.session.commit()
-        flash(f'Carga masiva completada exitosamente. Productos creados: {creados} | Agregados a stock existente: {actualizados}.', 'success')
-        
+        flash(f'Carga masiva completada. Creados: {creados} | Actualizados: {actualizados} | Omitidos: {omitidos}.', 'success')
     except Exception as e:
         db.session.rollback()
         flash(f'Ocurrió un error leyendo las filas de tu archivo: {str(e)}', 'danger')
-        
+
     return redirect(url_for('inventory_bp.index'))
 
 @inventory_bp.route('/api/search')

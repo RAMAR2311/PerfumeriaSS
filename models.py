@@ -37,6 +37,55 @@ def seed_initial_socios():
     if creado:
         db.session.commit()
 
+def seed_initial_profiles():
+    """Crea los perfiles de usuario para Santiago, Sebastián y Paula (asistente) si no existen."""
+    from werkzeug.security import generate_password_hash
+    seed_initial_socios()
+    santiago = Socio.query.filter_by(slug='santiago').first()
+    sebastian = Socio.query.filter_by(slug='sebastian').first()
+
+    perfiles = [
+        {
+            'nombre': 'Santiago',
+            'email': 'santiago@perfumeriass.com',
+            'password': 'Santiago123',
+            'rol': 'admin',
+            'socio_id': santiago.id if santiago else None,
+        },
+        {
+            'nombre': 'Sebastián',
+            'email': 'sebastian@perfumeriass.com',
+            'password': 'Sebastian123',
+            'rol': 'admin',
+            'socio_id': sebastian.id if sebastian else None,
+        },
+        {
+            'nombre': 'Paula',
+            'email': 'paula@perfumeriass.com',
+            'password': 'Paula123',
+            'rol': 'admin',
+            'socio_id': None,
+        },
+    ]
+
+    modificado = False
+    for p in perfiles:
+        u = User.query.filter_by(email=p['email']).first()
+        if not u:
+            db.session.add(User(
+                nombre=p['nombre'],
+                email=p['email'],
+                password_hash=generate_password_hash(p['password']),
+                rol=p['rol'],
+                socio_id=p['socio_id'],
+            ))
+            modificado = True
+        elif u.socio_id != p['socio_id']:
+            u.socio_id = p['socio_id']
+            modificado = True
+    if modificado:
+        db.session.commit()
+
 class User(UserMixin, db.Model):
     __tablename__ = 'users'
     
@@ -46,7 +95,9 @@ class User(UserMixin, db.Model):
     telefono = db.Column(db.String(20)) # Nuevo Campo de Contacto (Nullable por Defecto)
     password_hash = db.Column(db.String(256), nullable=False)
     rol = db.Column(db.String(50), nullable=False, default='vendedor')
+    socio_id = db.Column(db.Integer, db.ForeignKey('socios.id'), nullable=True, index=True)
     
+    socio = db.relationship('Socio', backref='usuarios', lazy=True)
     ventas = db.relationship('Sale', backref='vendedor', lazy=True)
     ajustes_stock = db.relationship('StockAdjustment', backref='admin', lazy=True)
     arqueos = db.relationship('ArqueoCaja', backref='cajero', lazy=True)
@@ -154,13 +205,19 @@ class Sale(db.Model):
     
     id = db.Column(db.Integer, primary_key=True)
     vendedor_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    cliente_id = db.Column(db.Integer, db.ForeignKey('clientes.id'), nullable=True, index=True)
     fecha_venta = db.Column(db.DateTime, default=obtener_hora_bogota)
     monto_total = db.Column(db.Numeric(10, 2), nullable=False, default=0.0)
     metodo_pago = db.Column(db.String(50), nullable=False, default='efectivo')
+    es_credito = db.Column(db.Boolean, default=False, server_default='0', nullable=False)
+    monto_abonado = db.Column(db.Numeric(10, 2), nullable=False, default=0.0)
+    saldo_pendiente = db.Column(db.Numeric(10, 2), nullable=False, default=0.0)
+    estado_pago = db.Column(db.String(30), nullable=False, default='pagado', server_default='pagado')
 
     
     detalles = db.relationship('SaleDetail', backref='venta', lazy=True, cascade="all, delete-orphan")
     pagos = db.relationship('SalePayment', backref='venta', lazy=True, cascade="all, delete-orphan")
+    abonos_credito = db.relationship('CreditPayment', backref='venta', lazy=True, cascade="all, delete-orphan", order_by='CreditPayment.fecha_pago.desc()')
 
 
     def __init__(self, **kwargs):
@@ -194,22 +251,46 @@ class SalePayment(db.Model):
 
 
 
+class CreditPayment(db.Model):
+    """Historial de abonos a ventas a crédito (cartera por cobrar)."""
+    __tablename__ = 'credit_payments'
+
+    id = db.Column(db.Integer, primary_key=True)
+    sale_id = db.Column(db.Integer, db.ForeignKey('sales.id'), nullable=False, index=True)
+    cliente_id = db.Column(db.Integer, db.ForeignKey('clientes.id'), nullable=False, index=True)
+    monto = db.Column(db.Numeric(10, 2), nullable=False)
+    metodo_pago = db.Column(db.String(50), nullable=False, default='efectivo')
+    fecha_pago = db.Column(db.DateTime, default=obtener_hora_bogota, index=True)
+    observacion = db.Column(db.String(255), nullable=True)
+    usuario_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+
+    usuario = db.relationship('User', backref='abonos_credito_recibidos', lazy=True)
+
+    def __init__(self, **kwargs):
+        super(CreditPayment, self).__init__(**kwargs)
+
 class SaleDetail(db.Model):
     __tablename__ = 'sale_details'
     
     id = db.Column(db.Integer, primary_key=True)
     sale_id = db.Column(db.Integer, db.ForeignKey('sales.id'), nullable=False)
     socio_id = db.Column(db.Integer, db.ForeignKey('socios.id'), nullable=False, index=True)
+    socio_vendedor_id = db.Column(db.Integer, db.ForeignKey('socios.id'), nullable=True, index=True)
+    es_venta_cruzada = db.Column(db.Boolean, default=False, server_default='0', nullable=False)
     product_id = db.Column(db.Integer, db.ForeignKey('products.id'), nullable=True)
     variant_id = db.Column(db.Integer, db.ForeignKey('product_variants.id'), nullable=True)
     cantidad_vendida = db.Column(db.Integer, nullable=False)
     precio_venta_final = db.Column(db.Numeric(10, 2), nullable=False)
     costo_unitario = db.Column(db.Numeric(10, 2), nullable=False, default=0.00)
+    utilidad_dueno = db.Column(db.Numeric(10, 2), nullable=False, default=0.00)
+    utilidad_vendedor = db.Column(db.Numeric(10, 2), nullable=False, default=0.00)
+    notificacion_vista = db.Column(db.Boolean, default=False, server_default='0', nullable=False)
     # Campos para productos manuales (prestados de otros locales)
     nombre_manual = db.Column(db.String(200), nullable=True)
     precio_costo_manual = db.Column(db.Numeric(10, 2), nullable=True)
 
-    socio = db.relationship('Socio', backref='detalles_venta', lazy=True)
+    socio = db.relationship('Socio', foreign_keys=[socio_id], backref='detalles_venta', lazy=True)
+    socio_vendedor = db.relationship('Socio', foreign_keys=[socio_vendedor_id], lazy=True)
     variante = db.relationship('ProductVariant', backref='ventas_rel', lazy=True)
 
     def __init__(self, **kwargs):
@@ -324,9 +405,9 @@ class Maneo(db.Model):
     def valor_unitario_calculado(self):
         if self.valor_fijo is not None:
             return float(self.valor_fijo)
-        if self.variante and self.variante.precio_sugerido:
-            return float(self.variante.precio_sugerido)
-        return float(self.producto.precio_sugerido or 0)
+        if self.variante and self.variante.precio_minimo:
+            return float(self.variante.precio_minimo)
+        return float(self.producto.precio_minimo or self.producto.precio_sugerido or 0)
 
     @property
     def subtotal_calculado(self):
@@ -365,13 +446,48 @@ class Cliente(db.Model):
     zona = db.Column(db.String(100), nullable=True) # Zona geográfica: Centro, Norte, San José, etc.
     notas = db.Column(db.Text, nullable=True)
     creado_por_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True) # ID del vendedor/admin que lo creó
+    activo = db.Column(db.Boolean, default=True, server_default='1', nullable=False)
     fecha_registro = db.Column(db.DateTime, default=obtener_hora_bogota)
 
     facturas = db.relationship('FacturaBodega', backref='cliente', lazy=True)
     abonos = db.relationship('AbonoBodega', backref='cliente', lazy=True)
+    ventas = db.relationship('Sale', backref='cliente', lazy=True, order_by='Sale.fecha_venta.desc()')
+    abonos_credito = db.relationship('CreditPayment', backref='cliente', lazy=True, order_by='CreditPayment.fecha_pago.desc()')
 
     def __init__(self, **kwargs):
+        if 'nombre' in kwargs and 'nombre_o_razon_social' not in kwargs:
+            kwargs['nombre_o_razon_social'] = kwargs.pop('nombre')
+        if 'documento' in kwargs and 'documento_o_nit' not in kwargs:
+            kwargs['documento_o_nit'] = kwargs.pop('documento')
         super(Cliente, self).__init__(**kwargs)
+
+    @property
+    def nombre(self):
+        return self.nombre_o_razon_social
+
+    @nombre.setter
+    def nombre(self, val):
+        self.nombre_o_razon_social = val
+
+    @property
+    def documento(self):
+        return self.documento_o_nit
+
+    @documento.setter
+    def documento(self, val):
+        self.documento_o_nit = val
+
+    @property
+    def total_comprado_pos(self):
+        return sum(float(v.monto_total or 0) for v in self.ventas)
+
+    @property
+    def total_abonado_pos(self):
+        return sum(float(v.monto_abonado or 0) if v.es_credito else float(v.monto_total or 0) for v in self.ventas)
+
+    @property
+    def saldo_credito_pendiente(self):
+        return sum(float(v.saldo_pendiente or 0) for v in self.ventas if v.es_credito and float(v.saldo_pendiente or 0) > 0)
 
     @property
     def maneos_activos(self):

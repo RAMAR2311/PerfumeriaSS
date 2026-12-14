@@ -5,18 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}PERFUMERÍA SS - Alta Perfumería y Fragancias{% endblock %}</title>
 
-    <!-- Anti-FOUC Theme Loader -->
+    <!-- Modo Claro Único -->
     <script>
         (function () {
             try {
-                var theme = localStorage.getItem('perfumeriass_theme');
-                if (theme === 'dark') {
-                    document.documentElement.classList.add('dark');
-                    document.documentElement.setAttribute('data-bs-theme', 'dark');
-                } else {
-                    document.documentElement.classList.remove('dark');
-                    document.documentElement.setAttribute('data-bs-theme', 'light');
-                }
+                localStorage.removeItem('perfumeriass_theme');
+                document.documentElement.classList.remove('dark');
+                document.documentElement.setAttribute('data-bs-theme', 'light');
             } catch (e) {}
         })();
     </script>
@@ -821,18 +816,18 @@
                 </a>
             </div>
 
-            <!-- Columna Derecha: Theme Switcher, Notificaciones y Servidor Zenic -->
+            <!-- Columna Derecha: Notificaciones y Servidor Zenic -->
             <div class="d-flex align-items-center justify-content-end gap-2" style="min-width: 44px;">
-                <button type="button"
-                        id="themeToggleBtn"
-                        class="theme-toggle-btn"
-                        onclick="togglePerfumeriaTheme()"
-                        title="Cambiar tema Claro / Oscuro"
-                        aria-label="Cambiar tema Claro / Oscuro">
-                    <i class="fa-solid fa-moon icon-moon"></i>
-                    <i class="fa-solid fa-sun icon-sun"></i>
-                    <span class="d-none d-md-inline theme-label-text">Tema</span>
-                </button>
+                {% if current_user.is_authenticated and ventas_cruzadas_pendientes %}
+                <a href="{{ url_for('admin_bp.dashboard') }}#alertas-cruzadas"
+                   class="btn btn-sm px-2 px-md-3 py-1 rounded-pill fw-bold d-flex align-items-center gap-1 shadow-sm text-nowrap"
+                   style="background-color: #18181B; color: #F3E5AB; border: 1.5px solid #B69354; font-size: 0.78rem;"
+                   title="Ventas cruzadas por revisar">
+                    <i class="fa-solid fa-arrows-rotate" style="color: #E5C158;"></i>
+                    <span>{{ ventas_cruzadas_pendientes|length }}</span>
+                    <span class="d-none d-md-inline">Venta(s) Cruzada(s)</span>
+                </a>
+                {% endif %}
 
                 {% if current_user.is_authenticated and current_user.rol == 'admin' %}
                     <div id="admin_approval_badge_btn" style="display: none;">
@@ -953,11 +948,25 @@
                         <span>Personal & Equipo</span>
                     </a>
 
+                    <a class="sidebar-nav-item {% if request.path.startswith('/clientes') %}active{% endif %}" href="/clientes/">
+                        <div class="sidebar-icon-box icon-box-gold">
+                            <i class="fa-solid fa-address-book"></i>
+                        </div>
+                        <span>Clientes / Cartera</span>
+                    </a>
+
                     <a class="sidebar-nav-item {% if request.path.startswith('/proveedores') %}active{% endif %}" href="/proveedores">
                         <div class="sidebar-icon-box icon-box-purple">
                             <i class="fa-solid fa-truck-ramp-box"></i>
                         </div>
                         <span>Proveedores</span>
+                    </a>
+
+                    <a class="sidebar-nav-item {% if request.path.startswith('/clientes') %}active{% endif %}" href="/clientes/">
+                        <div class="sidebar-icon-box icon-box-gold">
+                            <i class="fa-solid fa-address-book"></i>
+                        </div>
+                        <span>Clientes / Cartera</span>
                     </a>
 
                     <a class="sidebar-nav-item {% if request.path.startswith('/gastos') %}active{% endif %}" href="/gastos">
@@ -1010,6 +1019,13 @@
                             <i class="fa-solid fa-clipboard-check"></i>
                         </div>
                         <span>Ventas del Día</span>
+                    </a>
+
+                    <a class="sidebar-nav-item {% if request.path.startswith('/clientes') %}active{% endif %}" href="/clientes/">
+                        <div class="sidebar-icon-box icon-box-gold">
+                            <i class="fa-solid fa-address-book"></i>
+                        </div>
+                        <span>Clientes / Cartera</span>
                     </a>
 
                     <a class="sidebar-nav-item {% if request.path.startswith('/gastos') %}active{% endif %}" href="/gastos">
@@ -1449,32 +1465,6 @@
     {% endif %}
 
     <script>
-        // Theme Switcher Global (Light / Dark) con persistencia en perfumeriass_theme
-        function syncThemeMetaAndUI() {
-            const isDark = document.documentElement.classList.contains('dark');
-            const meta = document.getElementById('meta-theme-color');
-            if (meta) {
-                meta.setAttribute('content', isDark ? '#121212' : '#1C1917');
-            }
-            const label = document.querySelector('#themeToggleBtn .theme-label-text');
-            if (label) {
-                label.textContent = isDark ? 'Oscuro' : 'Claro';
-            }
-        }
-
-        function togglePerfumeriaTheme() {
-            const html = document.documentElement;
-            const willBeDark = !html.classList.contains('dark');
-            html.classList.toggle('dark', willBeDark);
-            html.setAttribute('data-bs-theme', willBeDark ? 'dark' : 'light');
-            try {
-                localStorage.setItem('perfumeriass_theme', willBeDark ? 'dark' : 'light');
-            } catch (e) {}
-            syncThemeMetaAndUI();
-        }
-
-        document.addEventListener('DOMContentLoaded', syncThemeMetaAndUI);
-
         // Registro del Service Worker PWA
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {

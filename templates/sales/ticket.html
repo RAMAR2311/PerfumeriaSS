@@ -4,16 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ticket de Compra #{{ venta.id }} - PERFUMERÍA SS</title>
-    <!-- Anti-FOUC Theme Loader -->
-    <script>
-        (function () {
-            try {
-                if (localStorage.getItem('perfumeriass_theme') === 'dark') {
-                    document.documentElement.classList.add('dark');
-                }
-            } catch (e) {}
-        })();
-    </script>
     <!-- Open Graph Meta Tags -->
     <meta property="og:type" content="website">
     <meta property="og:title" content="PERFUMERÍA SS - Recibo Digital #{{ venta.id }}">
@@ -405,7 +395,9 @@
         <p class="info">Expedido: <strong>{{ venta.fecha_venta.strftime('%d/%m/%Y %H:%M') }}</strong></p>
         <p class="info">Asesor: {{ venta.vendedor.nombre }}</p>
         <p class="info" style="font-weight: 700; text-transform: uppercase; color: var(--text-primary);">
-            {% if venta.pagos|length > 1 %}
+            {% if venta.es_credito %}
+                Método: CRÉDITO ({{ venta.estado_pago|replace('_', ' ')|upper }})
+            {% elif venta.pagos|length > 1 %}
                 Método de Pago: PAGO DIVIDIDO
             {% elif venta.pagos|length == 1 %}
                 Método de Pago: {{ venta.pagos[0].metodo_pago|upper }}
@@ -413,6 +405,14 @@
                 Método de Pago: {{ venta.metodo_pago|upper }}
             {% endif %}
         </p>
+        {% if venta.es_credito and venta.cliente %}
+        <div style="margin-top: 6px; padding: 6px 8px; background: #f8f7f4; border: 1px dashed #c8a96e; border-radius: 4px; font-size: 0.78rem;">
+            <div><strong>Cliente:</strong> {{ venta.cliente.nombre }}</div>
+            {% if venta.cliente.telefono %}
+            <div><strong>Tel:</strong> {{ venta.cliente.telefono }}</div>
+            {% endif %}
+        </div>
+        {% endif %}
         {% if not es_venta_mixta and grupos_socios %}
         <p style="margin-top: 4px; font-weight: 700;">
             Cuenta / Socio: {{ grupos_socios[0].socio_nombre|upper }}
@@ -510,6 +510,19 @@
             <span>TOTAL:</span>
             <span class="total-amount">${{ (venta.monto_total)|cop }}</span>
         </div>
+
+        {% if venta.es_credito %}
+        <div style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border-default); font-size: 0.85rem;">
+            <div style="display: flex; justify-content: space-between; padding: 2px 0;">
+                <span>Abono Inicial / Pagado:</span>
+                <span class="mono-num" style="font-weight: 700; color: #1F4E3D;">${{ (venta.monto_abonado)|cop }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 2px 0; font-weight: 700; color: #8B2635;">
+                <span>SALDO PENDIENTE:</span>
+                <span class="mono-num">${{ (venta.saldo_pendiente)|cop }}</span>
+            </div>
+        </div>
+        {% endif %}
 
         {% if venta.pagos|length > 1 %}
         <div style="margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--border-default);">

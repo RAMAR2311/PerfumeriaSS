@@ -262,6 +262,17 @@
             </div>
             {% endif %}
 
+            {% if cartera_por_cobrar_total and cartera_por_cobrar_total > 0 %}
+            <div class="alert border-0 shadow-sm d-flex flex-wrap justify-content-between align-items-center mb-4 py-2 px-3" style="background-color: #FEF2F2; border-left: 4px solid #8B2635 !important; border-radius: 10px;">
+                <span class="small fw-bold" style="color: #8B2635;">
+                    <i class="fa-solid fa-address-book me-1"></i> Cartera por Cobrar (Créditos Pendientes): <strong>${{ cartera_por_cobrar_total|cop }}</strong>
+                </span>
+                <span class="small text-muted">
+                    Abonos de cartera recibidos hoy: <strong class="text-success">${{ (abonos_cartera_dia or 0)|cop }}</strong>
+                </span>
+            </div>
+            {% endif %}
+
             <!-- 3 KPI Cards Superiores -->
             <div class="row g-3 mb-4">
                 <div class="col-md-4">

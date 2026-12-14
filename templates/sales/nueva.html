@@ -107,6 +107,20 @@
             </div>
             {% endif %}
 
+            <!-- Selector: Quién concretó la venta (Ventas Cruzadas 50/50) -->
+            <div class="mb-3">
+                <label class="form-label fw-bold text-brand-black small text-uppercase mb-1">
+                    <i class="fa-solid fa-user-check me-1 text-warning"></i>¿Quién concretó la venta?
+                </label>
+                <select id="socio_vendedor_id" class="form-select form-select-sm border-0 shadow-sm bg-light fw-semibold" onchange="renderizarCarrito()">
+                    <option value="" {% if not current_user.socio_id %}selected{% endif %}>Directo al dueño (Paula / Boutique)</option>
+                    {% for s in socios %}
+                    <option value="{{ s.id }}" {% if current_user.socio_id == s.id %}selected{% endif %}>{{ s.nombre }}</option>
+                    {% endfor %}
+                </select>
+                <small class="text-muted d-block mt-1" style="font-size: 0.72rem;">Si un socio vende un perfume del otro, la utilidad se divide 50/50 automáticamente.</small>
+            </div>
+
             <hr class="mb-4">
 
             <!-- Toggle: Pago Único vs Pago Dividido -->
@@ -128,7 +142,56 @@
                     <option value="bancolombia">🏦 Bancolombia</option>
                     <option value="daviplata">📱 Daviplata</option>
                     <option value="bolt">⚡ Bolt (Datáfono)</option>
+                    <option value="credito">📋 Crédito / Fiado</option>
                 </select>
+
+                <!-- Panel Venta a Crédito -->
+                <div id="credito_section" class="p-3 bg-light rounded-3 mb-3 border" style="display: none; border-color: #C8A96E !important;">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="form-label fw-bold small text-dark mb-0"><i class="fa-solid fa-user-tag me-1 text-warning"></i>Cliente (Obligatorio)</label>
+                        <button type="button" class="btn btn-sm btn-outline-dark rounded-pill px-2 py-0 fw-bold" style="font-size: 0.75rem;" data-bs-toggle="modal" data-bs-target="#modalNuevoClientePOS">
+                            + Nuevo Cliente
+                        </button>
+                    </div>
+                    <input type="text" id="credito_cliente_search" class="form-control form-control-sm border-0 shadow-sm mb-2" placeholder="Filtrar cliente por nombre o teléfono...">
+                    <select id="credito_cliente_id" class="form-select form-select-sm border-0 shadow-sm mb-3 fw-semibold">
+                        <option value="">Selecciona un cliente...</option>
+                        {% for c in clientes %}
+                        <option value="{{ c.id }}" data-search="{{ (c.nombre ~ ' ' ~ (c.telefono or ''))|lower }}">{{ c.nombre }}{% if c.telefono %} ({{ c.telefono }}){% endif %}</option>
+                        {% endfor %}
+                    </select>
+
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label fw-bold small text-muted mb-1">Abono Inicial ($)</label>
+                            <input type="number" id="credito_abono_inicial" class="form-control form-control-sm border-0 shadow-sm fw-bold" value="0" min="0" step="100">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-bold small text-muted mb-1">Método Abono</label>
+                            <select id="credito_metodo_abono" class="form-select form-select-sm border-0 shadow-sm">
+                                <option value="efectivo">Efectivo</option>
+                                <option value="nequi">Nequi</option>
+                                <option value="bancolombia">Bancolombia</option>
+                                <option value="daviplata">Daviplata</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 mt-2 border-top small">
+                        <div class="d-flex justify-content-between text-muted">
+                            <span>Total Venta:</span>
+                            <strong id="credito_resumen_total" class="text-dark">$0</strong>
+                        </div>
+                        <div class="d-flex justify-content-between text-muted">
+                            <span>Abono Inicial:</span>
+                            <strong id="credito_resumen_abono" class="text-success">$0</strong>
+                        </div>
+                        <div class="d-flex justify-content-between fw-bold pt-1 mt-1 border-top">
+                            <span class="text-danger">Saldo Pendiente:</span>
+                            <span id="credito_resumen_saldo" class="text-danger fs-6">$0</span>
+                        </div>
+                    </div>
+                </div>
 
                 <!-- Calculadora de Cambio / Vueltas Rápida para Efectivo -->
                 <div id="calculadora_cambio" class="p-3 bg-light rounded-3 mb-3 border border-dashed">
@@ -322,6 +385,34 @@
                 <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Cancelar</button>
                 <button type="button" class="btn btn-primary rounded-pill fw-bold px-4" id="btn_agregar_manual">
                     <i class="fa-solid fa-plus me-1"></i> Agregar al Carrito
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nuevo Cliente Rápido en POS -->
+<div class="modal fade" id="modalNuevoClientePOS" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-0 bg-light">
+                <h5 class="modal-title fw-bold text-dark"><i class="fa-solid fa-user-plus me-2 text-warning"></i>Nuevo Cliente Rápido</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Nombre Completo <span class="text-danger">*</span></label>
+                    <input type="text" id="pos_nuevo_cliente_nombre" class="form-control bg-light border-0" placeholder="Ej: Laura Gómez" required>
+                </div>
+                <div class="mb-0">
+                    <label class="form-label fw-bold">Teléfono / WhatsApp</label>
+                    <input type="text" id="pos_nuevo_cliente_telefono" class="form-control bg-light border-0" placeholder="Ej: 3001234567">
+                </div>
+            </div>
+            <div class="modal-footer border-0 bg-light">
+                <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-dark rounded-pill fw-bold px-4" id="btn_guardar_cliente_pos">
+                    Guardar y Seleccionar
                 </button>
             </div>
         </div>
@@ -1204,17 +1295,22 @@
     // =======================================================
     function actualizarCalculadoraCambio() {
         const calcEl = document.getElementById('calculadora_cambio');
+        const credEl = document.getElementById('credito_section');
         const metodoSel = document.getElementById('metodo-pago');
         if (!calcEl || !metodoSel) return;
         
         const toggleMixto = document.getElementById('toggle_pago_mixto');
         if (toggleMixto && toggleMixto.checked) {
             calcEl.style.display = 'none';
+            if (credEl) credEl.style.display = 'none';
             return;
         }
         
+        const esCredito = (metodoSel.value === 'credito');
         const esEfectivo = (metodoSel.value === 'efectivo');
         calcEl.style.display = esEfectivo ? 'block' : 'none';
+        if (credEl) credEl.style.display = esCredito ? 'block' : 'none';
+        actualizarResumenCredito();
         
         const granTotal = obtenerGranTotal();
         const recibidoInput = document.getElementById('efectivo_recibido');
@@ -1259,6 +1355,67 @@
 
     document.getElementById('efectivo_recibido')?.addEventListener('input', actualizarCalculadoraCambio);
     document.getElementById('metodo-pago')?.addEventListener('change', actualizarCalculadoraCambio);
+    document.getElementById('credito_abono_inicial')?.addEventListener('input', actualizarResumenCredito);
+
+    function actualizarResumenCredito() {
+        const totalEl = document.getElementById('credito_resumen_total');
+        const abonoEl = document.getElementById('credito_resumen_abono');
+        const saldoEl = document.getElementById('credito_resumen_saldo');
+        const abonoInput = document.getElementById('credito_abono_inicial');
+        if (!totalEl || !abonoEl || !saldoEl || !abonoInput) return;
+
+        const granTotal = obtenerGranTotal();
+        const abono = Math.max(0, parseFloat(abonoInput.value) || 0);
+        const saldo = Math.max(0, granTotal - abono);
+
+        totalEl.innerText = formatoCOP(granTotal);
+        abonoEl.innerText = formatoCOP(abono);
+        saldoEl.innerText = formatoCOP(saldo);
+    }
+
+    document.getElementById('credito_cliente_search')?.addEventListener('input', function() {
+        const q = this.value.toLowerCase().trim();
+        const select = document.getElementById('credito_cliente_id');
+        if (!select) return;
+        Array.from(select.options).forEach((opt, idx) => {
+            if (idx === 0) return;
+            const text = opt.getAttribute('data-search') || opt.text.toLowerCase();
+            opt.hidden = q && !text.includes(q);
+        });
+    });
+
+    document.getElementById('btn_guardar_cliente_pos')?.addEventListener('click', async function() {
+        const nombre = document.getElementById('pos_nuevo_cliente_nombre').value.trim();
+        const telefono = document.getElementById('pos_nuevo_cliente_telefono').value.trim();
+        if (!nombre) return posToast('El nombre del cliente es obligatorio.', 'warning');
+
+        const csrf_token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+        try {
+            const resp = await fetch('/sales/api/clientes', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf_token },
+                body: JSON.stringify({ nombre, telefono })
+            });
+            const data = await resp.json();
+            if (!resp.ok) return posToast(data.error || 'Error al crear cliente.', 'danger');
+
+            const select = document.getElementById('credito_cliente_id');
+            const opt = document.createElement('option');
+            opt.value = data.id;
+            opt.text = data.telefono ? `${data.nombre} (${data.telefono})` : data.nombre;
+            opt.setAttribute('data-search', `${data.nombre} ${data.telefono || ''}`.toLowerCase());
+            select.appendChild(opt);
+            select.value = data.id;
+
+            document.getElementById('pos_nuevo_cliente_nombre').value = '';
+            document.getElementById('pos_nuevo_cliente_telefono').value = '';
+            const modal = bootstrap.Modal.getInstance(document.getElementById('modalNuevoClientePOS'));
+            if (modal) modal.hide();
+            posToast(`Cliente "${data.nombre}" creado y seleccionado.`, 'success');
+        } catch (err) {
+            posToast('Error de conexión al crear cliente.', 'danger');
+        }
+    });
 
     // ==========================================
     // --- CONTROLES Y RENDERIZADO DE CARRITO ---
@@ -1331,20 +1488,23 @@
                 return;
             }
 
-            // Si es obsequio o manual o admin, se permite directo
-            if (item.es_obsequio || item.es_manual || IS_ADMIN) {
+            const pisoPermitido = Math.max(Number(item.precio_costo || 0), Number(item.precio_minimo || 0) - 30000);
+            item.precio_limite = pisoPermitido;
+
+            if (item.es_obsequio || item.es_manual) {
                 item.precio_final = nuevoPrecio;
-            } else if (nuevoPrecio < item.precio_limite) {
-                // Verificar si ya tiene una aprobación autorizada que cubra este precio
+            } else if (nuevoPrecio < pisoPermitido) {
                 if (item.aprobado && item.precio_aprobado !== undefined && nuevoPrecio >= item.precio_aprobado) {
                     item.precio_final = nuevoPrecio;
                 } else {
-                    // Abrir modal de solicitud de aprobación remota
-                    abrirModalAprobacion(index, item, nuevoPrecio);
-                    return;
+                    posToast(`No se puede vender por debajo de ${formatoCOP(pisoPermitido)} (máx. -$30.000 sobre mínimo / nunca menor al costo).`, 'danger');
+                    if (!IS_ADMIN) {
+                        abrirModalAprobacion(index, item, nuevoPrecio);
+                        return;
+                    }
+                    item.precio_final = nuevoPrecio;
                 }
             } else {
-                // Precio dentro del límite autorizado
                 item.precio_final = nuevoPrecio;
             }
         }
@@ -1448,12 +1608,33 @@
                 ? `<span class="badge rounded-pill px-2" style="${socioColorStyle} font-size: 0.68rem;">${item.socio_nombre}</span>`
                 : '';
 
+            const pisoPermitido = Math.max(Number(item.precio_costo || 0), Number(item.precio_minimo || 0) - 30000);
+            let descuentoBadge = '';
+            if (!item.es_manual && !item.es_obsequio && item.precio_minimo > 0) {
+                if (item.precio_final < pisoPermitido && !item.aprobado) {
+                    descuentoBadge = `<span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 rounded-pill px-2 py-1" style="font-size: 0.68rem;">Bloqueado: mín. ${formatoCOP(pisoPermitido)}</span>`;
+                } else if (item.precio_final < item.precio_minimo - 20000) {
+                    descuentoBadge = `<span class="badge bg-warning text-dark rounded-pill px-2 py-1" style="font-size: 0.68rem;">Tope máximo de descuento (-$30.000)</span>`;
+                } else if (item.precio_final < item.precio_minimo) {
+                    descuentoBadge = `<span class="badge bg-warning bg-opacity-25 text-dark rounded-pill px-2 py-1" style="font-size: 0.68rem;">Descuento aplicado dentro del margen</span>`;
+                }
+            }
+
+            const svSel = document.getElementById('socio_vendedor_id');
+            const svId = svSel && svSel.value ? parseInt(svSel.value) : null;
+            const esCruzadaItem = (svId !== null && item.socio_id && svId !== Number(item.socio_id));
+            const cruzadaBadge = esCruzadaItem
+                ? `<span class="badge bg-info bg-opacity-10 text-dark border border-info rounded-pill px-2 py-1" style="font-size: 0.68rem;"><i class="fa-solid fa-arrows-rotate me-1 text-primary"></i>Venta Cruzada · Utilidad 50/50</span>`
+                : '';
+
             tr.innerHTML = `
                 <td>
                     <div class="fw-bold text-brand-black">${item.nombre}</div>
                     <div class="d-flex align-items-center gap-2 mt-1 flex-wrap">
                         ${socioCartBadge}
+                        ${cruzadaBadge}
                         ${skuLabel}
+                        ${descuentoBadge}
                         ${item.es_obsequio ? '<span class="badge bg-success bg-opacity-10 text-success ms-1"><i class="fa-solid fa-gift me-1"></i>Obsequio</span>' : ''}
                         ${item.aprobado ? '<span class="badge bg-success text-white rounded-pill px-2 py-1 shadow-sm" style="font-size: 0.7rem;" title="Precio rebajado autorizado por Administrador"><i class="fa-solid fa-shield-check me-1"></i>Autorizado Admin</span>' : ''}
                     </div>
@@ -1552,16 +1733,17 @@
             return;
         }
 
-        // Validación estricta para vendedores
-        if (!IS_ADMIN) {
-            for (let i = 0; i < carrito.length; i++) {
-                const it = carrito[i];
-                if (!it.es_obsequio && !it.es_manual && it.precio_final < it.precio_limite) {
-                    if (!it.aprobado || (it.precio_aprobado !== undefined && it.precio_final < it.precio_aprobado)) {
-                        posToast(`"${it.nombre}" tiene un precio (${formatoCOP(it.precio_final)}) por debajo del límite autorizado sin aprobación.`, 'danger');
+        // Validación estricta de piso permitido (-$30.000 sobre mínimo / nunca menor al costo)
+        for (let i = 0; i < carrito.length; i++) {
+            const it = carrito[i];
+            const pisoIt = Math.max(Number(it.precio_costo || 0), Number(it.precio_minimo || 0) - 30000);
+            if (!it.es_obsequio && !it.es_manual && it.precio_final < pisoIt) {
+                if (!it.aprobado || (it.precio_aprobado !== undefined && it.precio_final < it.precio_aprobado)) {
+                    posToast(`No se puede vender "${it.nombre}" por debajo de ${formatoCOP(pisoIt)} (límite máximo de descuento -$30.000 sobre precio mínimo / nunca menor al costo).`, 'danger');
+                    if (!IS_ADMIN) {
                         abrirModalAprobacion(i, it, it.precio_final);
-                        return;
                     }
+                    return;
                 }
             }
         }
@@ -1572,9 +1754,31 @@
     async function procesarPago(datosCliente = null) {
         const btnCobro = document.getElementById('btn_process_sale');
         const esMixto = document.getElementById('toggle_pago_mixto').checked;
+        const metodoUnico = document.getElementById('metodo-pago').value;
+        const esCredito = (!esMixto && metodoUnico === 'credito');
         let pagosPayload = [];
+        let clienteIdCredito = null;
+        let abonoInicialCredito = 0;
+        let metodoAbonoCredito = 'efectivo';
 
-        if (esMixto) {
+        if (esCredito) {
+            const granTotal = obtenerGranTotal();
+            clienteIdCredito = document.getElementById('credito_cliente_id')?.value;
+            if (!clienteIdCredito) {
+                posToast('Debes seleccionar o crear un cliente para la venta a crédito.', 'warning');
+                return;
+            }
+            abonoInicialCredito = parseFloat(document.getElementById('credito_abono_inicial')?.value) || 0;
+            if (abonoInicialCredito < 0) {
+                posToast('El abono inicial no puede ser negativo.', 'warning');
+                return;
+            }
+            if (abonoInicialCredito > granTotal) {
+                posToast('El abono inicial no puede superar el total de la venta.', 'warning');
+                return;
+            }
+            metodoAbonoCredito = document.getElementById('credito_metodo_abono')?.value || 'efectivo';
+        } else if (esMixto) {
             const granTotal = obtenerGranTotal();
             let sumaPagos = 0;
 
@@ -1622,6 +1826,11 @@
                 return base;
             }),
             pagos: pagosPayload,
+            socio_vendedor_id: document.getElementById('socio_vendedor_id')?.value || '',
+            es_credito: esCredito,
+            cliente_id: clienteIdCredito,
+            abono_inicial: abonoInicialCredito,
+            metodo_abono: metodoAbonoCredito,
             fecha_venta: document.getElementById('fecha_venta_input') ? document.getElementById('fecha_venta_input').value : null,
             cliente: datosCliente
         };
@@ -1656,6 +1865,10 @@
                 pagosMixtos = [];
                 const inputRecibido = document.getElementById('efectivo_recibido');
                 if (inputRecibido) inputRecibido.value = '';
+                const inputAbono = document.getElementById('credito_abono_inicial');
+                if (inputAbono) inputAbono.value = '0';
+                const selCli = document.getElementById('credito_cliente_id');
+                if (selCli) selCli.value = '';
                 
                 renderizarCarrito(); 
                 resetPagosMixtos();

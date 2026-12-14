@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --btq-bg: #F1EFEA;
+        --btq-ivory: #F8F7F4;
+        --btq-surface: #FFFFFF;
+        --btq-border: #E6E2D8;
+        --btq-charcoal: #18181B;
+        --btq-muted: #6B6860;
+        --btq-gold: #B69354;
+        --btq-santiago: #1E3A5F;
+        --btq-sebastian: #6B2D38;
+        --btq-emerald: #1F4E3D;
+        --btq-crimson: #8B2635;
+        --btq-shadow: 0 12px 30px -12px rgba(24, 24, 27, 0.1), 0 4px 12px -4px rgba(182, 147, 84, 0.1);
+    }
+
+    body, .content-wrapper, main {
+        background-color: var(--btq-bg) !important;
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .btq-serif { font-family: 'Playfair Display', Georgia, serif; }
+    .btq-eyebrow {
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--btq-muted);
+    }
+
+    .btq-card {
+        background: linear-gradient(180deg, #FFFFFF 0%, #FAF8F3 100%) !important;
+        border: 1px solid var(--btq-border) !important;
+        border-radius: 10px !important;
+        box-shadow: var(--btq-shadow) !important;
+    }
+
+    .badge-socio-primary {
+        background-color: rgba(30, 58, 95, 0.08) !important;
+        color: var(--btq-santiago) !important;
+        border: 1px solid rgba(30, 58, 95, 0.28) !important;
+    }
+
+    .badge-socio-purple {
+        background-color: rgba(107, 45, 56, 0.08) !important;
+        color: var(--btq-sebastian) !important;
+        border: 1px solid rgba(107, 45, 56, 0.28) !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 pb-3 pt-2" style="border-bottom: 1px solid var(--btq-border);">
+    <div class="d-flex align-items-center gap-3">
+        <a href="{{ url_for('clientes_bp.index') }}" class="btn btn-light border" style="border-radius: 8px; border-color: var(--btq-border) !important;">
+            <i class="fa-solid fa-arrow-left"></i>
+        </a>
+        <div>
+            <div class="btq-eyebrow" style="color: var(--btq-gold);">Perfil de Cartera</div>
+            <h1 class="btq-serif fw-bold mb-0" style="font-size: 1.9rem; color: var(--btq-charcoal);">{{ cliente.nombre }}</h1>
+            <div class="small" style="color: var(--btq-muted);">
+                {% if cliente.telefono %}<i class="fa-solid fa-phone me-1"></i>{{ cliente.telefono }}{% endif %}
+                {% if cliente.documento %} &middot; Doc: {{ cliente.documento }}{% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        {% if cliente.telefono %}
+        {% set tel_digits = cliente.telefono|replace(' ', '')|replace('-', '')|replace('+', '') %}
+        <a href="https://wa.me/{% if not tel_digits.startswith('57') and tel_digits|length == 10 %}57{% endif %}{{ tel_digits }}" target="_blank" class="btn btn-outline-success fw-semibold" style="border-radius: 8px;">
+            <i class="fa-brands fa-whatsapp me-1"></i> WhatsApp
+        </a>
+        {% endif %}
+        <a href="{{ url_for('clientes_bp.editar', id=cliente.id) }}" class="btn btn-light border fw-semibold" style="border-radius: 8px;">
+            <i class="fa-solid fa-pen me-1"></i> Editar
+        </a>
+    </div>
+</div>
+
+<!-- Resumen Financiero del Cliente -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+        <div class="btq-card p-4 h-100">
+            <span class="btq-eyebrow d-block mb-1">Total Comprado</span>
+            <h2 class="btq-serif fw-bold mb-0" style="color: var(--btq-charcoal);">${{ (total_comprado)|cop }}</h2>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="btq-card p-4 h-100">
+            <span class="btq-eyebrow d-block mb-1">Total Abonado / Pagado</span>
+            <h2 class="btq-serif fw-bold mb-0" style="color: var(--btq-emerald);">${{ (total_abonado)|cop }}</h2>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="btq-card p-4 h-100" style="{% if saldo_pendiente > 0 %}border-color: #FECACA !important;{% endif %}">
+            <span class="btq-eyebrow d-block mb-1">Saldo Pendiente Actual</span>
+            <h2 class="btq-serif fw-bold mb-0" style="color: {% if saldo_pendiente > 0 %}var(--btq-crimson){% else %}var(--btq-emerald){% endif %};">
+                ${{ (saldo_pendiente)|cop }}
+            </h2>
+        </div>
+    </div>
+</div>
+
+<!-- Historial de Facturas / Créditos -->
+<h4 class="btq-serif fw-bold mb-3" style="color: var(--btq-charcoal);">Historial de Compras y Créditos</h4>
+
+{% for v in ventas %}
+<div class="btq-card p-4 mb-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 mb-3" style="border-bottom: 1px solid var(--btq-border);">
+        <div>
+            <span class="fw-bold me-2" style="color: var(--btq-charcoal); font-size: 1.05rem;">Factura #{{ v.id }}</span>
+            <small class="text-muted">{{ v.fecha_venta.strftime('%d/%m/%Y %I:%M %p') }}</small>
+            {% if v.es_credito %}
+                {% if v.estado_pago == 'pagado' %}
+                    <span class="badge bg-success ms-2">Crédito Pagado</span>
+                {% elif v.estado_pago == 'abono_parcial' %}
+                    <span class="badge bg-warning text-dark ms-2">Abono Parcial</span>
+                {% else %}
+                    <span class="badge bg-danger ms-2">Pendiente</span>
+                {% endif %}
+            {% else %}
+                <span class="badge bg-secondary ms-2">Contado</span>
+            {% endif %}
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-3">
+            <div class="text-end small">
+                <span class="text-muted">Total:</span> <strong style="color: var(--btq-charcoal);">${{ (v.monto_total)|cop }}</strong>
+                {% if v.es_credito %}
+                    &middot; <span class="text-muted">Abonado:</span> <strong style="color: var(--btq-emerald);">${{ (v.monto_abonado)|cop }}</strong>
+                    &middot; <span class="text-muted">Saldo:</span> <strong style="color: {% if v.saldo_pendiente > 0 %}var(--btq-crimson){% else %}var(--btq-emerald){% endif %};">${{ (v.saldo_pendiente)|cop }}</strong>
+                {% endif %}
+            </div>
+            <a href="{{ url_for('sales_bp.imprimir_ticket', sale_id=v.id) }}" target="_blank" class="btn btn-sm btn-light border">
+                <i class="fa-solid fa-receipt me-1"></i> Ticket
+            </a>
+            {% if v.es_credito and v.saldo_pendiente > 0 %}
+            <button type="button" class="btn btn-sm fw-semibold px-3" style="background-color: var(--btq-charcoal); color: var(--btq-ivory);" data-bs-toggle="modal" data-bs-target="#modalAbonar{{ v.id }}">
+                <i class="fa-solid fa-hand-holding-dollar me-1" style="color: var(--btq-gold);"></i> Registrar Abono
+            </button>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Perfumes de la Factura -->
+    <div class="table-responsive mb-2">
+        <table class="table table-sm mb-0">
+            <thead>
+                <tr class="text-muted small">
+                    <th>Fragancia</th>
+                    <th>Socio</th>
+                    <th class="text-center">Cant.</th>
+                    <th class="text-end">Precio Unit.</th>
+                    <th class="text-end">Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in v.detalles %}
+                <tr>
+                    <td class="fw-semibold" style="color: var(--btq-charcoal);">
+                        {{ d.nombre_manual if d.nombre_manual else d.producto.nombre }}
+                    </td>
+                    <td>
+                        {% if d.socio %}
+                        <span class="badge badge-socio-{{ d.socio.color_badge }} rounded-2 px-2 py-1" style="font-size: 0.72rem;">{{ d.socio.nombre }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-center">{{ d.cantidad_vendida }}</td>
+                    <td class="text-end">${{ (d.precio_venta_final)|cop }}</td>
+                    <td class="text-end fw-bold">${{ (d.precio_venta_final * d.cantidad_vendida)|cop }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Historial de Abonos de esta Factura -->
+    {% if v.abonos_credito %}
+    <div class="mt-3 p-3 rounded-3" style="background-color: var(--btq-ivory); border: 1px solid var(--btq-border);">
+        <div class="btq-eyebrow mb-2">Historial de Abonos</div>
+        <div class="d-flex flex-column gap-1 small">
+            {% for ab in v.abonos_credito %}
+            <div class="d-flex justify-content-between align-items-center">
+                <span>
+                    <i class="fa-solid fa-circle-check text-success me-1"></i>
+                    {{ ab.fecha_pago.strftime('%d/%m/%Y %I:%M %p') }} &middot;
+                    <span class="text-capitalize">{{ ab.metodo_pago }}</span>
+                    {% if ab.observacion %}<span class="text-muted">({{ ab.observacion }})</span>{% endif %}
+                </span>
+                <strong style="color: var(--btq-emerald);">+${{ (ab.monto)|cop }}</strong>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% if v.es_credito and v.saldo_pendiente > 0 %}
+<!-- Modal Registrar Abono -->
+<div class="modal fade" id="modalAbonar{{ v.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content btq-card border-0 shadow-lg">
+            <form method="POST" action="{{ url_for('clientes_bp.registrar_abono', id=cliente.id, sale_id=v.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header border-bottom">
+                    <h5 class="btq-serif fw-bold mb-0">Registrar Abono · Factura #{{ v.id }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="alert alert-light border mb-3 small">
+                        Saldo pendiente actual: <strong class="text-danger fs-6">${{ (v.saldo_pendiente)|cop }}</strong>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label btq-eyebrow">Monto del Abono ($) <span class="text-danger">*</span></label>
+                        <input type="number" name="monto" class="form-control fw-bold" step="100" min="1" max="{{ v.saldo_pendiente|float }}" value="{{ "%.0f"|format(v.saldo_pendiente|float) }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label btq-eyebrow">Método de Pago</label>
+                        <select name="metodo_pago" class="form-select">
+                            <option value="efectivo">Efectivo</option>
+                            <option value="nequi">Nequi</option>
+                            <option value="bancolombia">Bancolombia</option>
+                            <option value="daviplata">Daviplata</option>
+                        </select>
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label btq-eyebrow">Observación (Opcional)</label>
+                        <input type="text" name="observacion" class="form-control" placeholder="Ej: Abono quincena">
+                    </div>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn fw-semibold px-4" style="background-color: var(--btq-charcoal); color: var(--btq-ivory);">Confirmar Abono</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% else %}
+<div class="btq-card p-5 text-center text-muted">
+    <i class="fa-solid fa-receipt fs-2 mb-2" style="color: var(--btq-gold);"></i>
+    <p class="mb-0">Este cliente aún no registra compras en el sistema.</p>
+</div>
+{% endfor %}
+{% endblock %}

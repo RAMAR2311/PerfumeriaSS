@@ -1,115 +1,62 @@
 {% extends "base.html" %}
 
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+    body, .content-wrapper, main {
+        background-color: #F1EFEA !important;
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .btq-serif { font-family: 'Playfair Display', Georgia, serif; }
+    .btq-card {
+        background: #FFFFFF !important;
+        border: 1px solid #E6E2D8 !important;
+        border-radius: 10px !important;
+        box-shadow: 0 12px 30px -12px rgba(24, 24, 27, 0.1) !important;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-        <h2 class="fw-bold text-brand-black m-0 font-orbitron">
-            <i class="fa-solid {% if cliente %}fa-store{% else %}fa-plus-circle{% endif %} text-brand-blue me-2"></i>
-            {% if cliente %}Editar Local Maneo: {{ cliente.nombre_o_razon_social }}{% else %}Registrar Nuevo Local Maneo{% endif %}
-        </h2>
-        <p class="text-muted small m-0 mt-1">Registra locales comerciales o negocios para asociarlos a préstamos y maneos.</p>
-    </div>
-    <a href="{{ url_for('clientes_bp.index') }}" class="btn btn-outline-secondary rounded-pill px-4">
-        <i class="fa-solid fa-arrow-left me-1"></i> Volver a Directorio Locales Maneos
-    </a>
-</div>
-
 <div class="row justify-content-center">
-    <div class="col-lg-8">
-        <div class="card card-custom p-4 border-0 shadow-sm bg-white">
-            <form method="POST" action="">
+    <div class="col-lg-7">
+        <div class="d-flex align-items-center mb-4 pb-3 pt-2" style="border-bottom: 1px solid #E6E2D8;">
+            <a href="{{ url_for('clientes_bp.index') }}" class="btn btn-light border me-3" style="border-radius: 8px;">
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
+            <div>
+                <div class="text-uppercase fw-bold" style="font-size: 0.7rem; letter-spacing: 0.12em; color: #B69354;">Perfumería SS · Cartera</div>
+                <h2 class="btq-serif fw-bold mb-0" style="color: #18181B;">{% if cliente %}Editar Cliente{% else %}Nuevo Cliente{% endif %}</h2>
+            </div>
+        </div>
+
+        <div class="btq-card p-4 p-md-5">
+            <form method="POST">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-
                 <div class="row g-3">
-                    <!-- Nombre Principal del Local -->
-                    <div class="col-md-7">
-                        <label class="form-label fw-bold text-brand-black">Nombre del Local o Persona <span class="text-danger">*</span></label>
-                        <input type="text" 
-                               name="nombre" 
-                               class="form-control bg-light border-0 shadow-sm" 
-                               placeholder="Ej: Fundas Alex, Local 102, Don Carlos" 
-                               value="{{ cliente.nombre_o_razon_social if cliente else '' }}" 
-                               required>
-                        <small class="text-muted">Nombre distintivo con el que identificas el punto o la persona.</small>
+                    <div class="col-md-12">
+                        <label class="form-label fw-bold small text-uppercase text-muted">Nombre Completo <span class="text-danger">*</span></label>
+                        <input type="text" name="nombre" class="form-control bg-light border-0" required value="{{ cliente.nombre if cliente else '' }}" placeholder="Ej: Laura Gómez">
                     </div>
-
-                    <!-- Local / Ubicación -->
-                    <div class="col-md-5">
-                        <label class="form-label fw-bold text-brand-black">Número de Local / Puesto</label>
-                        <input type="text" 
-                               name="local_numero" 
-                               class="form-control bg-light border-0 shadow-sm" 
-                               placeholder="Ej: Local 102 - Pasillo B" 
-                               value="{{ cliente.local_numero if cliente else '' }}">
-                    </div>
-
-                    <!-- Persona de Contacto -->
                     <div class="col-md-6">
-                        <label class="form-label fw-bold text-brand-black">Persona de Contacto / Encargado</label>
-                        <input type="text" 
-                               name="contacto_persona" 
-                               class="form-control bg-light border-0 shadow-sm" 
-                               placeholder="Ej: Alexander Gómez" 
-                               value="{{ cliente.contacto_persona if cliente else '' }}">
+                        <label class="form-label fw-bold small text-uppercase text-muted">Teléfono / WhatsApp</label>
+                        <input type="text" name="telefono" class="form-control bg-light border-0" value="{{ cliente.telefono if cliente and cliente.telefono else '' }}" placeholder="Ej: 3001234567">
                     </div>
-
-                    <!-- Teléfono / WhatsApp -->
                     <div class="col-md-6">
-                        <label class="form-label fw-bold text-brand-black">Teléfono / Celular (WhatsApp)</label>
-                        <div class="input-group shadow-sm">
-                            <span class="input-group-text bg-light border-0"><i class="fa-brands fa-whatsapp text-success"></i></span>
-                            <input type="text" 
-                                   name="telefono" 
-                                   class="form-control bg-light border-0" 
-                                   placeholder="Ej: 3123456789" 
-                                   value="{{ cliente.telefono if cliente else '' }}">
-                        </div>
+                        <label class="form-label fw-bold small text-uppercase text-muted">Documento / Cédula (Opcional)</label>
+                        <input type="text" name="documento_o_nit" class="form-control bg-light border-0" value="{{ cliente.documento_o_nit if cliente and cliente.documento_o_nit else '' }}" placeholder="Ej: 1094...">
                     </div>
-
-                    <!-- NIT / Documento (Opcional) -->
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold text-brand-black">NIT / Cédula <small class="text-muted fw-normal">(Opcional)</small></label>
-                        <input type="text" 
-                               name="documento_o_nit" 
-                               class="form-control bg-light border-0 shadow-sm" 
-                               placeholder="Ej: 1020304050" 
-                               value="{{ cliente.documento_o_nit if cliente and cliente.documento_o_nit else '' }}">
-                    </div>
-
-                    <!-- Email (Opcional) -->
-                    <div class="col-md-6">
-                        <label class="form-label fw-bold text-brand-black">Correo Electrónico <small class="text-muted fw-normal">(Opcional)</small></label>
-                        <input type="email" 
-                               name="email" 
-                               class="form-control bg-light border-0 shadow-sm" 
-                               placeholder="Ej: local@gmail.com" 
-                               value="{{ cliente.email if cliente and cliente.email else '' }}">
-                    </div>
-
-                    <!-- Dirección -->
-                    <div class="col-12">
-                        <label class="form-label fw-bold text-brand-black">Dirección o Referencia</label>
-                        <input type="text" 
-                               name="direccion" 
-                               class="form-control bg-light border-0 shadow-sm" 
-                               placeholder="Ej: Centro Comercial Pasaje Real, 2do piso" 
-                               value="{{ cliente.direccion if cliente and cliente.direccion else '' }}">
-                    </div>
-
-                    <!-- Notas / Observaciones -->
-                    <div class="col-12">
-                        <label class="form-label fw-bold text-brand-black">Notas o Condiciones de Maneo</label>
-                        <textarea name="notas" 
-                                  rows="3" 
-                                  class="form-control bg-light border-0 shadow-sm" 
-                                  placeholder="Ej: Paga los viernes en la tarde, presta fundas Samsung y vidrios...">{{ cliente.notas if cliente and cliente.notas else '' }}</textarea>
+                    <div class="col-md-12">
+                        <label class="form-label fw-bold small text-uppercase text-muted">Notas / Dirección</label>
+                        <textarea name="notas" class="form-control bg-light border-0" rows="3" placeholder="Referencias o notas del cliente...">{{ cliente.notas if cliente and cliente.notas else '' }}</textarea>
                     </div>
                 </div>
-
-                <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
-                    <a href="{{ url_for('clientes_bp.index') }}" class="btn btn-light rounded-pill px-4">Cancelar</a>
-                    <button type="submit" class="btn btn-blue rounded-pill px-5 fw-bold shadow-sm">
-                        <i class="fa-solid fa-floppy-disk me-1"></i> Guardar Cliente
+                <div class="d-flex justify-content-end gap-3 mt-4 pt-3 border-top">
+                    <a href="{{ url_for('clientes_bp.index') }}" class="btn btn-light border">Cancelar</a>
+                    <button type="submit" class="btn fw-semibold px-4" style="background-color: #18181B; color: #F8F7F4; border: 1px solid #B69354;">
+                        {% if cliente %}Guardar Cambios{% else %}Registrar Cliente{% endif %}
                     </button>
                 </div>
             </form>

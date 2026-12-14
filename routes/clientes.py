@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
 from flask_login import login_required, current_user
-from models import db, Cliente, Maneo, Product, ProductVariant, obtener_hora_bogota
+from decimal import Decimal
+from models import db, Cliente, Maneo, Product, ProductVariant, Sale, CreditPayment, obtener_hora_bogota
 
 clientes_bp = Blueprint('clientes_bp', __name__)
 
@@ -23,26 +24,24 @@ def index():
             )
         )
 
-    todos_los_clientes = Cliente.query.all()
-    # Calcular KPIs globales del módulo
+    todos_los_clientes = Cliente.query.filter(Cliente.activo.is_(True)).all()
+    # Calcular KPIs globales del módulo (Cartera POS)
     total_clientes = len(todos_los_clientes)
-    total_saldo_calle = sum(c.saldo_maneos_pendiente for c in todos_los_clientes)
-    total_unidades_calle = sum(c.unidades_maneos_pendientes for c in todos_los_clientes)
-    clientes_con_deuda_count = sum(1 for c in todos_los_clientes if c.saldo_maneos_pendiente > 0)
+    cartera_total_cobrar = sum(c.saldo_credito_pendiente for c in todos_los_clientes)
+    clientes_con_deuda_count = sum(1 for c in todos_los_clientes if c.saldo_credito_pendiente > 0)
 
-    lista_clientes = query.order_by(Cliente.nombre_o_razon_social.asc()).all()
+    lista_clientes = query.filter(Cliente.activo.is_(True)).order_by(Cliente.nombre_o_razon_social.asc()).all()
 
     if filtro == 'con_deuda':
-        lista_clientes = [c for c in lista_clientes if c.saldo_maneos_pendiente > 0]
+        lista_clientes = [c for c in lista_clientes if c.saldo_credito_pendiente > 0]
     elif filtro == 'al_dia':
-        lista_clientes = [c for c in lista_clientes if c.saldo_maneos_pendiente == 0]
+        lista_clientes = [c for c in lista_clientes if c.saldo_credito_pendiente == 0]
 
     return render_template(
         'clientes/index.html',
         clientes=lista_clientes,
         total_clientes=total_clientes,
-        total_saldo_calle=total_saldo_calle,
-        total_unidades_calle=total_unidades_calle,
+        cartera_total_cobrar=cartera_total_cobrar,
         clientes_con_deuda_count=clientes_con_deuda_count,
         q=q,
         filtro=filtro
@@ -86,8 +85,8 @@ def nuevo():
         try:
             db.session.add(nuevo_cliente)
             db.session.commit()
-            flash(f'Cliente/Local "{nombre}" registrado exitosamente.', 'success')
-            return redirect(url_for('clientes_bp.estado_cuenta', id=nuevo_cliente.id))
+            flash(f'Cliente "{nombre}" registrado exitosamente.', 'success')
+            return redirect(url_for('clientes_bp.perfil', id=nuevo_cliente.id))
         except Exception as e:
             db.session.rollback()
             flash(f'Error al guardar el cliente: {str(e)}', 'danger')
@@ -145,6 +144,73 @@ def api_crear_rapido():
     except Exception as e:
         db.session.rollback()
         return jsonify({'success': False, 'message': f'Error en base de datos: {str(e)}'}), 500
+
+@clientes_bp.route('/<int:id>', methods=['GET'])
+@login_required
+def perfil(id):
+    cliente = Cliente.query.get_or_404(id)
+    ventas = Sale.query.filter_by(cliente_id=cliente.id).order_by(Sale.fecha_venta.desc()).all()
+    total_comprado = sum(float(v.monto_total or 0) for v in ventas)
+    total_abonado = sum(float(v.monto_abonado or 0) if v.es_credito else float(v.monto_total or 0) for v in ventas)
+    saldo_pendiente = sum(float(v.saldo_pendiente or 0) for v in ventas if v.es_credito and float(v.saldo_pendiente or 0) > 0)
+
+    return render_template(
+        'clientes/perfil.html',
+        cliente=cliente,
+        ventas=ventas,
+        total_comprado=total_comprado,
+        total_abonado=total_abonado,
+        saldo_pendiente=saldo_pendiente
+    )
+
+@clientes_bp.route('/<int:id>/abonar/<int:sale_id>', methods=['POST'])
+@login_required
+def registrar_abono(id, sale_id):
+    cliente = Cliente.query.get_or_404(id)
+    venta = Sale.query.filter_by(id=sale_id, cliente_id=cliente.id).first_or_404()
+
+    if not venta.es_credito or float(venta.saldo_pendiente or 0) <= 0:
+        flash('Esta factura no tiene saldo pendiente por cobrar.', 'warning')
+        return redirect(url_for('clientes_bp.perfil', id=cliente.id))
+
+    try:
+        monto = Decimal(str(request.form.get('monto') or '0'))
+    except Exception:
+        monto = Decimal('0')
+
+    saldo_actual = Decimal(str(venta.saldo_pendiente or 0))
+    if monto <= 0:
+        flash('El monto del abono debe ser mayor a $0.', 'warning')
+        return redirect(url_for('clientes_bp.perfil', id=cliente.id))
+    if monto > saldo_actual:
+        flash(f'El abono (${monto:,.0f}) no puede superar el saldo pendiente (${saldo_actual:,.0f}).', 'danger')
+        return redirect(url_for('clientes_bp.perfil', id=cliente.id))
+
+    metodo_pago = (request.form.get('metodo_pago') or 'efectivo').strip().lower()
+    observacion = (request.form.get('observacion') or '').strip() or 'Abono en Cartera'
+
+    try:
+        abono = CreditPayment(
+            sale_id=venta.id,
+            cliente_id=cliente.id,
+            monto=monto,
+            metodo_pago=metodo_pago,
+            observacion=observacion,
+            usuario_id=current_user.id
+        )
+        db.session.add(abono)
+
+        venta.monto_abonado = Decimal(str(venta.monto_abonado or 0)) + monto
+        venta.saldo_pendiente = saldo_actual - monto
+        venta.estado_pago = 'pagado' if venta.saldo_pendiente <= 0 else 'abono_parcial'
+
+        db.session.commit()
+        flash(f'Abono de ${monto:,.0f} registrado correctamente en la factura #{venta.id}.', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error al registrar el abono: {str(e)}', 'danger')
+
+    return redirect(url_for('clientes_bp.perfil', id=cliente.id))
 
 @clientes_bp.route('/<int:id>/estado_cuenta', methods=['GET'])
 @login_required

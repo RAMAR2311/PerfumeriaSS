@@ -19,15 +19,18 @@ def index():
 @admin_required
 def prestar():
     sku_busqueda = request.form.get('sku_busqueda', '').strip()
+    product_id_form = request.form.get('product_id', type=int)
     local_vecino = request.form.get('local_vecino', '').strip()
     cantidad = int(request.form.get('cantidad', 1))
 
-    if not sku_busqueda or not local_vecino or cantidad < 1:
+    if (not sku_busqueda and not product_id_form) or not local_vecino or cantidad < 1:
         flash("Todos los campos son obligatorios y la cantidad debe ser mayor a 0.", "danger")
         return redirect(url_for('maneos_bp.index'))
 
-    # Buscar el producto o variante por SKU (solo productos activos)
-    producto = Product.query.filter_by(sku=sku_busqueda, activo=True).first()
+    # Buscar el producto por ID (si vino del autocompletado) o por SKU
+    producto = Product.query.filter_by(id=product_id_form, activo=True).first() if product_id_form else None
+    if not producto and sku_busqueda:
+        producto = Product.query.filter_by(sku=sku_busqueda, activo=True).first()
     variant_id = request.form.get('variant_id')
     variante = None
 
@@ -84,12 +87,25 @@ def prestar():
         )
         db.session.add(ajuste)
 
+    # Precio Maneo (por defecto precio_minimo) y blindaje de piso permitido
+    costo_u = float(variante.precio_costo if (variante and variante.precio_costo is not None) else (producto.precio_costo or 0))
+    minimo_u = float(variante.precio_minimo if (variante and variante.precio_minimo is not None) else (producto.precio_minimo or 0))
+    piso_permitido = max(costo_u, minimo_u - 30000.0)
+
+    valor_fijo_raw = request.form.get('valor_fijo', '').strip()
+    valor_fijo_val = float(valor_fijo_raw) if valor_fijo_raw else minimo_u
+    if valor_fijo_val < piso_permitido:
+        db.session.rollback()
+        flash(f"No se puede registrar el maneo por debajo de ${piso_permitido:,.0f} (límite máximo de descuento -$30.000 sobre precio mínimo / nunca menor al costo).", "danger")
+        return redirect(url_for('maneos_bp.index'))
+
     # 1. Crear el Maneo
     nuevo_maneo = Maneo(
         product_id=producto.id,
         variant_id=variante.id if variante else None,
         local_vecino=local_vecino,
         cantidad=cantidad,
+        valor_fijo=valor_fijo_val,
         estado='PENDIENTE'
     )
     db.session.add(nuevo_maneo)
@@ -112,11 +128,17 @@ def facturar(id):
         flash("Este maneo ya fue resuelto.", "warning")
         return redirect(url_for('maneos_bp.index'))
 
-    # Opciones de facturación (puede venir del form)
-    sugerido = maneo.variante.precio_sugerido if maneo.variant_id and maneo.variante else maneo.producto.precio_sugerido
-    precio_unidad = float(request.form.get('precio_unidad', sugerido))
+    # Opciones de facturación (por defecto valor_fijo / precio_minimo)
+    costo_u = float(maneo.variante.precio_costo if (maneo.variant_id and maneo.variante and maneo.variante.precio_costo is not None) else (maneo.producto.precio_costo or 0))
+    minimo_u = float(maneo.variante.precio_minimo if (maneo.variant_id and maneo.variante and maneo.variante.precio_minimo is not None) else (maneo.producto.precio_minimo or 0))
+    piso_permitido = max(costo_u, minimo_u - 30000.0)
+    default_precio = float(maneo.valor_fijo) if maneo.valor_fijo is not None else minimo_u
+    precio_unidad = float(request.form.get('precio_unidad') or default_precio)
+    if precio_unidad < piso_permitido:
+        flash(f"No se puede facturar por debajo de ${piso_permitido:,.0f} (límite máximo de descuento -$30.000 sobre precio mínimo / nunca menor al costo).", "danger")
+        return redirect(url_for('maneos_bp.index'))
+
     metodo_pago = request.form.get('metodo_pago', 'efectivo')
-    
     total_venta = precio_unidad * maneo.cantidad
 
     # Crear la Venta
@@ -128,13 +150,15 @@ def facturar(id):
     db.session.add(nueva_venta)
     db.session.flush()
 
-    # Añadir detalle
+    # Añadir detalle con socio_id y costo_unitario congelado
     detalle = SaleDetail(
         sale_id=nueva_venta.id,
+        socio_id=maneo.producto.socio_id,
         product_id=maneo.product_id,
         variant_id=maneo.variant_id,
         cantidad_vendida=maneo.cantidad,
-        precio_venta_final=precio_unidad
+        precio_venta_final=precio_unidad,
+        costo_unitario=costo_u
     )
     db.session.add(detalle)
 
