@@ -1,24 +1,21 @@
 {% extends "base.html" %}
 
+{% block title %}Iniciar Sesión | PERFUMERÍA SS{% endblock %}
+
 {% block content %}
 <style>
-    body {
-        background-color: #FFFFFF !important;
-        background-image: radial-gradient(circle at 85% 15%, rgba(212, 175, 55, 0.05) 0%, transparent 50%),
-                          radial-gradient(circle at 15% 85%, rgba(31, 31, 31, 0.02) 0%, transparent 50%) !important;
-    }
-
     .navbar-custom {
-        display: none !important;
+        border-bottom: 1px solid var(--border-default);
+        margin-bottom: 1.5rem !important;
     }
 
     .login-card {
-        background-color: #FFFFFF;
-        border: 1px solid #E5E7EB;
+        background-color: var(--bg-surface) !important;
+        border: 1px solid var(--border-default) !important;
         position: relative;
         overflow: hidden;
-        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.05), 0 0 25px rgba(212, 175, 55, 0.06);
-        border-radius: 24px;
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.05);
+        border-radius: 22px;
     }
 
     .login-card::before {
@@ -27,95 +24,103 @@
         top: 0;
         left: 0;
         right: 0;
-        height: 6px;
+        height: 4px;
         background: var(--brand-gradient);
     }
 
-    .login-card .form-control {
-        background-color: #FFFFFF !important;
-        border: 1px solid #E5E7EB !important;
-        color: #111827 !important;
-        font-family: var(--font-body);
-        transition: all 0.2s ease;
-    }
-
-    .login-card .form-control:focus {
-        border-color: #D4AF37 !important;
-        box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.2) !important;
-        background-color: #FFFFFF !important;
-    }
-
-    .login-brand-display {
-        font-family: var(--font-display);
-        font-weight: 900;
-        letter-spacing: 1.5px;
-    }
-
     .brand-hero-card {
-        background-color: #FBFBFC;
-        border: 1px solid #E5E7EB;
-        border-radius: 24px;
+        background-color: var(--bg-surface) !important;
+        border: 1px solid var(--border-default) !important;
+        border-radius: 22px;
+        position: relative;
+        overflow: hidden;
         box-shadow: 0 20px 45px rgba(0, 0, 0, 0.04);
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
     }
-    
+
+    .brand-hero-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--brand-gradient);
+    }
+
     .brand-hero-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 25px 55px rgba(212, 175, 55, 0.12);
+        transform: translateY(-3px);
+        box-shadow: var(--brand-neon-glow);
+    }
+
+    .login-logo-box {
+        background-color: var(--bg-subtle);
+        border: 1px solid var(--border-default);
+        border-radius: 18px;
+        padding: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
     }
 
     .btn-login-submit {
-        background: #E5B842 !important;
-        color: #111111 !important;
-        border: 1px solid #D4AF37;
-        transition: all 0.25s ease;
+        background-color: var(--brand-primary) !important;
+        color: var(--brand-primary-text) !important;
+        border: 1px solid var(--brand-primary) !important;
+        font-family: var(--font-heading);
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        transition: all 0.2s ease;
     }
 
     .btn-login-submit:hover {
-        background: #D4AF37 !important;
-        color: #111111 !important;
-        transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+        background-color: var(--brand-primary-hover) !important;
+        border-color: var(--brand-primary-hover) !important;
+        color: var(--brand-primary-text) !important;
+        transform: translateY(-1px);
+        box-shadow: var(--brand-neon-glow);
     }
 </style>
 
-<div class="row align-items-center justify-content-evenly" style="min-height: 88vh;">
+<div class="row align-items-center justify-content-evenly" style="min-height: 82vh;">
     <!-- Columna Izquierda: Formulario de Acceso -->
     <div class="col-md-6 col-lg-5 mb-4">
         <div class="card login-card p-4 p-md-5">
             <div class="text-center mb-4">
-                <div class="mb-3 d-inline-block">
-                    <img src="{{ url_for('static', filename='img/Maripocell.png') }}" 
-                         alt="Maripocell Logo" 
-                         class="img-fluid rounded-4 shadow-sm" 
-                         style="width: 100px; height: 100px; object-fit: contain; background: #FFFFFF; padding: 6px; border: 2px solid #E5E7EB;">
+                <div class="mb-3 login-logo-box">
+                    <img src="{{ url_for('static', filename='img/isotipo_light.png') }}"
+                         alt="PERFUMERÍA SS"
+                         class="img-fluid logo-only-light"
+                         style="width: 84px; height: 84px; object-fit: contain;">
+                    <img src="{{ url_for('static', filename='img/isotipo_dark.png') }}"
+                         alt="PERFUMERÍA SS"
+                         class="img-fluid logo-only-dark"
+                         style="width: 84px; height: 84px; object-fit: contain;">
                 </div>
-                <div class="d-flex justify-content-center align-items-center mb-1">
-                    <span class="fs-2 fw-bold font-brand" style="color: #111827; font-family: var(--font-display); font-weight: 900; letter-spacing: 2px;">Maripocell</span>
-                </div>
-                <p class="text-muted small mb-0 fw-semibold" style="letter-spacing: 0.5px; color: #4B5563 !important;">ACCESORIOS & TECNOLOGÍA • POS & GESTIÓN</p>
+                <h1 class="font-display fs-2 fw-bold mb-1" style="color: var(--text-primary);">PERFUMERÍA SS</h1>
+                <p class="brand-descriptor mb-0">ALTA PERFUMERÍA Y FRAGANCIAS</p>
             </div>
-            
+
             <form method="POST" action="/auth/login">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
                 <div class="mb-3">
-                    <label class="form-label fw-bold text-dark small text-uppercase" style="letter-spacing: 0.5px; font-family: var(--font-heading);">Correo Electrónico</label>
-                    <div class="input-group shadow-sm rounded-3 overflow-hidden">
-                        <span class="input-group-text bg-white border-end-0 text-secondary"><i class="fa-solid fa-envelope" style="color: #D4AF37;"></i></span>
-                        <input type="email" class="form-control form-control-lg border-start-0" name="email" required placeholder="admin@maripocell.com">
+                    <label class="form-label fw-semibold small text-uppercase" style="letter-spacing: 0.08em; font-family: var(--font-heading); color: var(--text-secondary);">Correo Electrónico</label>
+                    <div class="input-group rounded-3 overflow-hidden">
+                        <span class="input-group-text border-end-0"><i class="fa-solid fa-envelope" style="color: var(--brand-primary);"></i></span>
+                        <input type="email" class="form-control form-control-lg border-start-0" name="email" required placeholder="admin@perfumeriass.com">
                     </div>
                 </div>
-                
+
                 <div class="mb-4">
-                    <label class="form-label fw-bold text-dark small text-uppercase" style="letter-spacing: 0.5px; font-family: var(--font-heading);">Contraseña</label>
-                    <div class="input-group shadow-sm rounded-3 overflow-hidden">
-                        <span class="input-group-text bg-white border-end-0 text-secondary"><i class="fa-solid fa-lock" style="color: #D4AF37;"></i></span>
+                    <label class="form-label fw-semibold small text-uppercase" style="letter-spacing: 0.08em; font-family: var(--font-heading); color: var(--text-secondary);">Contraseña</label>
+                    <div class="input-group rounded-3 overflow-hidden">
+                        <span class="input-group-text border-end-0"><i class="fa-solid fa-lock" style="color: var(--brand-primary);"></i></span>
                         <input type="password" class="form-control form-control-lg border-start-0" name="password" required placeholder="••••••••">
                     </div>
                 </div>
-                
+
                 <div class="d-grid mt-4">
-                    <button type="submit" class="btn btn-login-submit btn-lg rounded-pill fw-bold text-uppercase py-3 shadow" style="letter-spacing: 1px; font-family: var(--font-heading);">
+                    <button type="submit" class="btn btn-login-submit btn-lg rounded-pill text-uppercase py-3 shadow-sm">
                         Iniciar Sesión <i class="fa-solid fa-arrow-right ms-2"></i>
                     </button>
                 </div>
@@ -123,23 +128,26 @@
         </div>
     </div>
 
-    <!-- Columna Derecha: Branding Tech Visual Maripocell -->
+    <!-- Columna Derecha: Brand Hero Card -->
     <div class="col-md-6 col-lg-5 d-none d-md-flex flex-column justify-content-center align-items-center text-center p-4">
         <div class="p-4 p-lg-5 brand-hero-card text-center" style="max-width: 440px; width: 100%;">
             <div class="mb-4 text-center">
-                <img src="{{ url_for('static', filename='img/Maripocell.png') }}" 
-                     alt="Maripocell - Accesorios & Tecnología Logo" 
-                     class="img-fluid rounded-4 shadow-sm" 
-                     style="max-width: 260px; width: 100%; height: auto; aspect-ratio: 1/1; object-fit: contain; background: #FFFFFF; padding: 14px; border: 1px solid #E5E7EB;">
+                <div class="p-3 rounded-4 d-inline-block" style="background: var(--bg-subtle); border: 1px solid var(--border-default);">
+                    <img src="{{ url_for('static', filename='img/logo_light.png') }}"
+                         alt="PERFUMERÍA SS - Alta Perfumería y Fragancias"
+                         class="img-fluid logo-only-light"
+                         style="max-width: 240px; width: 100%; height: auto; object-fit: contain;">
+                    <img src="{{ url_for('static', filename='img/logo_dark.png') }}"
+                         alt="PERFUMERÍA SS - Alta Perfumería y Fragancias"
+                         class="img-fluid logo-only-dark"
+                         style="max-width: 240px; width: 100%; height: auto; object-fit: contain;">
+                </div>
             </div>
-            <div class="display-5 login-brand-display mb-2">
-                <span style="color: #111827; font-weight: 900;">Maripocell</span>
+            <div class="badge rounded-pill px-3 py-2 fw-semibold mb-3 brand-descriptor" style="background: var(--sidebar-active-bg); color: var(--brand-primary); border: 1px solid var(--brand-primary);">
+                POS &amp; GESTIÓN COMERCIAL
             </div>
-            <div class="badge rounded-pill px-3 py-2 fw-semibold mb-3" style="background-color: rgba(212, 175, 55, 0.1); color: #926C09; border: 1px solid rgba(212, 175, 55, 0.35); font-size: 0.82rem; letter-spacing: 1px; font-family: var(--font-heading);">
-                MARIPOCELL - ACCESORIOS & TECNOLOGÍA
-            </div>
-            <p class="text-secondary mb-0 fw-normal" style="line-height: 1.6; font-size: 0.92rem; font-family: var(--font-body); color: #4B5563 !important;">
-                Plataforma integral para facturación de alta velocidad, control de inventario y gestión comercial de Maripocell - Accesorios & Tecnología.
+            <p class="mb-0" style="line-height: 1.65; font-size: 0.92rem; color: var(--text-secondary);">
+                Plataforma integral para facturación de alta velocidad, control de inventario por presentaciones y gestión financiera de <strong style="color: var(--text-primary);">PERFUMERÍA SS</strong>.
             </p>
         </div>
     </div>

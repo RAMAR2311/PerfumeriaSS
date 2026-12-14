@@ -3,304 +3,433 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Maripocell - Accesorios & Tecnología{% endblock %}</title>
+    <title>{% block title %}PERFUMERÍA SS - Alta Perfumería y Fragancias{% endblock %}</title>
+
+    <!-- Anti-FOUC Theme Loader -->
+    <script>
+        (function () {
+            try {
+                var theme = localStorage.getItem('perfumeriass_theme');
+                if (theme === 'dark') {
+                    document.documentElement.classList.add('dark');
+                    document.documentElement.setAttribute('data-bs-theme', 'dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                    document.documentElement.setAttribute('data-bs-theme', 'light');
+                }
+            } catch (e) {}
+        })();
+    </script>
+
     <!-- Favicon y PWA Manifest -->
-    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}?v=maripocell_v3">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='img/icons/favicon-32x32.png') }}?v=maripocell_v3">
-    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='img/icons/favicon-16x16.png') }}?v=maripocell_v3">
-    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='img/icons/apple-touch-icon.png') }}?v=maripocell_v3">
-    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='img/icons/icon-192x192.png') }}?v=maripocell_v3">
-    <link rel="manifest" href="/manifest.json?v=maripocell_v3">
-    
-    <!-- Meta tags PWA para Android, iOS y Navegadores Modernos -->
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}?v=perfumeriass_v1">
+    <link rel="icon" type="image/png" sizes="48x48" href="{{ url_for('static', filename='img/icons/favicon-48x48.png') }}?v=perfumeriass_v1">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='img/icons/favicon-32x32.png') }}?v=perfumeriass_v1">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='img/icons/favicon-16x16.png') }}?v=perfumeriass_v1">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='img/icons/apple-touch-icon.png') }}?v=perfumeriass_v1">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='img/icons/icon-192x192.png') }}?v=perfumeriass_v1">
+    <link rel="manifest" href="/manifest.json?v=perfumeriass_v1">
+
+    <!-- Meta tags PWA -->
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="Maripocell">
-    <meta name="application-name" content="Maripocell">
-    <link rel="apple-touch-icon" sizes="192x192" href="{{ url_for('static', filename='img/icons/icon-192x192.png') }}?v=maripocell_v3">
-    <link rel="apple-touch-icon" sizes="512x512" href="{{ url_for('static', filename='img/icons/icon-512x512.png') }}?v=maripocell_v3">
-    <meta name="theme-color" content="#D4AF37">
+    <meta name="apple-mobile-web-app-title" content="Perfumería SS">
+    <meta name="application-name" content="PERFUMERÍA SS">
+    <meta name="theme-color" id="meta-theme-color" content="#1C1917">
 
-    <!-- Google Fonts: Montserrat, Poppins, Inter, Roboto -->
+    <!-- Google Fonts: Playfair Display, Plus Jakarta Sans, Inter, JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;0,900;1,700&family=Poppins:wght@600;700;800;900&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@600&display=swap" rel="stylesheet">
 
     <!-- Bootstrap 5 CDN -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
     <style>
         /* =========================================================
-           MARIPOCELL DESIGN SYSTEM: TECH LIGHT THEME
-           Canvas Base: #FFFFFF (Blanco Puro)
-           Cards / Containers: #FBFBFC, Bordes #E5E7EB
-           Color Primario: #D4AF37 / #E5B842 (Oro Metálico Tech)
-           Color Secundario: #1F1F1F (Negro Grafito)
-           Color Acento: #D7A86E (Ámbar Cálido)
-           Texto: Principal #111827, Secundario #4B5563
-           Degradado Corporativo: linear-gradient(135deg, #D4AF37 0%, #F3D079 100%)
+           PERFUMERÍA SS DESIGN SYSTEM: DUAL LIGHT & DARK ARCHITECTURE
+           Light Mode (Default): 100% White Canvas (#FFFFFF)
+           Dark Mode (.dark on <html>): Charcoal Neutral (#121212 / #1E1E1E)
            ========================================================= */
         :root {
-            --brand-bg: #FFFFFF;            /* Canvas blanco puro */
-            --brand-white: #FFFFFF;
-            --brand-surface: #FBFBFC;       /* Contenedores y Cards */
-            --brand-surface-card: #FBFBFC;
-            --brand-card-bg: #FBFBFC;
-            --brand-surface-hover: #F3F4F6;
+            --bg-canvas: #FFFFFF;
+            --bg-surface: #FFFFFF;
+            --bg-subtle: #FAF9F6;
+            --border-default: #E5E7EB;
+            --border-focus: #9A6F26;
+            --ring-focus: rgba(154, 111, 38, 0.22);
 
-            --brand-primary: #D4AF37;       /* Oro Metálico Tech */
-            --brand-primary-btn: #E5B842;   /* Botón primario y focus */
-            --brand-primary-dark: #B89028;  /* Oro Oscuro */
-            --brand-secondary: #1F1F1F;     /* Negro Grafito */
-            --brand-secondary-light: #374151;
-            --brand-accent: #D7A86E;        /* Ámbar Cálido */
-            --brand-pink: #D4AF37;
-            --brand-red: #DC2626;           /* Alertas y faltantes */
-            --brand-cyan: #D4AF37;
-            --brand-blue: #1F1F1F;
+            --brand-primary: #9A6F26;
+            --brand-primary-hover: #7E591D;
+            --brand-primary-text: #FFFFFF;
+            --brand-secondary: #D4AF37;
+            --brand-secondary-text: #121212;
+            --brand-anchor: #1C1917;
+            --brand-gradient: linear-gradient(135deg, #1C1917 0%, #9A6F26 60%, #D4AF37 100%);
+            --sidebar-active-bg: rgba(154, 111, 38, 0.08);
 
-            --brand-text: #111827;          /* Negro profundo para legibilidad total */
-            --brand-text-dark: #111827;
-            --brand-black: #111827;
-            --brand-text-muted: #4B5563;    /* Texto secundario */
-            --brand-border: #E5E7EB;        /* Bordes sutiles */
-            --brand-border-dark: #D1D5DB;
+            --text-primary: #121212;
+            --text-secondary: #57534E;
+            --totalizer-color: #9A6F26;
 
-            --brand-gradient: linear-gradient(135deg, #D4AF37 0%, #F3D079 100%);
-            --brand-gradient-hover: linear-gradient(135deg, #E5B842 0%, #F8E3A1 100%);
-            --brand-neon-glow: 0 4px 15px rgba(212, 175, 55, 0.35);
-            --brand-neon-glow-sm: 0 2px 8px rgba(212, 175, 55, 0.25);
+            /* Aliases de compatibilidad para vistas existentes */
+            --brand-bg: var(--bg-canvas);
+            --brand-white: var(--bg-surface);
+            --brand-surface: var(--bg-surface);
+            --brand-surface-card: var(--bg-surface);
+            --brand-card-bg: var(--bg-surface);
+            --brand-surface-hover: var(--bg-subtle);
+            --brand-primary-btn: var(--brand-primary);
+            --brand-primary-dark: var(--brand-primary-hover);
+            --brand-accent: var(--brand-secondary);
+            --brand-pink: var(--brand-primary);
+            --brand-red: #DC2626;
+            --brand-cyan: var(--brand-secondary);
+            --brand-blue: var(--brand-anchor);
+            --brand-text: var(--text-primary);
+            --brand-text-dark: var(--text-primary);
+            --brand-black: var(--text-primary);
+            --brand-text-muted: var(--text-secondary);
+            --brand-border: var(--border-default);
+            --brand-border-dark: var(--border-default);
+            --brand-gradient-hover: linear-gradient(135deg, #292524 0%, #7E591D 60%, #D4AF37 100%);
+            --brand-neon-glow: 0 4px 16px rgba(154, 111, 38, 0.28);
+            --brand-neon-glow-sm: 0 2px 8px rgba(154, 111, 38, 0.18);
 
-            --font-display: 'Montserrat', 'Poppins', sans-serif;
-            --font-heading: 'Montserrat', sans-serif;
-            --font-body: 'Inter', 'Roboto', -apple-system, sans-serif;
+            --font-display: 'Playfair Display', Georgia, serif;
+            --font-heading: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
         }
 
-        body {
-            background-color: var(--brand-bg) !important;
-            color: var(--brand-text) !important;
+        .dark {
+            color-scheme: dark;
+            --bg-canvas: #121212;
+            --bg-surface: #1E1E1E;
+            --bg-subtle: #2A2A2A;
+            --border-default: #333333;
+            --border-focus: #D4AF37;
+            --ring-focus: rgba(212, 175, 55, 0.30);
+
+            --brand-primary: #D4AF37;
+            --brand-primary-hover: #E5C76B;
+            --brand-primary-text: #121212;
+            --brand-secondary: #E5C76B;
+            --brand-secondary-text: #121212;
+            --brand-anchor: #F8FAFC;
+            --brand-gradient: linear-gradient(135deg, #9A6F26 0%, #D4AF37 55%, #F3E5AB 100%);
+            --sidebar-active-bg: rgba(212, 175, 55, 0.14);
+
+            --text-primary: #F8FAFC;
+            --text-secondary: #A8A29E;
+            --totalizer-color: #D4AF37;
+
+            --brand-gradient-hover: linear-gradient(135deg, #B38632 0%, #E5C76B 55%, #F8EECC 100%);
+            --brand-neon-glow: 0 4px 18px rgba(212, 175, 55, 0.32);
+            --brand-neon-glow-sm: 0 2px 10px rgba(212, 175, 55, 0.22);
+            --brand-blue: #2A2A2A;
+
+            --bs-body-bg: #121212;
+            --bs-body-color: #F8FAFC;
+            --bs-emphasis-color: #F8FAFC;
+            --bs-secondary-color: #A8A29E;
+            --bs-tertiary-bg: #2A2A2A;
+            --bs-secondary-bg: #1E1E1E;
+            --bs-border-color: #333333;
+        }
+
+        html, body {
+            background-color: var(--bg-canvas) !important;
+            color: var(--text-primary) !important;
             font-family: var(--font-body);
             -webkit-font-smoothing: antialiased;
+            transition: background-color 0.2s ease, color 0.2s ease;
         }
 
-        h1, h2, h3, h4, h5, h6, .font-orbitron, .font-brand {
+        h1, h2, h3, h4, h5, h6 {
             font-family: var(--font-heading);
-            letter-spacing: 0.2px;
-            color: var(--brand-text);
-            font-weight: 700;
+            color: var(--text-primary);
+            font-weight: 600;
+            letter-spacing: 0.01em;
         }
 
-        .section-subtitle {
-            font-family: 'Montserrat', sans-serif;
+        .font-display, .font-brand, .brand-heading-serif {
+            font-family: var(--font-display) !important;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .section-subtitle, .brand-descriptor {
+            font-family: var(--font-heading) !important;
             font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 0.2em;
-            color: var(--brand-text-muted);
-            font-size: 0.8rem;
+            letter-spacing: 0.15em;
+            color: var(--text-secondary);
+            font-size: 0.72rem;
         }
 
-        .display-total {
-            font-family: 'Montserrat', 'Poppins', sans-serif;
-            font-weight: 800;
-            color: var(--brand-text);
+        .font-mono, .tabular-nums, .sku-code, .money-value, .display-total, .totalizer-value {
+            font-family: var(--font-mono) !important;
+            font-variant-numeric: tabular-nums;
         }
 
-        /* Clases base con alto contraste */
-        .bg-brand-blue { background-color: var(--brand-secondary) !important; color: #FFFFFF !important; border: 1px solid var(--brand-secondary); }
+        .totalizer-value {
+            color: var(--totalizer-color) !important;
+            font-weight: 600;
+        }
+
+        .totalizer-divider {
+            border-bottom: 2px solid var(--brand-primary) !important;
+        }
+
+        /* Adaptación de Logos Light / Dark */
+        .logo-only-light { display: inline-block; }
+        .logo-only-dark { display: none; }
+        .dark .logo-only-light { display: none; }
+        .dark .logo-only-dark { display: inline-block; }
+
+        /* Clases utilitarias de marca */
+        .bg-brand-blue { background-color: var(--brand-anchor) !important; color: var(--bg-surface) !important; border: 1px solid var(--border-default); }
         .text-brand-blue { color: var(--brand-primary) !important; font-weight: 700; }
-        .bg-brand-pink { background: var(--brand-gradient) !important; color: #111827 !important; box-shadow: var(--brand-neon-glow-sm); }
-        .bg-brand-white { background-color: #FFFFFF !important; color: var(--brand-text) !important; border: 1px solid var(--brand-border); }
-        
-        .text-brand-black { color: var(--brand-text) !important; }
+        .bg-brand-pink { background: var(--brand-gradient) !important; color: var(--brand-primary-text) !important; box-shadow: var(--brand-neon-glow-sm); }
+        .dark .bg-brand-pink, .dark .bg-brand-pink.text-dark { color: #121212 !important; }
+        .bg-brand-white { background-color: var(--bg-surface) !important; color: var(--text-primary) !important; border: 1px solid var(--border-default); }
+        .text-brand-black { color: var(--text-primary) !important; }
         .text-brand-pink { color: var(--brand-primary) !important; font-weight: 700; }
-        .badge-accent { background-color: var(--brand-accent) !important; color: #FFFFFF !important; font-weight: 600; }
+        .badge-accent { background-color: var(--brand-secondary) !important; color: var(--brand-secondary-text) !important; font-weight: 600; }
 
-        /* Navbar Clean White para Maripocell */
+        /* Header / Navbar */
         .navbar-custom {
-            background-color: #FFFFFF !important;
-            border-bottom: 2px solid var(--brand-border);
-            padding: 0.85rem 0;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            background-color: var(--bg-surface) !important;
+            border-bottom: 1px solid var(--border-default);
+            padding: 0.75rem 0;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
         }
-        
+
         .navbar-custom .navbar-brand {
             font-family: var(--font-display);
-            font-weight: 900;
-            color: #111827 !important;
-            font-size: 1.6rem;
-            letter-spacing: 1px;
-        }
-
-        .navbar-brand-tech {
-            color: var(--brand-primary) !important;
-        }
-
-        .navbar-custom .nav-link {
-            color: #111827;
-            font-weight: 500;
-            margin-left: 1rem;
-            transition: color 0.2s;
-            font-family: var(--font-heading);
-        }
-
-        .navbar-custom .nav-link:hover {
-            color: var(--brand-primary);
-        }
-
-        /* Botones Pro */
-        .btn-pink, .btn-primary, .btn-brand {
-            background: var(--brand-gradient) !important;
-            color: #111827 !important;
             font-weight: 700;
-            border: 1px solid #D4AF37;
+            color: var(--text-primary) !important;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .navbar-brand-descriptor {
+            font-family: var(--font-heading);
+            font-size: 0.64rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            line-height: 1.1;
+        }
+
+        .navbar-toggler-icon-ss {
+            color: var(--text-primary);
+        }
+
+        /* Theme Switcher */
+        .theme-toggle-btn {
+            background-color: var(--bg-subtle);
+            color: var(--text-primary);
+            border: 1px solid var(--border-default);
+            border-radius: 999px;
+            padding: 0.38rem 0.75rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            font-family: var(--font-heading);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .theme-toggle-btn:hover {
+            border-color: var(--brand-primary);
+            color: var(--brand-primary);
+            box-shadow: 0 0 0 3px var(--ring-focus);
+        }
+        .theme-toggle-btn .icon-sun { display: none; color: #E5C76B; }
+        .theme-toggle-btn .icon-moon { display: inline-block; color: #9A6F26; }
+        .dark .theme-toggle-btn .icon-sun { display: inline-block; }
+        .dark .theme-toggle-btn .icon-moon { display: none; }
+
+        /* Botones */
+        .btn-pink, .btn-primary, .btn-brand {
+            background-color: var(--brand-primary) !important;
+            color: var(--brand-primary-text) !important;
+            font-weight: 600;
+            border: 1px solid var(--brand-primary) !important;
             transition: all 0.2s ease-in-out;
-            box-shadow: 0 4px 10px rgba(212, 175, 55, 0.25);
+            box-shadow: var(--brand-neon-glow-sm);
             font-family: var(--font-heading);
         }
         .btn-pink:hover, .btn-primary:hover, .btn-brand:hover {
-            background: var(--brand-gradient-hover) !important;
-            color: #111827 !important;
-            transform: translateY(-2px);
+            background-color: var(--brand-primary-hover) !important;
+            border-color: var(--brand-primary-hover) !important;
+            color: var(--brand-primary-text) !important;
+            transform: translateY(-1px);
             box-shadow: var(--brand-neon-glow);
         }
 
         .btn-blue, .btn-dark-graphite {
-            background-color: var(--brand-secondary) !important;
-            color: #FFFFFF !important;
+            background-color: var(--brand-anchor) !important;
+            color: var(--bg-canvas) !important;
             font-weight: 600;
-            border: 1px solid var(--brand-secondary);
+            border: 1px solid var(--brand-anchor) !important;
             transition: all 0.2s ease-in-out;
             font-family: var(--font-heading);
         }
-        .btn-blue:hover, .btn-dark-graphite:hover {
-            background-color: #2D2D2D !important;
-            color: #FFFFFF !important;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        .dark .btn-blue,
+        .dark .btn-dark-graphite {
+            background-color: #2A2A2A !important;
+            color: #F8FAFC !important;
+            border: 1px solid #444444 !important;
+        }
+        .dark .btn-blue:hover,
+        .dark .btn-dark-graphite:hover {
+            background-color: #363636 !important;
+            color: var(--brand-primary) !important;
+            border-color: var(--brand-primary) !important;
+        }
+        .dark .btn-primary,
+        .dark .btn-pink,
+        .dark .btn-brand,
+        .dark .btn-primary.text-white,
+        .dark .btn-pink.text-white,
+        .dark .btn-brand.text-white {
+            color: var(--brand-primary-text) !important;
         }
 
         .btn-outline-pink, .btn-outline-brand {
             background-color: transparent;
-            color: #B89028 !important;
+            color: var(--brand-primary) !important;
             font-weight: 600;
-            border: 1.5px solid var(--brand-primary);
+            border: 1.5px solid var(--brand-primary) !important;
             transition: all 0.2s ease-in-out;
             font-family: var(--font-heading);
         }
         .btn-outline-pink:hover, .btn-outline-brand:hover {
-            background: var(--brand-gradient) !important;
-            color: #111827 !important;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+            background-color: var(--brand-primary) !important;
+            color: var(--brand-primary-text) !important;
         }
 
         /* Superficies y Cards */
+        .card-custom, .card, .modal-content, .dropdown-menu, .list-group-item {
+            background-color: var(--bg-surface) !important;
+            border: 1px solid var(--border-default);
+            color: var(--text-primary);
+        }
         .card-custom, .card {
-            background-color: var(--brand-surface);
-            border: 1px solid var(--brand-border);
             border-radius: 16px;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
-            color: var(--brand-text);
+        }
+        .card-header, .card-footer, .modal-header, .modal-footer {
+            border-color: var(--border-default) !important;
         }
 
         /* Tablas */
         .table-custom, .table {
-            background-color: #FFFFFF;
-            border-radius: 12px;
-            color: var(--brand-text);
-            border-color: var(--brand-border);
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+            border-color: var(--border-default);
             font-family: var(--font-body);
+            --bs-table-bg: var(--bg-surface);
+            --bs-table-color: var(--text-primary);
+            --bs-table-border-color: var(--border-default);
+            --bs-table-striped-bg: var(--bg-subtle);
+            --bs-table-hover-bg: var(--bg-subtle);
+            --bs-table-hover-color: var(--text-primary);
         }
         .table-custom thead th, .table thead th {
-            background-color: #F9FAFB !important;
-            color: #111827 !important;
+            background-color: var(--bg-subtle) !important;
+            color: var(--text-primary) !important;
             border-bottom: 2px solid var(--brand-primary) !important;
             text-transform: uppercase;
-            font-size: 0.78rem;
-            letter-spacing: 0.5px;
-            padding: 1rem;
+            font-size: 0.74rem;
+            letter-spacing: 0.08em;
+            padding: 0.9rem 1rem;
             font-family: var(--font-heading);
-            font-weight: 700;
+            font-weight: 600;
         }
         .table-custom tbody td, .table tbody td {
-            padding: 1rem;
+            padding: 0.9rem 1rem;
             vertical-align: middle;
-            border-bottom: 1px solid var(--brand-border);
-            color: var(--brand-text);
-            background-color: #FFFFFF;
-            font-family: var(--font-body);
-        }
-        .table-striped tbody tr:nth-of-type(odd) {
-            background-color: #FBFBFC;
+            border-bottom: 1px solid var(--border-default);
+            color: var(--text-primary);
+            background-color: var(--bg-surface);
         }
 
         /* Inputs y Formularios */
         .form-control, .form-select {
-            background-color: #FFFFFF !important;
-            border: 1px solid #E5E7EB !important;
-            color: var(--brand-text) !important;
+            background-color: var(--bg-surface) !important;
+            border: 1px solid var(--border-default) !important;
+            color: var(--text-primary) !important;
             font-family: var(--font-body);
         }
+        .form-control::placeholder {
+            color: var(--text-secondary) !important;
+            opacity: 0.75;
+        }
         .form-control:focus, .form-select:focus {
-            border-color: var(--brand-primary) !important;
-            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.25) !important;
-            background-color: #FFFFFF !important;
-            color: var(--brand-text) !important;
+            border-color: var(--border-focus) !important;
+            box-shadow: 0 0 0 3px var(--ring-focus) !important;
+            background-color: var(--bg-surface) !important;
+            color: var(--text-primary) !important;
         }
         .input-group-text {
-            background-color: #F9FAFB !important;
-            border-color: #E5E7EB !important;
-            color: var(--brand-text) !important;
+            background-color: var(--bg-subtle) !important;
+            border-color: var(--border-default) !important;
+            color: var(--text-secondary) !important;
             font-weight: 600;
         }
+        .form-label {
+            color: var(--text-primary);
+        }
 
-        /* Sidebar Offcanvas Estilos Premium (Maripocell Tech Luxury Theme) */
+        /* Sidebar Offcanvas Dual PERFUMERÍA SS */
         .offcanvas {
-            background: #FFFFFF !important;
-            color: var(--brand-text) !important;
-            border-right: 1px solid rgba(229, 231, 235, 0.8) !important;
+            background-color: var(--bg-surface) !important;
+            color: var(--text-primary) !important;
+            border-right: 1px solid var(--border-default) !important;
             box-shadow: 10px 0 35px rgba(0, 0, 0, 0.08) !important;
             border-top-right-radius: 20px;
             border-bottom-right-radius: 20px;
         }
-        .sidebar-header-card {
-            background: linear-gradient(135deg, #111827 0%, #1F2937 100%);
-            padding: 1.25rem 1.25rem 1rem 1.25rem;
-            position: relative;
-            overflow: hidden;
+        .sidebar-brand-banner {
+            background-color: var(--bg-surface);
+            border-bottom: 1px solid var(--border-default);
+            padding: 1rem 1.15rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
             border-top-right-radius: 20px;
         }
-        .sidebar-header-card::before {
-            content: '';
-            position: absolute;
-            top: -30px;
-            right: -30px;
-            width: 100px;
-            height: 100px;
-            background: radial-gradient(circle, rgba(212, 175, 55, 0.25) 0%, rgba(212, 175, 55, 0) 70%);
-            border-radius: 50%;
-            pointer-events: none;
+        .sidebar-header-card {
+            background: var(--bg-subtle);
+            border-bottom: 1px solid var(--border-default);
+            padding: 0.9rem 1.15rem;
         }
         .sidebar-avatar-circle {
-            width: 44px;
-            height: 44px;
-            border-radius: 14px;
-            background: linear-gradient(135deg, #D4AF37 0%, #F3D079 100%);
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: var(--brand-gradient);
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #111827;
-            font-weight: 800;
-            font-size: 1.2rem;
-            box-shadow: 0 4px 14px rgba(212, 175, 55, 0.4);
+            color: #FFFFFF;
+            font-weight: 700;
+            font-size: 1rem;
             flex-shrink: 0;
         }
         .sidebar-close-btn {
-            background: rgba(255, 255, 255, 0.12);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            color: #F3F4F6;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-default);
+            color: var(--text-primary);
             width: 32px;
             height: 32px;
             border-radius: 10px;
@@ -311,19 +440,19 @@
             transition: all 0.2s ease;
         }
         .sidebar-close-btn:hover {
-            background: rgba(255, 255, 255, 0.25);
-            color: #FFFFFF;
+            border-color: var(--brand-primary);
+            color: var(--brand-primary);
             transform: rotate(90deg);
         }
-        
-        /* Categorías y Títulos de Sección */
+
         .sidebar-category-label {
-            font-size: 0.68rem;
-            font-weight: 800;
+            font-family: var(--font-heading);
+            font-size: 0.66rem;
+            font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 1.2px;
-            color: #9CA3AF;
-            margin: 0.85rem 0.5rem 0.35rem 0.5rem;
+            letter-spacing: 0.15em;
+            color: var(--text-secondary);
+            margin: 1rem 0.5rem 0.4rem 0.5rem;
             display: flex;
             align-items: center;
             gap: 8px;
@@ -332,143 +461,127 @@
             content: '';
             flex-grow: 1;
             height: 1px;
-            background: #F3F4F6;
+            background: var(--border-default);
         }
 
-        /* Enlaces de Navegación Estilizados como Tarjetas */
         .sidebar-nav-item {
             display: flex;
             align-items: center;
-            padding: 0.65rem 0.85rem;
+            padding: 0.62rem 0.85rem;
             margin-bottom: 0.35rem;
-            border-radius: 12px;
-            color: #1F2937 !important;
-            font-weight: 600;
+            border-radius: 10px;
+            color: var(--text-primary) !important;
+            font-weight: 500;
             font-size: 0.9rem;
             text-decoration: none;
-            background: #FFFFFF;
-            border: 1px solid #F1F5F9;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
-            transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative;
+            background: var(--bg-surface);
+            border: 1px solid transparent;
+            border-left: 3px solid transparent;
+            transition: all 0.18s ease;
         }
         .sidebar-nav-item:hover {
-            background: #FFFFFF !important;
-            border-color: rgba(212, 175, 55, 0.4) !important;
-            color: #111827 !important;
-            transform: translateX(4px);
-            box-shadow: 0 5px 14px rgba(212, 175, 55, 0.12) !important;
+            background: var(--bg-subtle) !important;
+            border-color: var(--border-default);
+            border-left-color: var(--brand-primary);
+            color: var(--text-primary) !important;
         }
         .sidebar-nav-item.active {
-            background: linear-gradient(135deg, rgba(212, 175, 55, 0.12) 0%, rgba(243, 208, 121, 0.05) 100%) !important;
-            border-color: #D4AF37 !important;
-            color: #926C09 !important;
-            font-weight: 700;
+            background: var(--sidebar-active-bg) !important;
+            border-color: transparent;
+            border-left: 3px solid var(--brand-primary) !important;
+            color: var(--brand-primary) !important;
+            font-weight: 600;
         }
-        
-        /* Cajas de Iconos con Colores Vivos */
+
         .sidebar-icon-box {
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             margin-right: 0.75rem;
             flex-shrink: 0;
-            transition: transform 0.2s ease;
         }
-        .sidebar-nav-item:hover .sidebar-icon-box {
-            transform: scale(1.1);
-        }
-        .icon-box-gold { background: rgba(212, 175, 55, 0.14); color: #B89028; }
-        .icon-box-indigo { background: rgba(99, 102, 241, 0.14); color: #4F46E5; }
-        .icon-box-emerald { background: rgba(16, 185, 129, 0.14); color: #059669; }
+        .icon-box-gold { background: rgba(154, 111, 38, 0.12); color: var(--brand-primary); }
+        .icon-box-indigo { background: rgba(99, 102, 241, 0.14); color: #6366F1; }
+        .icon-box-emerald { background: rgba(16, 185, 129, 0.14); color: #10B981; }
         .icon-box-amber { background: rgba(245, 158, 11, 0.14); color: #D97706; }
-        .icon-box-sky { background: rgba(14, 165, 233, 0.14); color: #0284C7; }
-        .icon-box-purple { background: rgba(139, 92, 246, 0.14); color: #7C3AED; }
-        .icon-box-rose { background: rgba(244, 63, 94, 0.14); color: #E11D48; }
-        .icon-box-pink { background: rgba(236, 72, 153, 0.14); color: #DB2777; }
-        .icon-box-teal { background: rgba(20, 184, 166, 0.14); color: #0D9488; }
+        .icon-box-sky { background: rgba(14, 165, 233, 0.14); color: #0EA5E9; }
+        .icon-box-purple { background: rgba(139, 92, 246, 0.14); color: #8B5CF6; }
+        .icon-box-rose { background: rgba(244, 63, 94, 0.14); color: #F43F5E; }
+        .icon-box-pink { background: rgba(212, 175, 55, 0.16); color: var(--brand-primary); }
+        .icon-box-teal { background: rgba(20, 184, 166, 0.14); color: #14B8A6; }
 
-        /* Tarjeta Destacada para Arqueo de Caja */
         .sidebar-nav-highlight {
-            background: linear-gradient(135deg, #FFFDF7 0%, #FFF8E6 100%) !important;
-            border: 1.5px solid rgba(212, 175, 55, 0.45) !important;
-            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.15) !important;
+            background: var(--bg-subtle) !important;
+            border: 1px solid var(--border-default) !important;
+            border-left: 3px solid var(--brand-primary) !important;
         }
-        .sidebar-nav-highlight:hover {
-            border-color: #D4AF37 !important;
-            box-shadow: 0 6px 18px rgba(212, 175, 55, 0.25) !important;
+        .sidebar-nav-highlight.active {
+            background: var(--sidebar-active-bg) !important;
         }
 
-        /* Submenú desplegable estilizado */
         .sidebar-submenu-box {
-            background: #F8FAFC;
-            border-radius: 12px;
-            padding: 0.4rem;
+            background: var(--bg-subtle);
+            border-radius: 10px;
+            padding: 0.35rem;
             margin-top: 0.25rem;
             margin-bottom: 0.5rem;
-            border: 1px solid #EEF2F6;
+            border: 1px solid var(--border-default);
         }
         .sidebar-sub-item {
             display: flex;
             align-items: center;
-            padding: 0.5rem 0.75rem;
+            padding: 0.48rem 0.75rem;
             border-radius: 8px;
-            color: #4B5563;
+            color: var(--text-secondary);
             font-size: 0.84rem;
-            font-weight: 600;
+            font-weight: 500;
             text-decoration: none;
             transition: all 0.18s ease;
         }
-        .sidebar-sub-item:hover {
-            background: #FFFFFF;
-            color: #111827;
-            transform: translateX(3px);
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+        .sidebar-sub-item:hover, .sidebar-sub-item.active {
+            background: var(--sidebar-active-bg);
+            color: var(--brand-primary);
+            font-weight: 600;
         }
         .sidebar-sub-item i {
             font-size: 0.8rem;
             margin-right: 0.6rem;
         }
-        
+
         .chevron-toggle {
-            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-            color: #9CA3AF;
+            transition: transform 0.25s ease;
+            color: var(--text-secondary);
         }
         [aria-expanded="true"] .chevron-toggle {
             transform: rotate(180deg);
-            color: #D4AF37;
+            color: var(--brand-primary);
         }
 
-        /* Botón PWA Tech */
         .btn-sidebar-pwa {
-            background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%);
-            border: 1.5px solid #F59E0B;
-            color: #B45309;
-            font-weight: 700;
-            padding: 0.7rem 1rem;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.15);
+            background: var(--bg-subtle);
+            border: 1px solid var(--brand-primary);
+            color: var(--brand-primary);
+            font-weight: 600;
+            padding: 0.65rem 1rem;
+            border-radius: 10px;
             transition: all 0.2s ease;
         }
         .btn-sidebar-pwa:hover {
-            background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
-            color: #92400E;
-            transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(245, 158, 11, 0.25);
+            background: var(--brand-primary);
+            color: var(--brand-primary-text);
         }
 
-        /* Botón Salir Elegante */
         .btn-sidebar-logout {
-            background: #FFF5F5;
-            border: 1px solid #FECACA;
+            background: rgba(220, 38, 38, 0.08);
+            border: 1px solid rgba(220, 38, 38, 0.3);
             color: #DC2626;
-            font-weight: 700;
+            font-weight: 600;
             padding: 0.65rem 1rem;
-            border-radius: 12px;
+            border-radius: 10px;
             transition: all 0.2s ease;
             text-decoration: none;
             display: flex;
@@ -479,11 +592,160 @@
             background: #DC2626;
             border-color: #DC2626;
             color: #FFFFFF;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 14px rgba(220, 38, 38, 0.25);
         }
 
-        /* Reglas EXCLUSIVAS para móviles (<768px): el computador permanece 100% intacto */
+        /* Overrides globales de Bootstrap en Dark Mode (Solo en pantalla) */
+        @media screen {
+            .dark .bg-white,
+            .dark .card.bg-white,
+            .dark .card-header.bg-white,
+            .dark .modal-body.bg-white,
+            .dark .modal-footer.bg-white {
+                background-color: var(--bg-surface) !important;
+                color: var(--text-primary);
+            }
+            .dark .bg-light,
+            .dark thead.bg-light,
+            .dark tfoot.bg-light,
+            .dark thead.bg-light th,
+            .dark tfoot.bg-light td,
+            .dark .bg-body-tertiary,
+            .dark .bg-light-subtle {
+                background-color: var(--bg-subtle) !important;
+                color: var(--text-primary);
+            }
+            .dark .badge.bg-white,
+            .dark .badge.bg-light {
+                background-color: var(--bg-subtle) !important;
+                border-color: var(--border-default) !important;
+            }
+            .dark .badge.bg-white:not([class*="text-"]),
+            .dark .badge.bg-light:not([class*="text-"]) {
+                color: var(--text-primary) !important;
+            }
+            .dark .text-dark:not(.bg-warning):not(.bg-info):not(.bg-brand-pink):not(.btn-warning):not(.btn-info),
+            .dark .text-black {
+                color: var(--text-primary) !important;
+            }
+            .dark .bg-warning .text-dark,
+            .dark .bg-info .text-dark,
+            .dark .badge.bg-warning.text-dark,
+            .dark .badge.bg-info.text-dark,
+            .dark .btn-warning.text-dark,
+            .dark .btn-info.text-dark {
+                color: #121212 !important;
+            }
+            .dark .text-muted,
+            .dark .text-secondary,
+            .dark .text-black-50 {
+                color: var(--text-secondary) !important;
+            }
+            .dark .text-warning-emphasis {
+                color: #FBBF24 !important;
+            }
+            .dark .text-info-emphasis {
+                color: #38BDF8 !important;
+            }
+            .dark .text-primary:not(.btn) {
+                color: #60A5FA !important;
+            }
+            .dark .btn-outline-primary {
+                color: #60A5FA;
+                border-color: #60A5FA;
+            }
+            .dark .btn-outline-primary:hover {
+                background-color: #2563EB;
+                color: #FFFFFF;
+            }
+            .dark .btn-light,
+            .dark .btn-white {
+                background-color: var(--bg-subtle) !important;
+                color: var(--text-primary) !important;
+                border-color: var(--border-default) !important;
+            }
+            .dark .btn-light:hover,
+            .dark .btn-white:hover {
+                background-color: #383838 !important;
+                color: var(--brand-primary) !important;
+                border-color: var(--brand-primary) !important;
+            }
+            .dark .btn-outline-dark {
+                color: var(--text-primary) !important;
+                border-color: var(--border-default) !important;
+            }
+            .dark .btn-outline-dark:hover {
+                background-color: var(--bg-subtle) !important;
+                color: var(--brand-primary) !important;
+                border-color: var(--brand-primary) !important;
+            }
+            .dark .btn-dark {
+                background-color: #2A2A2A !important;
+                color: #F8FAFC !important;
+                border-color: #444444 !important;
+            }
+            .dark .border,
+            .dark .border-top,
+            .dark .border-bottom,
+            .dark .border-start,
+            .dark .border-end {
+                border-color: var(--border-default) !important;
+            }
+            .dark .btn-close {
+                filter: invert(1) grayscale(100%) brightness(200%);
+            }
+            .dark .btn-outline-secondary {
+                color: var(--text-primary);
+                border-color: var(--border-default);
+            }
+            .dark .btn-outline-secondary:hover {
+                background-color: var(--bg-subtle);
+                color: var(--text-primary);
+            }
+            .dark .table > :not(caption) > * > * {
+                background-color: var(--bg-surface);
+                color: var(--text-primary);
+                border-color: var(--border-default);
+            }
+            .dark .table-striped > tbody > tr:nth-of-type(odd) > * {
+                background-color: var(--bg-subtle) !important;
+                color: var(--text-primary) !important;
+            }
+            .dark .table-hover > tbody > tr:hover > * {
+                background-color: var(--bg-subtle) !important;
+                color: var(--text-primary) !important;
+            }
+            .dark .table-light,
+            .dark .table-light > th,
+            .dark .table-light > td {
+                background-color: var(--bg-subtle) !important;
+                color: var(--text-primary) !important;
+            }
+            .dark .alert-light {
+                background-color: var(--bg-subtle) !important;
+                color: var(--text-primary) !important;
+                border-color: var(--border-default) !important;
+            }
+            .dark .pagination .page-link {
+                background-color: var(--bg-surface);
+                border-color: var(--border-default);
+                color: var(--text-primary);
+            }
+            .dark .pagination .page-item.active .page-link {
+                background-color: var(--brand-primary);
+                border-color: var(--brand-primary);
+                color: var(--brand-primary-text);
+            }
+            .dark .pagination .page-item.disabled .page-link {
+                background-color: var(--bg-subtle);
+                color: var(--text-secondary);
+            }
+            .dark select option {
+                background-color: #1E1E1E;
+                color: #F8FAFC;
+            }
+        }
+
+        /* Reglas exclusivas para móviles (<768px) */
         @media (max-width: 767.98px) {
             html, body {
                 overflow-x: hidden;
@@ -511,38 +773,69 @@
                 width: 100% !important;
             }
         }
+
+        /* Regla estricta de impresión monocromática */
+        @media print {
+            html, body, .dark, .dark body {
+                background: #FFFFFF !important;
+                background-color: #FFFFFF !important;
+                color: #000000 !important;
+                box-shadow: none !important;
+            }
+            * {
+                box-shadow: none !important;
+                text-shadow: none !important;
+            }
+            .navbar-custom, .offcanvas, #admin_approval_widget_container, .d-print-none {
+                display: none !important;
+            }
+        }
     </style>
     {% block extra_css %}{% endblock %}
 </head>
 <body>
-    <!-- Navbar MARIPOCELL -->
-    <nav class="navbar navbar-custom mb-4 mb-md-5">
+    <!-- Navbar PERFUMERÍA SS -->
+    <nav class="navbar navbar-custom mb-4 mb-md-5 d-print-none">
         <div class="container-fluid px-2 px-md-3 d-flex align-items-center justify-content-between">
-            
+
             <!-- Columna Izquierda: Botón Hamburguesa -->
             <div class="d-flex align-items-center" style="min-width: 44px;">
                 {% if current_user.is_authenticated %}
                 <button class="navbar-toggler border-0 shadow-none p-1 p-md-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar" aria-controls="offcanvasNavbar" title="Menú">
-                    <i class="fa-solid fa-bars fs-3" style="color: #111827;"></i>
+                    <i class="fa-solid fa-bars fs-3 navbar-toggler-icon-ss"></i>
                 </button>
                 {% else %}
                 <div style="width: 40px;"></div>
                 {% endif %}
             </div>
 
-            <!-- Columna Centro: Brand Logo (Maripocell) -->
+            <!-- Columna Centro: Brand Logo PERFUMERÍA SS -->
             <div class="d-flex justify-content-center flex-grow-1 px-1 px-sm-2 text-center overflow-hidden">
-                <a class="navbar-brand d-inline-flex align-items-center fw-bold m-0 text-nowrap" href="{{ url_for('index') }}" style="letter-spacing: 1.5px; font-size: clamp(1.3rem, 4vw, 1.7rem); font-family: var(--font-display);">
-                    <img src="{{ url_for('static', filename='img/Maripocell.png') }}" alt="Maripocell Logo" class="me-2 rounded-2" style="width: 38px; height: 38px; object-fit: contain;">
-                    <span style="color: #111827; font-weight: 900;">Maripocell</span>
-                    <span class="navbar-brand-tech small ms-2 px-2 py-0 rounded" style="color: #926C09; font-size: 0.72rem; font-weight: 700; border: 1px solid rgba(212, 175, 55, 0.4); background-color: rgba(212, 175, 55, 0.08); letter-spacing: 1px;">ACCESORIOS & TECNOLOGÍA</span>
+                <a class="navbar-brand d-inline-flex align-items-center m-0 text-nowrap text-decoration-none" href="{{ url_for('index') }}">
+                    <img src="{{ url_for('static', filename='img/isotipo_light.png') }}" alt="PERFUMERÍA SS" class="me-2 logo-only-light" style="width: 36px; height: 36px; object-fit: contain;">
+                    <img src="{{ url_for('static', filename='img/isotipo_dark.png') }}" alt="PERFUMERÍA SS" class="me-2 logo-only-dark" style="width: 36px; height: 36px; object-fit: contain;">
+                    <div class="d-flex flex-column align-items-start lh-1">
+                        <span class="font-display fw-bold" style="font-size: clamp(1.05rem, 3.2vw, 1.4rem); color: var(--text-primary);">PERFUMERÍA SS</span>
+                        <span class="navbar-brand-descriptor d-none d-sm-block mt-1">ALTA PERFUMERÍA Y FRAGANCIAS</span>
+                    </div>
                 </a>
             </div>
 
-            <!-- Columna Derecha: Badge Notificaciones y Servidor Zenic (Compacto y responsivo) -->
-            <div class="d-flex align-items-center justify-content-end gap-1 gap-md-2" style="min-width: 44px;">
+            <!-- Columna Derecha: Theme Switcher, Notificaciones y Servidor Zenic -->
+            <div class="d-flex align-items-center justify-content-end gap-2" style="min-width: 44px;">
+                <button type="button"
+                        id="themeToggleBtn"
+                        class="theme-toggle-btn"
+                        onclick="togglePerfumeriaTheme()"
+                        title="Cambiar tema Claro / Oscuro"
+                        aria-label="Cambiar tema Claro / Oscuro">
+                    <i class="fa-solid fa-moon icon-moon"></i>
+                    <i class="fa-solid fa-sun icon-sun"></i>
+                    <span class="d-none d-md-inline theme-label-text">Tema</span>
+                </button>
+
                 {% if current_user.is_authenticated and current_user.rol == 'admin' %}
-                    <div id="admin_approval_badge_btn" style="display: none;" class="me-1">
+                    <div id="admin_approval_badge_btn" style="display: none;">
                         <span class="badge bg-danger rounded-pill px-2 py-1 shadow-sm d-flex align-items-center gap-1" style="font-size: 0.78rem;">
                             <i class="fa-solid fa-bell fa-shake text-white"></i>
                             <span id="admin_approval_count">0</span>
@@ -550,72 +843,78 @@
                         </span>
                     </div>
                     {% if pago_servidor.estado == 'pagado' or pago_servidor.estado == 'al_dia' %}
-                    <button type="button" 
+                    <button type="button"
                             class="btn btn-sm px-2 px-md-3 py-1 rounded-pill fw-bold d-flex align-items-center gap-1 shadow-sm text-nowrap"
                             style="background-color: #112211; color: #00E676; border: 1.5px solid #00E676; font-size: 0.78rem;"
-                            data-bs-toggle="modal" 
+                            data-bs-toggle="modal"
                             data-bs-target="#modalPagoServidor">
                         <i class="fa-solid fa-circle-check" style="color: #00E676;"></i>
                         <span class="d-none d-sm-inline">✓ Zenic: </span>
                         <span>Al día</span>
                     </button>
                     {% endif %}
-                {% else %}
-                    <div style="width: 40px;"></div>
                 {% endif %}
             </div>
         </div>
     </nav>
 
-
     {% if current_user.is_authenticated %}
-    <!-- Offcanvas Menú Lateral Premium (Sidebar) -->
-    <div class="offcanvas offcanvas-start border-0 shadow-lg" tabindex="-1" id="offcanvasNavbar" aria-labelledby="offcanvasNavbarLabel" style="width: 300px;">
-        <!-- Header con Avatar y Rol -->
+    <!-- Offcanvas Menú Lateral Dual (Sidebar) -->
+    <div class="offcanvas offcanvas-start border-0 shadow-lg d-print-none" tabindex="-1" id="offcanvasNavbar" aria-labelledby="offcanvasNavbarLabel" style="width: 300px;">
+        <!-- Cabecera de Marca Adaptable -->
+        <div class="sidebar-brand-banner">
+            <a href="{{ url_for('index') }}" class="d-flex align-items-center gap-2 text-decoration-none">
+                <img src="{{ url_for('static', filename='img/isotipo_light.png') }}" alt="PERFUMERÍA SS" class="logo-only-light" style="width: 34px; height: 34px; object-fit: contain;">
+                <img src="{{ url_for('static', filename='img/isotipo_dark.png') }}" alt="PERFUMERÍA SS" class="logo-only-dark" style="width: 34px; height: 34px; object-fit: contain;">
+                <div class="d-flex flex-column lh-1">
+                    <span class="font-display fw-bold" style="font-size: 1rem; color: var(--text-primary);">PERFUMERÍA SS</span>
+                    <span class="brand-descriptor mt-1" style="font-size: 0.56rem;">ALTA PERFUMERÍA Y FRAGANCIAS</span>
+                </div>
+            </a>
+            <button type="button" class="sidebar-close-btn" data-bs-dismiss="offcanvas" aria-label="Close" title="Cerrar Menú">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Header Usuario y Rol -->
         <div class="sidebar-header-card">
-            <div class="d-flex align-items-center justify-content-between mb-2">
+            <div class="d-flex align-items-center justify-content-between">
                 <div class="d-flex align-items-center gap-3">
                     <div class="sidebar-avatar-circle">
                         {% if current_user.rol == 'admin' %}
-                            <i class="fa-solid fa-crown text-dark" style="font-size: 1.1rem;"></i>
+                            <i class="fa-solid fa-crown" style="font-size: 1rem;"></i>
                         {% else %}
-                            <i class="fa-solid fa-user-tie text-dark" style="font-size: 1.1rem;"></i>
+                            <i class="fa-solid fa-user-tie" style="font-size: 1rem;"></i>
                         {% endif %}
                     </div>
                     <div>
-                        <h6 class="text-white fw-bold mb-0 text-truncate" style="max-width: 140px; font-family: var(--font-heading); letter-spacing: 0.3px;">
+                        <h6 class="fw-bold mb-0 text-truncate" style="max-width: 170px; color: var(--text-primary);">
                             {{ current_user.nombre if current_user.nombre else (current_user.rol | capitalize) }}
                         </h6>
-                        <span class="badge rounded-pill text-dark fw-bold px-2 py-0 mt-1" style="font-size: 0.68rem; background: linear-gradient(135deg, #D4AF37 0%, #F3D079 100%); letter-spacing: 0.5px;">
+                        <span class="badge rounded-pill fw-semibold px-2 py-1 mt-1" style="font-size: 0.65rem; background: var(--sidebar-active-bg); color: var(--brand-primary); border: 1px solid var(--brand-primary); letter-spacing: 0.08em;">
                             {{ 'ADMINISTRADOR' if current_user.rol == 'admin' else 'VENDEDOR' }}
                         </span>
                     </div>
                 </div>
-                <button type="button" class="sidebar-close-btn" data-bs-dismiss="offcanvas" aria-label="Close" title="Cerrar Menú">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
             </div>
         </div>
 
-        <!-- Cuerpo del Menú con Scroll Suave -->
-        <div class="offcanvas-body d-flex flex-column px-3 py-3" style="scrollbar-width: thin; scrollbar-color: #E5E7EB transparent;">
+        <!-- Cuerpo del Menú -->
+        <div class="offcanvas-body d-flex flex-column px-3 py-3" style="scrollbar-width: thin;">
             <div class="mb-auto">
                 {% if current_user.rol == 'admin' %}
-                    <!-- Categoría: PRINCIPAL -->
                     <div class="sidebar-category-label">Principal</div>
-                    <a class="sidebar-nav-item" href="/admin/dashboard">
+                    <a class="sidebar-nav-item {% if request.path.startswith('/admin/dashboard') %}active{% endif %}" href="/admin/dashboard">
                         <div class="sidebar-icon-box icon-box-indigo">
                             <i class="fa-solid fa-chart-pie"></i>
                         </div>
                         <span>Dashboard General</span>
                     </a>
 
-                    <!-- Categoría: GESTIÓN & VENTAS -->
                     <div class="sidebar-category-label">Operaciones & Ventas</div>
-                    
-                    <!-- Módulo Inventario Desplegable -->
+
                     <div>
-                        <a class="sidebar-nav-item d-flex justify-content-between align-items-center" data-bs-toggle="collapse" href="#collapseInventario" role="button" aria-expanded="false" aria-controls="collapseInventario">
+                        <a class="sidebar-nav-item d-flex justify-content-between align-items-center {% if request.path.startswith('/inventory') or request.path.startswith('/sales/catalogo') %}active{% endif %}" data-bs-toggle="collapse" href="#collapseInventario" role="button" aria-expanded="{{ 'true' if request.path.startswith('/inventory') or request.path.startswith('/sales/catalogo') else 'false' }}" aria-controls="collapseInventario">
                             <div class="d-flex align-items-center">
                                 <div class="sidebar-icon-box icon-box-emerald">
                                     <i class="fa-solid fa-boxes-stacked"></i>
@@ -624,52 +923,51 @@
                             </div>
                             <i class="fa-solid fa-chevron-down chevron-toggle small"></i>
                         </a>
-                        <div class="collapse" id="collapseInventario">
+                        <div class="collapse {% if request.path.startswith('/inventory') or request.path.startswith('/sales/catalogo') %}show{% endif %}" id="collapseInventario">
                             <div class="sidebar-submenu-box">
-                                <a class="sidebar-sub-item" href="/inventory">
-                                    <i class="fa-solid fa-box-open text-emerald" style="color: #059669;"></i>
+                                <a class="sidebar-sub-item {% if request.path.startswith('/inventory') %}active{% endif %}" href="/inventory">
+                                    <i class="fa-solid fa-box-open" style="color: #059669;"></i>
                                     <span>Inventario Tienda</span>
                                 </a>
-                                <a class="sidebar-sub-item" href="/sales/catalogo">
-                                    <i class="fa-solid fa-book-open text-teal" style="color: #0D9488;"></i>
+                                <a class="sidebar-sub-item {% if request.path.startswith('/sales/catalogo') %}active{% endif %}" href="/sales/catalogo">
+                                    <i class="fa-solid fa-book-open" style="color: #0D9488;"></i>
                                     <span>Catálogo Físico</span>
                                 </a>
                             </div>
                         </div>
                     </div>
 
-                    <a class="sidebar-nav-item" href="/sales/caja_visual">
+                    <a class="sidebar-nav-item {% if request.path.startswith('/sales/caja_visual') or request.path.startswith('/sales/nueva') %}active{% endif %}" href="/sales/caja_visual">
                         <div class="sidebar-icon-box icon-box-amber">
                             <i class="fa-solid fa-cash-register"></i>
                         </div>
                         <span>Caja Registradora</span>
                     </a>
 
-                    <!-- Categoría: ADMINISTRACIÓN -->
                     <div class="sidebar-category-label">Administración</div>
-                    
-                    <a class="sidebar-nav-item" href="/admin/vendedores">
+
+                    <a class="sidebar-nav-item {% if request.path.startswith('/admin/vendedores') %}active{% endif %}" href="/admin/vendedores">
                         <div class="sidebar-icon-box icon-box-sky">
                             <i class="fa-solid fa-users-gear"></i>
                         </div>
                         <span>Personal & Equipo</span>
                     </a>
 
-                    <a class="sidebar-nav-item" href="/proveedores">
+                    <a class="sidebar-nav-item {% if request.path.startswith('/proveedores') %}active{% endif %}" href="/proveedores">
                         <div class="sidebar-icon-box icon-box-purple">
                             <i class="fa-solid fa-truck-ramp-box"></i>
                         </div>
                         <span>Proveedores</span>
                     </a>
 
-                    <a class="sidebar-nav-item" href="/gastos">
+                    <a class="sidebar-nav-item {% if request.path.startswith('/gastos') %}active{% endif %}" href="/gastos">
                         <div class="sidebar-icon-box icon-box-rose">
                             <i class="fa-solid fa-receipt"></i>
                         </div>
                         <span>Control de Gastos</span>
                     </a>
 
-                    <a class="sidebar-nav-item d-flex align-items-center justify-content-between" href="{{ url_for('admin_bp.aprobaciones') }}">
+                    <a class="sidebar-nav-item d-flex align-items-center justify-content-between {% if request.path.startswith('/admin/aprobaciones') %}active{% endif %}" href="{{ url_for('admin_bp.aprobaciones') }}">
                         <div class="d-flex align-items-center">
                             <div class="sidebar-icon-box icon-box-pink">
                                 <i class="fa-solid fa-stamp"></i>
@@ -679,74 +977,71 @@
                         <span class="badge bg-danger rounded-pill px-2 py-1 small" id="sidebar_approval_badge" style="display: none;">0</span>
                     </a>
 
-                    <!-- Tarjeta Destacada: Arqueo -->
                     <div class="sidebar-category-label">Cierre de Caja</div>
-                    <a class="sidebar-nav-item sidebar-nav-highlight" href="/arqueo/nuevo">
+                    <a class="sidebar-nav-item sidebar-nav-highlight {% if request.path.startswith('/arqueo') %}active{% endif %}" href="/arqueo/nuevo">
                         <div class="sidebar-icon-box icon-box-gold">
                             <i class="fa-solid fa-calculator"></i>
                         </div>
                         <div class="d-flex flex-column">
-                            <span class="fw-bold" style="color: #111827;">Arqueo de Caja</span>
-                            <span style="font-size: 0.72rem; color: #926C09; font-weight: 600;">Cuadre y cierre diario</span>
+                            <span class="fw-bold" style="color: var(--text-primary);">Arqueo de Caja</span>
+                            <span style="font-size: 0.72rem; color: var(--brand-primary); font-weight: 600;">Cuadre y cierre diario</span>
                         </div>
                     </a>
 
                 {% elif current_user.rol == 'vendedor' %}
-                    <!-- Vistas Estrictamente Operativas (Cajeros) -->
                     <div class="sidebar-category-label">Caja y Ventas</div>
-                    
-                    <a class="sidebar-nav-item" href="/sales/caja_visual">
+
+                    <a class="sidebar-nav-item {% if request.path.startswith('/sales/caja_visual') or request.path.startswith('/sales/nueva') %}active{% endif %}" href="/sales/caja_visual">
                         <div class="sidebar-icon-box icon-box-amber">
                             <i class="fa-solid fa-cash-register"></i>
                         </div>
                         <span>Caja Registradora</span>
                     </a>
 
-                    <a class="sidebar-nav-item" href="/sales/catalogo">
+                    <a class="sidebar-nav-item {% if request.path.startswith('/sales/catalogo') %}active{% endif %}" href="/sales/catalogo">
                         <div class="sidebar-icon-box icon-box-teal">
                             <i class="fa-solid fa-book-open"></i>
                         </div>
                         <span>Catálogo Rápido</span>
                     </a>
 
-                    <a class="sidebar-nav-item" href="/sales/ventas_hoy">
+                    <a class="sidebar-nav-item {% if request.path.startswith('/sales/ventas_hoy') %}active{% endif %}" href="/sales/ventas_hoy">
                         <div class="sidebar-icon-box icon-box-indigo">
                             <i class="fa-solid fa-clipboard-check"></i>
                         </div>
                         <span>Ventas del Día</span>
                     </a>
 
-                    <a class="sidebar-nav-item" href="/gastos">
+                    <a class="sidebar-nav-item {% if request.path.startswith('/gastos') %}active{% endif %}" href="/gastos">
                         <div class="sidebar-icon-box icon-box-rose">
                             <i class="fa-solid fa-receipt"></i>
                         </div>
                         <span>Registrar Gasto</span>
                     </a>
 
-                    <!-- Tarjeta Destacada: Arqueo -->
                     <div class="sidebar-category-label">Cierre de Turno</div>
-                    <a class="sidebar-nav-item sidebar-nav-highlight" href="/arqueo/nuevo">
+                    <a class="sidebar-nav-item sidebar-nav-highlight {% if request.path.startswith('/arqueo') %}active{% endif %}" href="/arqueo/nuevo">
                         <div class="sidebar-icon-box icon-box-gold">
                             <i class="fa-solid fa-calculator"></i>
                         </div>
                         <div class="d-flex flex-column">
-                            <span class="fw-bold" style="color: #111827;">Arqueo de Caja</span>
-                            <span style="font-size: 0.72rem; color: #926C09; font-weight: 600;">Cierre de turno</span>
+                            <span class="fw-bold" style="color: var(--text-primary);">Arqueo de Caja</span>
+                            <span style="font-size: 0.72rem; color: var(--brand-primary); font-weight: 600;">Cierre de turno</span>
                         </div>
                     </a>
                 {% endif %}
             </div>
-            
-            <!-- Botón Instalar App PWA (Visible en dispositivos compatibles) -->
+
+            <!-- Botón Instalar App PWA -->
             <div class="pt-3 pb-2 d-none" id="pwa-install-container">
-                <button class="btn btn-sidebar-pwa w-100 d-flex align-items-center justify-content-center gap-2" 
+                <button class="btn btn-sidebar-pwa w-100 d-flex align-items-center justify-content-center gap-2"
                         onclick="triggerPWAInstall()">
-                    <i class="fa-solid fa-mobile-screen-button fs-5"></i> 
+                    <i class="fa-solid fa-mobile-screen-button fs-5"></i>
                     <span>Instalar App PWA</span>
                 </button>
             </div>
 
-            <!-- Interfaz de Desconexión / Fin de Turno al final del sidebar -->
+            <!-- Cerrar Sesión -->
             <div class="pt-2 pb-2">
                 <a class="btn-sidebar-logout w-100" href="{{ url_for('auth_bp.logout') }}">
                     <i class="fa-solid fa-arrow-right-from-bracket me-2"></i> Salir del Sistema
@@ -760,7 +1055,7 @@
     <main class="container mb-5">
         {% if current_user.is_authenticated and current_user.rol == 'admin' %}
             {% if pago_servidor.estado == 'preventivo' %}
-                <div class="alert alert-warning border-warning border-opacity-50 shadow-sm rounded-3 d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+                <div class="alert alert-warning border-warning border-opacity-50 shadow-sm rounded-3 d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4 d-print-none">
                     <div class="d-flex align-items-center gap-2">
                         <i class="fa-solid fa-triangle-exclamation fs-5 text-warning-emphasis"></i>
                         <span class="fw-semibold">Mensualidad Servidor Zenic: Vence el {{ pago_servidor.dia_vencimiento }} de {{ pago_servidor.mes_nombre }} (faltan {{ pago_servidor.dias_restantes }} días)</span>
@@ -770,7 +1065,7 @@
                     </button>
                 </div>
             {% elif pago_servidor.estado == 'hoy' %}
-                <div class="alert alert-danger border-danger border-opacity-50 shadow-sm rounded-3 d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+                <div class="alert alert-danger border-danger border-opacity-50 shadow-sm rounded-3 d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4 d-print-none">
                     <div class="d-flex align-items-center gap-2">
                         <i class="fa-solid fa-bell fs-5 text-danger"></i>
                         <span class="fw-bold">¡Hoy {{ pago_servidor.dia_vencimiento }} de {{ pago_servidor.mes_nombre }} vence la mensualidad de tu Servidor Zenic!</span>
@@ -780,7 +1075,7 @@
                     </button>
                 </div>
             {% elif pago_servidor.estado == 'gabela' %}
-                <div class="alert alert-warning border-warning border-opacity-50 shadow-sm rounded-3 d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+                <div class="alert alert-warning border-warning border-opacity-50 shadow-sm rounded-3 d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4 d-print-none">
                     <div class="d-flex align-items-center gap-2">
                         <i class="fa-solid fa-clock-rotate-left fs-5 text-warning-emphasis"></i>
                         <span class="fw-semibold">⏳ Periodo de gracia Servidor Zenic (quedan {{ pago_servidor.dias_gabela }} días de gabela). Venció el {{ pago_servidor.dia_vencimiento }} de {{ pago_servidor.mes_nombre }}.</span>
@@ -790,7 +1085,7 @@
                     </button>
                 </div>
             {% elif pago_servidor.estado == 'vencido' %}
-                <div class="alert alert-danger border-danger border-opacity-50 shadow-sm rounded-3 d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+                <div class="alert alert-danger border-danger border-opacity-50 shadow-sm rounded-3 d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4 d-print-none">
                     <div class="d-flex align-items-center gap-2">
                         <i class="fa-solid fa-circle-exclamation fs-5 text-danger"></i>
                         <span class="fw-bold">🚨 Mensualidad Servidor Zenic vencida (Gabela de 5 días agotada). Venció el {{ pago_servidor.dia_vencimiento }} de {{ pago_servidor.mes_nombre }}.</span>
@@ -802,11 +1097,11 @@
             {% endif %}
         {% endif %}
 
-        <!-- Renderizado de Flash Messages de Flask -->
+        <!-- Flash Messages -->
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
                 {% for category, message in messages %}
-                    <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }} alert-dismissible fade show border-0 shadow-sm rounded-3" role="alert">
+                    <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }} alert-dismissible fade show border-0 shadow-sm rounded-3 d-print-none" role="alert">
                         {{ message }}
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
@@ -821,21 +1116,18 @@
     <!-- Modal Pago de Servidor Zenic -->
     <div class="modal fade" id="modalPagoServidor" tabindex="-1" aria-labelledby="modalPagoServidorLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden" style="background-color: #FFFFFF; border: 1px solid var(--brand-border) !important;">
-                <!-- Modal Header -->
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
                 <div class="modal-header text-white border-0 py-3" style="background: var(--brand-gradient);">
                     <div class="d-flex align-items-center gap-2">
                         <i class="fa-solid fa-server fs-4"></i>
-                        <h5 class="modal-title fw-bold m-0" id="modalPagoServidorLabel">Pago Mensualidad Servidor Zenic</h5>
+                        <h5 class="modal-title fw-bold m-0 text-white" id="modalPagoServidorLabel">Pago Mensualidad Servidor Zenic</h5>
                     </div>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
 
-                <!-- Modal Body -->
-                <div class="modal-body p-4 text-dark">
-                    <!-- Status Badge & Date -->
+                <div class="modal-body p-4">
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <span class="badge bg-light text-dark border px-3 py-2 rounded-pill fw-semibold">
+                        <span class="badge px-3 py-2 rounded-pill fw-semibold" style="background: var(--bg-subtle); color: var(--text-primary); border: 1px solid var(--border-default);">
                             <i class="fa-solid fa-calendar-day me-1"></i> Vencimiento: {{ pago_servidor.dia_vencimiento }} de {{ pago_servidor.mes_nombre }} {{ pago_servidor.anio }}
                         </span>
                         {% if pago_servidor.estado == 'pagado' %}
@@ -849,42 +1141,38 @@
                         {% endif %}
                     </div>
 
-                    <!-- Monto Destacado -->
-                    <div class="card border-0 rounded-4 p-3 text-center mb-4 shadow-sm" style="border: 2px dashed #E53935 !important; background-color: #FFEBEE !important;">
-                        <span class="text-uppercase text-muted fw-bold small">Valor de la Mensualidad</span>
-                        <h2 class="fw-extrabold m-0" style="color: #059669; font-size: 2.2rem; font-family: var(--font-heading);">${{ pago_servidor.monto }} COP</h2>
+                    <div class="card border-0 rounded-4 p-3 text-center mb-4 shadow-sm" style="border: 2px dashed var(--brand-primary) !important; background-color: var(--bg-subtle) !important;">
+                        <span class="text-uppercase fw-bold small" style="color: var(--text-secondary);">Valor de la Mensualidad</span>
+                        <h2 class="fw-bold m-0 font-mono totalizer-value" style="font-size: 2.1rem;">${{ pago_servidor.monto }} COP</h2>
                     </div>
 
-                    <p class="fw-semibold text-muted small mb-2"><i class="fa-solid fa-building-columns me-1"></i> Cuentas de Transferencia Directa:</p>
-                    
-                    <!-- Tarjetas de Transferencia -->
+                    <p class="fw-semibold small mb-2" style="color: var(--text-secondary);"><i class="fa-solid fa-building-columns me-1"></i> Cuentas de Transferencia Directa:</p>
+
                     <div class="row g-3 mb-4">
-                        <!-- Nu Card -->
                         <div class="col-6">
-                            <div class="card border rounded-3 p-3 text-center h-100 position-relative shadow-sm" style="background-color: #F8F9FA;">
+                            <div class="card rounded-3 p-3 text-center h-100 shadow-sm" style="background-color: var(--bg-subtle) !important;">
                                 <div class="fw-bold mb-1" style="color: #820AD1;">
                                     <i class="fa-solid fa-credit-card me-1"></i> Nu
                                 </div>
-                                <span class="text-muted small">Llave Transferencia</span>
-                                <div class="fw-extrabold fs-6 text-dark my-1 select-all" id="nuKeyText">{{ pago_servidor.nu_llave }}</div>
-                                <button type="button" 
-                                        class="btn btn-sm btn-outline-primary rounded-pill mt-1 py-1 fw-bold"
+                                <span class="small" style="color: var(--text-secondary);">Llave Transferencia</span>
+                                <div class="fw-bold fs-6 my-1 select-all font-mono" style="color: var(--text-primary);" id="nuKeyText">{{ pago_servidor.nu_llave }}</div>
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-brand rounded-pill mt-1 py-1 fw-bold"
                                         onclick="copiarTexto('{{ pago_servidor.nu_llave }}', this)">
                                     <i class="fa-regular fa-copy me-1"></i> Copiar
                                 </button>
                             </div>
                         </div>
 
-                        <!-- Nequi Card -->
                         <div class="col-6">
-                            <div class="card border rounded-3 p-3 text-center h-100 position-relative shadow-sm" style="background-color: #F8F9FA;">
+                            <div class="card rounded-3 p-3 text-center h-100 shadow-sm" style="background-color: var(--bg-subtle) !important;">
                                 <div class="fw-bold mb-1" style="color: #FF007A;">
                                     <i class="fa-solid fa-mobile-screen-button me-1"></i> Nequi
                                 </div>
-                                <span class="text-muted small">Número Celular</span>
-                                <div class="fw-extrabold fs-6 text-dark my-1 select-all" id="nequiNumText">{{ pago_servidor.nequi_num }}</div>
-                                <button type="button" 
-                                        class="btn btn-sm btn-outline-primary rounded-pill mt-1 py-1 fw-bold"
+                                <span class="small" style="color: var(--text-secondary);">Número Celular</span>
+                                <div class="fw-bold fs-6 my-1 select-all font-mono" style="color: var(--text-primary);" id="nequiNumText">{{ pago_servidor.nequi_num }}</div>
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-brand rounded-pill mt-1 py-1 fw-bold"
                                         onclick="copiarTexto('{{ pago_servidor.nequi_num }}', this)">
                                     <i class="fa-regular fa-copy me-1"></i> Copiar
                                 </button>
@@ -892,10 +1180,9 @@
                         </div>
                     </div>
 
-                    <!-- Botón de WhatsApp con Token de Confirmación -->
                     <div class="d-grid gap-2">
-                        <a href="{{ pago_servidor.whatsapp_url }}" 
-                           target="_blank" 
+                        <a href="{{ pago_servidor.whatsapp_url }}"
+                           target="_blank"
                            rel="noopener noreferrer"
                            class="btn btn-success btn-lg rounded-3 fw-bold shadow-sm d-flex align-items-center justify-content-center gap-2 py-3">
                             <i class="fa-brands fa-whatsapp fs-3"></i>
@@ -903,7 +1190,7 @@
                         </a>
                     </div>
                     <div class="text-center mt-2">
-                        <small class="text-muted" style="font-size: 0.78rem;">
+                        <small style="font-size: 0.78rem; color: var(--text-secondary);">
                             <i class="fa-solid fa-lock me-1"></i> Incluye enlace directo con token firmado para confirmación en 1 solo clic.
                         </small>
                     </div>
@@ -917,12 +1204,8 @@
             navigator.clipboard.writeText(texto).then(() => {
                 const originalHTML = btn.innerHTML;
                 btn.innerHTML = '<i class="fa-solid fa-check me-1"></i> ¡Copiado!';
-                btn.classList.remove('btn-outline-primary');
-                btn.classList.add('btn-success');
                 setTimeout(() => {
                     btn.innerHTML = originalHTML;
-                    btn.classList.remove('btn-success');
-                    btn.classList.add('btn-outline-primary');
                 }, 2000);
             }).catch(err => {
                 console.error('Error al copiar: ', err);
@@ -930,18 +1213,13 @@
         }
     </script>
 
-    {% if current_user.rol == 'admin' %}
     <!-- Contenedor Flotante Global de Solicitudes de Autorización de Precios (Solo Admin) -->
-    <div id="admin_approval_widget_container" class="position-fixed bottom-0 end-0 p-3" style="z-index: 2060; max-width: 440px; width: 100%; pointer-events: none;"></div>
+    <div id="admin_approval_widget_container" class="position-fixed bottom-0 end-0 p-3 d-print-none" style="z-index: 2060; max-width: 440px; width: 100%; pointer-events: none;"></div>
 
     <script>
-        // ============================================================
-        // --- SISTEMA DE AUTORIZACIÓN REMOTA DE PRECIOS (ADMIN PANEL) -
-        // ============================================================
         let adminKnownApprovalIds = new Set();
         let adminSoundPermissionGranted = false;
 
-        // Registrar permiso de interacción para habilitar audio
         document.addEventListener('click', () => { adminSoundPermissionGranted = true; }, { once: true });
         document.addEventListener('keydown', () => { adminSoundPermissionGranted = true; }, { once: true });
 
@@ -951,26 +1229,19 @@
                 if (!AudioCtx) return;
                 const ctx = new AudioCtx();
                 const now = ctx.currentTime;
-                
-                // Oscilador 1 (Tono agudo tecnológico suave)
                 const osc = ctx.createOscillator();
                 const gain = ctx.createGain();
                 osc.type = 'sine';
-                osc.frequency.setValueAtTime(587.33, now); // Re 5
-                osc.frequency.exponentialRampToValueAtTime(880, now + 0.15); // La 5
-                
+                osc.frequency.setValueAtTime(587.33, now);
+                osc.frequency.exponentialRampToValueAtTime(880, now + 0.15);
                 gain.gain.setValueAtTime(0.0001, now);
                 gain.gain.linearRampToValueAtTime(0.25, now + 0.04);
                 gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
-                
                 osc.connect(gain);
                 gain.connect(ctx.destination);
-                
                 osc.start(now);
                 osc.stop(now + 0.35);
-            } catch (e) {
-                // AudioContext restringido por el navegador
-            }
+            } catch (e) {}
         }
 
         const formatoCOP_Global = (num) => "$" + Math.round(num || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
@@ -980,7 +1251,7 @@
                 const resp = await fetch('/api/aprobaciones/pendientes');
                 if (!resp.ok) return;
                 const data = await resp.json();
-                
+
                 const badgeContainer = document.getElementById('admin_approval_badge_btn');
                 const badgeCount = document.getElementById('admin_approval_count');
                 const sidebarBadge = document.getElementById('sidebar_approval_badge');
@@ -995,7 +1266,6 @@
                     return;
                 }
 
-                // Actualizar badge superior y lateral
                 if (badgeContainer && badgeCount) {
                     badgeCount.textContent = data.length;
                     badgeContainer.style.display = 'block';
@@ -1005,7 +1275,6 @@
                     sidebarBadge.style.display = 'inline-block';
                 }
 
-                // Detectar si hay nuevas solicitudes para disparar sonido
                 let hayNuevas = false;
                 data.forEach(item => {
                     if (!adminKnownApprovalIds.has(item.id)) {
@@ -1018,58 +1287,57 @@
                     reproducirAlertaSonora();
                 }
 
-                // Renderizar tarjetas si no están en el DOM
                 data.forEach(item => {
                     let card = document.getElementById(`card_aprobacion_${item.id}`);
                     if (!card) {
                         card = document.createElement('div');
                         card.id = `card_aprobacion_${item.id}`;
-                        card.className = 'card border-0 shadow-lg mb-3 admin-approval-card';
-                        card.style.cssText = 'pointer-events: auto; border-radius: 16px; overflow: hidden; border-top: 4px solid var(--brand-primary) !important; background: #ffffff; box-shadow: 0 10px 30px rgba(15,23,42,0.18) !important; animation: fadeInSlideUp 0.35s ease-out;';
-                        
-                        const varianteHtml = item.variante ? `<span class="badge bg-light text-secondary border fw-normal">${item.variante}</span>` : '';
-                        const motivoHtml = item.motivo ? `<div class="mb-2 p-2 rounded-3 text-muted small" style="background: #F1F5F9; font-size: 0.78rem;"><i class="fa-solid fa-comment-dots me-1 text-primary"></i>"${item.motivo}"</div>` : '';
+                        card.className = 'card shadow-lg mb-3 admin-approval-card';
+                        card.style.cssText = 'pointer-events: auto; border-radius: 16px; overflow: hidden; border: 1px solid var(--border-default); border-top: 4px solid var(--brand-primary) !important; background: var(--bg-surface); color: var(--text-primary);';
+
+                        const varianteHtml = item.variante ? `<span class="badge border fw-normal" style="background: var(--bg-subtle); color: var(--text-secondary);">${item.variante}</span>` : '';
+                        const motivoHtml = item.motivo ? `<div class="mb-2 p-2 rounded-3 small" style="background: var(--bg-subtle); color: var(--text-secondary); font-size: 0.78rem;"><i class="fa-solid fa-comment-dots me-1" style="color: var(--brand-primary);"></i>"${item.motivo}"</div>` : '';
 
                         card.innerHTML = `
-                            <div class="card-header bg-white border-0 pb-1 pt-3 px-3 d-flex justify-content-between align-items-center">
-                                <span class="badge rounded-pill px-2 py-1 fw-bold" style="background: rgba(255, 0, 127, 0.12); color: var(--brand-primary); font-size: 0.75rem;">
+                            <div class="card-header border-0 pb-1 pt-3 px-3 d-flex justify-content-between align-items-center" style="background: transparent;">
+                                <span class="badge rounded-pill px-2 py-1 fw-bold" style="background: var(--sidebar-active-bg); color: var(--brand-primary); font-size: 0.75rem;">
                                     <i class="fa-solid fa-hand-holding-dollar me-1"></i> Autorización de Precio
                                 </span>
-                                <small class="text-muted" style="font-size: 0.72rem;"><i class="fa-regular fa-clock me-1"></i>${item.fecha}</small>
+                                <small style="font-size: 0.72rem; color: var(--text-secondary);"><i class="fa-regular fa-clock me-1"></i>${item.fecha}</small>
                             </div>
                             <div class="card-body px-3 py-2">
                                 <div class="d-flex align-items-center gap-2 mb-2">
-                                    <i class="fa-solid fa-user-tag text-muted"></i>
-                                    <span class="small text-muted">Vendedor:</span>
-                                    <strong class="small text-dark">${item.vendedor}</strong>
+                                    <i class="fa-solid fa-user-tag" style="color: var(--text-secondary);"></i>
+                                    <span class="small" style="color: var(--text-secondary);">Vendedor:</span>
+                                    <strong class="small" style="color: var(--text-primary);">${item.vendedor}</strong>
                                 </div>
-                                <div class="fw-bold text-brand-black mb-2" style="font-size: 0.92rem;">
+                                <div class="fw-bold mb-2" style="font-size: 0.92rem; color: var(--text-primary);">
                                     ${item.producto} ${varianteHtml}
                                 </div>
-                                
-                                <div class="p-2 rounded-3 mb-2" style="background: #F8FAFC; border: 1px solid #E2E8F0; font-size: 0.82rem;">
-                                    <div class="d-flex justify-content-between text-muted mb-1">
+
+                                <div class="p-2 rounded-3 mb-2" style="background: var(--bg-subtle); border: 1px solid var(--border-default); font-size: 0.82rem;">
+                                    <div class="d-flex justify-content-between mb-1" style="color: var(--text-secondary);">
                                         <span>Precio Mínimo Permitido:</span>
-                                        <strong class="text-dark">${formatoCOP_Global(item.precio_original)}</strong>
+                                        <strong class="font-mono" style="color: var(--text-primary);">${formatoCOP_Global(item.precio_original)}</strong>
                                     </div>
-                                    <div class="d-flex justify-content-between text-brand-pink fw-bold">
+                                    <div class="d-flex justify-content-between fw-bold" style="color: var(--brand-primary);">
                                         <span>Precio Solicitado:</span>
-                                        <strong class="fs-6" style="color: var(--brand-primary);">${formatoCOP_Global(item.precio_solicitado)}</strong>
+                                        <strong class="fs-6 font-mono totalizer-value">${formatoCOP_Global(item.precio_solicitado)}</strong>
                                     </div>
                                 </div>
-                                
+
                                 ${motivoHtml}
-                                
+
                                 <div class="mt-2">
                                     <div class="input-group input-group-sm mb-2 shadow-sm rounded-3 overflow-hidden">
-                                        <span class="input-group-text bg-white text-muted border-end-0" style="font-size: 0.78rem;">Autorizar: $</span>
-                                        <input type="number" step="1" class="form-control fw-bold text-end border-start-0" id="input_precio_autorizado_${item.id}" value="${Math.round(item.precio_solicitado)}" title="Puedes ajustar una contraoferta si deseas autorizar un monto diferente">
+                                        <span class="input-group-text border-end-0" style="font-size: 0.78rem;">Autorizar: $</span>
+                                        <input type="number" step="1" class="form-control fw-bold text-end border-start-0 font-mono" id="input_precio_autorizado_${item.id}" value="${Math.round(item.precio_solicitado)}" title="Puedes ajustar una contraoferta si deseas autorizar un monto diferente">
                                     </div>
-                                    
+
                                     <div id="seccion_rechazo_${item.id}" style="display: none;" class="mb-2">
                                         <input type="text" class="form-control form-control-sm rounded-3" id="input_motivo_rechazo_${item.id}" placeholder="Motivo del rechazo (opcional)">
                                     </div>
-                                    
+
                                     <div class="d-flex gap-2 justify-content-end">
                                         <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold" id="btn_toggle_rechazo_${item.id}" onclick="toggleOpcionRechazo(${item.id})">
                                             <i class="fa-solid fa-xmark me-1 text-danger"></i> Rechazar
@@ -1085,7 +1353,6 @@
                     }
                 });
 
-                // Eliminar del DOM aquellas tarjetas que ya no estén pendientes
                 const currentIds = new Set(data.map(d => d.id));
                 const cardsEnDom = container.querySelectorAll('.admin-approval-card');
                 cardsEnDom.forEach(c => {
@@ -1105,13 +1372,12 @@
             const sec = document.getElementById(`seccion_rechazo_${id}`);
             const btn = document.getElementById(`btn_toggle_rechazo_${id}`);
             if (!sec || !btn) return;
-            
+
             if (sec.style.display === 'none') {
                 sec.style.display = 'block';
                 btn.className = 'btn btn-sm btn-danger rounded-pill px-3 fw-bold';
                 btn.innerHTML = '<i class="fa-solid fa-ban me-1"></i> Confirmar Rechazo';
             } else {
-                // Confirmado el rechazo
                 resolverAprobacionAdmin(id, 'rechazar');
             }
         }
@@ -1126,7 +1392,7 @@
                 if (accion === 'aprobar') {
                     const inputPrecio = document.getElementById(`input_precio_autorizado_${id}`);
                     const precioAprobado = inputPrecio ? parseFloat(inputPrecio.value) : null;
-                    
+
                     const resp = await fetch(`/api/aprobaciones/${id}/aprobar`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
@@ -1157,7 +1423,6 @@
                     }
                 }
 
-                // Animación de salida de la tarjeta
                 const card = document.getElementById(`card_aprobacion_${id}`);
                 if (card) {
                     card.style.transition = 'all 0.3s ease';
@@ -1176,7 +1441,6 @@
             }
         }
 
-        // Iniciar Polling del Administrador cada 4.5 segundos
         document.addEventListener('DOMContentLoaded', () => {
             cargarAprobacionesPendientesAdmin();
             setInterval(cargarAprobacionesPendientesAdmin, 4500);
@@ -1184,22 +1448,43 @@
     </script>
     {% endif %}
 
-    {% endif %}
-
-
     <script>
-        // Registro del Service Worker para soporte PWA y Offline
+        // Theme Switcher Global (Light / Dark) con persistencia en perfumeriass_theme
+        function syncThemeMetaAndUI() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const meta = document.getElementById('meta-theme-color');
+            if (meta) {
+                meta.setAttribute('content', isDark ? '#121212' : '#1C1917');
+            }
+            const label = document.querySelector('#themeToggleBtn .theme-label-text');
+            if (label) {
+                label.textContent = isDark ? 'Oscuro' : 'Claro';
+            }
+        }
+
+        function togglePerfumeriaTheme() {
+            const html = document.documentElement;
+            const willBeDark = !html.classList.contains('dark');
+            html.classList.toggle('dark', willBeDark);
+            html.setAttribute('data-bs-theme', willBeDark ? 'dark' : 'light');
+            try {
+                localStorage.setItem('perfumeriass_theme', willBeDark ? 'dark' : 'light');
+            } catch (e) {}
+            syncThemeMetaAndUI();
+        }
+
+        document.addEventListener('DOMContentLoaded', syncThemeMetaAndUI);
+
+        // Registro del Service Worker PWA
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('/sw.js')
                     .then(registration => {
-                        console.log('[PWA] Service Worker registrado exitosamente. Scope:', registration.scope);
-                        // Verificar si hay nueva versión disponible
                         registration.addEventListener('updatefound', () => {
                             const newWorker = registration.installing;
                             newWorker.addEventListener('statechange', () => {
                                 if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                                    console.log('[PWA] Nueva versión disponible en segundo plano.');
+                                    console.log('[PWA] Nueva versión de PERFUMERÍA SS disponible.');
                                 }
                             });
                         });
@@ -1210,24 +1495,18 @@
             });
         }
 
-        // Manejador del evento de instalación nativa PWA (Android / Windows / Chrome)
         let deferredPrompt;
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredPrompt = e;
             const container = document.getElementById('pwa-install-container');
-            if (container) {
-                container.classList.remove('d-none');
-            }
+            if (container) container.classList.remove('d-none');
         });
 
         function triggerPWAInstall() {
             if (deferredPrompt) {
                 deferredPrompt.prompt();
-                deferredPrompt.userChoice.then((choiceResult) => {
-                    if (choiceResult.outcome === 'accepted') {
-                        console.log('[PWA] El usuario aceptó la instalación de Maripocell');
-                    }
+                deferredPrompt.userChoice.then(() => {
                     deferredPrompt = null;
                     const container = document.getElementById('pwa-install-container');
                     if (container) container.classList.add('d-none');
@@ -1236,7 +1515,6 @@
         }
 
         window.addEventListener('appinstalled', () => {
-            console.log('[PWA] Maripocell fue instalada satisfactoriamente');
             const container = document.getElementById('pwa-install-container');
             if (container) container.classList.add('d-none');
         });
@@ -1260,5 +1538,6 @@
             }
         }
     </script>
+    {% block extra_js %}{% endblock %}
 </body>
 </html>

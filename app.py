@@ -31,7 +31,7 @@ def create_app():
             result = sock.connect_ex(('127.0.0.1', 5432))
             sock.close()
             if result == 0:
-                db_url = 'postgresql://postgres:admin123@localhost:5432/mariposacel'
+                db_url = 'postgresql://postgres:admin123@localhost:5432/PerfumeriaSS'
             else:
                 instance_path = os.path.join(app.root_path, 'instance')
                 os.makedirs(instance_path, exist_ok=True)
@@ -123,22 +123,22 @@ def create_app():
             dia_preventivo = 8  # Aviso preventivo 7 días antes (del 8 al 14)
 
             # Regla de fecha de cobro: 
-            # Cobro los días 15 de cada mes a partir del 15 de octubre de 2026.
-            # Antes de esa fecha (ej: septiembre 2026), el primer corte aplicable es el 15 de Octubre de 2026
+            # Cobro los días 15 de cada mes a partir del 15 de enero de 2027.
+            # Antes de esa fecha (ej: diciembre 2026), el primer corte aplicable es el 15 de Enero de 2027
             # y el sistema se encuentra en estado "al día".
-            if anio_actual < 2026 or (anio_actual == 2026 and mes_actual < 10):
-                mes_cobro = 10
-                anio_cobro = 2026
+            if anio_actual < 2027:
+                mes_cobro = 1
+                anio_cobro = 2027
                 pago_existente = ServerPayment.query.filter_by(
                     anio=anio_cobro,
                     mes=mes_cobro,
                     estado='pagado'
                 ).first()
                 estado = 'pagado' if pago_existente else 'al_dia'
-                dias_restantes = (datetime(2026, 10, 15) - datetime(anio_actual, mes_actual, dia_actual)).days
+                dias_restantes = (datetime(2027, 1, 15) - datetime(anio_actual, mes_actual, dia_actual)).days
                 dias_gabela = 0
             else:
-                # A partir de octubre 2026:
+                # A partir de enero 2027:
                 pago_mes_actual = ServerPayment.query.filter_by(
                     anio=anio_actual,
                     mes=mes_actual,
@@ -311,15 +311,15 @@ if __name__ == '__main__':
         # Crear la carpeta de imágenes si no existe
         os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
         
-        if not User.query.filter(User.email.in_(['admin@maripocell.com', 'admin@mariposacel.com'])).first():
+        if not User.query.filter(User.email.in_(['admin@perfumeriass.com', 'admin@maripocell.com', 'admin@mariposacel.com'])).first():
             master_admin = User(
                 nombre='Administrador Principal',
-                email='admin@maripocell.com',
+                email='admin@perfumeriass.com',
                 password_hash=generate_password_hash('Admin123'),
                 rol='admin'
             )
             db.session.add(master_admin)
             db.session.commit()
-            print("[INFO] Usuario maestro 'admin@maripocell.com' fue creado automaticamente.")
+            print("[INFO] Usuario maestro 'admin@perfumeriass.com' fue creado automaticamente.")
             
     app.run(debug=True)

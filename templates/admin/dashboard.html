@@ -6,16 +6,17 @@
     .kpi-card {
         position: relative;
         overflow: hidden;
-        background: linear-gradient(150deg, #FFFFFF 0%, #FAFAFC 60%, #FFFDF6 100%);
-        border: 1.5px solid rgba(229, 231, 235, 0.95);
+        background: var(--bg-surface) !important;
+        border: 1px solid var(--border-default) !important;
         border-radius: 20px;
         box-shadow: 0 4px 16px rgba(0, 0, 0, 0.035);
         transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
     }
-    
+
     .kpi-card-gold {
-        border-color: rgba(212, 175, 55, 0.38) !important;
-        background: linear-gradient(150deg, #FFFFFF 0%, #FFFEFA 50%, #FFF9E9 100%) !important;
+        border-color: var(--border-default) !important;
+        border-bottom: 2px solid var(--brand-primary) !important;
+        background: var(--bg-surface) !important;
     }
     
     /* Destello de luz ambiental en la esquina */
@@ -100,26 +101,27 @@
 
     /* Badges de Periodo */
     .kpi-badge-gold {
-        background: rgba(212, 175, 55, 0.12);
-        color: #926C09;
-        border: 1px solid rgba(212, 175, 55, 0.35);
-        font-weight: 700;
+        background: var(--sidebar-active-bg);
+        color: var(--brand-primary);
+        border: 1px solid var(--brand-primary);
+        font-weight: 600;
         font-size: 0.72rem;
         letter-spacing: 0.5px;
     }
     .kpi-badge-dark {
-        background: #1F2937;
-        color: #F9FAFB;
+        background: var(--bg-subtle);
+        color: var(--text-primary);
+        border: 1px solid var(--border-default);
         font-weight: 700;
         font-size: 0.72rem;
     }
 
     /* Contenedor de detalles secundarios */
     .kpi-details-box {
-        background: rgba(248, 250, 252, 0.85);
+        background: var(--bg-subtle);
         border-radius: 10px;
         padding: 0.45rem 0.65rem;
-        border: 1px solid #EEF2F6;
+        border: 1px solid var(--border-default);
     }
 
     /* Cifras Grandes */
@@ -139,7 +141,7 @@
         <p class="text-muted mb-2">¡Bienvenido al panel central, {{ current_user.nombre }}!</p>
         <div class="d-flex align-items-center gap-2">
             <span class="badge bg-white text-secondary border shadow-sm px-3 py-2 rounded-pill">
-                <i class="fa-solid fa-calendar-check me-2" style="color: var(--brand-blue);"></i>
+                <i class="fa-solid fa-calendar-check me-2" style="color: var(--brand-primary);"></i>
                 Periodo: <strong class="text-brand-black ms-1">{{ label_periodo }}</strong>
             </span>
         </div>
@@ -235,7 +237,7 @@
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content border-0 shadow-lg rounded-4">
       <div class="modal-header border-bottom-0 pb-0">
-        <h5 class="fw-bold text-brand-black"><i class="fa-solid fa-file-invoice-dollar me-2" style="color: var(--brand-blue);"></i>Balance Financiero</h5>
+        <h5 class="fw-bold text-brand-black"><i class="fa-solid fa-file-invoice-dollar me-2" style="color: var(--brand-primary);"></i>Balance Financiero</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <form action="{{ url_for('admin_bp.balance_financiero') }}" method="GET">

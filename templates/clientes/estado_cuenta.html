@@ -277,7 +277,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (btnWhatsApp && dataEl) {
         btnWhatsApp.addEventListener('click', function() {
             const data = JSON.parse(dataEl.textContent);
-            let texto = `*ESTADO DE CUENTA - MARIPOCELL*\n`;
+            let texto = `*ESTADO DE CUENTA - PERFUMERÍA SS*\n`;
             texto += `Cliente / Local: *${data.nombre}*\n`;
             texto += `Fecha: ${new Date().toLocaleDateString('es-CO')}\n`;
             texto += `--------------------------------\n`;
@@ -317,10 +317,10 @@ document.addEventListener('DOMContentLoaded', function() {
 <!-- MODAL COBRAR / FACTURAR -->
 <div class="modal fade" id="modalFacturar{{ m.id }}" tabindex="-1" aria-labelledby="modalFacturarLabel{{ m.id }}" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg" style="background-color: #ffffff; border-radius: 20px; overflow: hidden;">
+        <div class="modal-content border-0 shadow-lg" style="background-color: var(--bg-surface); border-radius: 20px; overflow: hidden;">
             <div class="modal-header border-0 pb-0 pt-4 px-4 bg-white d-flex align-items-center justify-content-between">
                 <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 46px; height: 46px; background-color: #DCFCE7; color: #166534;">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center bg-success bg-opacity-10 text-success" style="width: 46px; height: 46px;">
                         <i class="fa-solid fa-cash-register fs-5"></i>
                     </div>
                     <div>
@@ -340,10 +340,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 <div class="modal-body p-4">
                     <!-- Ficha del Producto y Local -->
-                    <div class="p-3 rounded-3 mb-3 border" style="background-color: #F8FAFC; border-color: #E2E8F0 !important;">
+                    <div class="p-3 rounded-3 mb-3 border" style="background-color: var(--bg-subtle); border-color: var(--border-default) !important;">
                         <div class="d-flex justify-content-between align-items-start">
                             <div>
-                                <span class="badge px-2 py-1 rounded-pill mb-1" style="background-color: #EFF6FF; color: #1D4ED8; font-size: 0.72rem;">
+                                <span class="badge px-2 py-1 rounded-pill mb-1 bg-primary bg-opacity-10 text-primary" style="font-size: 0.72rem;">
                                     <i class="fa-solid fa-store me-1"></i> {{ cliente.nombre_o_razon_social }}
                                 </span>
                                 <h6 class="fw-bold text-brand-black m-0 fs-6">{{ m.producto.nombre }}</h6>
@@ -407,7 +407,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     </div>
 
                     <!-- Resumen del Cobro Dinámico -->
-                    <div class="p-3 rounded-3 d-flex justify-content-between align-items-center" style="background: linear-gradient(180deg, #F0FDF4 0%, #DCFCE7 100%); border: 1px solid #BBF7D0;">
+                    <div class="p-3 rounded-3 d-flex justify-content-between align-items-center bg-success bg-opacity-10 border border-success-subtle">
                         <div>
                             <small class="text-success fw-bold text-uppercase d-block" style="font-size: 0.7rem; letter-spacing: 0.5px;">Total a Ingresar</small>
                             <span class="text-muted small">Impacto inmediato en caja</span>
@@ -434,10 +434,10 @@ document.addEventListener('DOMContentLoaded', function() {
 <!-- MODAL DEVOLVER PRODUCTO INTACTO -->
 <div class="modal fade" id="modalDevolver{{ m.id }}" tabindex="-1" aria-labelledby="modalDevolverLabel{{ m.id }}" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg" style="background-color: #ffffff; border-radius: 20px; overflow: hidden;">
+        <div class="modal-content border-0 shadow-lg" style="background-color: var(--bg-surface); border-radius: 20px; overflow: hidden;">
             <div class="modal-header border-0 pb-0 pt-4 px-4 bg-white d-flex align-items-center justify-content-between">
                 <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 46px; height: 46px; background-color: #E0F2FE; color: #0284C7;">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center bg-info bg-opacity-10 text-info-emphasis" style="width: 46px; height: 46px;">
                         <i class="fa-solid fa-rotate-left fs-5"></i>
                     </div>
                     <div>
@@ -457,10 +457,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 <div class="modal-body p-4">
                     <!-- Ficha del Producto y Local -->
-                    <div class="p-3 rounded-3 mb-3 border" style="background-color: #F8FAFC; border-color: #E2E8F0 !important;">
+                    <div class="p-3 rounded-3 mb-3 border" style="background-color: var(--bg-subtle); border-color: var(--border-default) !important;">
                         <div class="d-flex justify-content-between align-items-start">
                             <div>
-                                <span class="badge px-2 py-1 rounded-pill mb-1" style="background-color: #EFF6FF; color: #1D4ED8; font-size: 0.72rem;">
+                                <span class="badge px-2 py-1 rounded-pill mb-1 bg-primary bg-opacity-10 text-primary" style="font-size: 0.72rem;">
                                     <i class="fa-solid fa-store me-1"></i> {{ cliente.nombre_o_razon_social }}
                                 </span>
                                 <h6 class="fw-bold text-brand-black m-0 fs-6">{{ m.producto.nombre }}</h6>
@@ -498,7 +498,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         </small>
                     </div>
 
-                    <div class="alert p-3 rounded-3 mb-0" style="background: #F0FDF4; border: 1px solid #BBF7D0;">
+                    <div class="alert alert-success p-3 rounded-3 mb-0">
                         <div class="d-flex align-items-center gap-2">
                             <i class="fa-solid fa-circle-check text-success fs-5"></i>
                             <div class="small text-muted">

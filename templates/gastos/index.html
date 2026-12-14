@@ -5,8 +5,8 @@
     /* Estilos Modernos para el Módulo de Gastos */
     .gasto-kpi-card {
         border-radius: 16px;
-        background: #ffffff;
-        border: 1px solid rgba(0, 0, 0, 0.06);
+        background: var(--bg-surface);
+        border: 1px solid var(--border-default);
         box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
         transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
@@ -16,8 +16,8 @@
     }
     .gasto-reg-card {
         border-radius: 18px;
-        background: #ffffff;
-        border: 1px solid rgba(0, 0, 0, 0.08);
+        background: var(--bg-surface);
+        border: 1px solid var(--border-default);
         box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
     }
     .category-pill {
@@ -26,9 +26,9 @@
         padding: 8px 14px;
         font-size: 0.85rem;
         font-weight: 600;
-        border: 1px solid #e2e8f0;
-        background: #f8fafc;
-        color: #334155;
+        border: 1px solid var(--border-default);
+        background: var(--bg-subtle);
+        color: var(--text-primary);
         transition: all 0.2s ease;
         display: inline-flex;
         align-items: center;
@@ -36,32 +36,32 @@
         user-select: none;
     }
     .category-pill:hover {
-        background: #e2e8f0;
-        border-color: #cbd5e1;
+        border-color: var(--brand-primary);
         transform: translateY(-1px);
     }
     .category-pill.active {
-        background: #008B8B;
-        color: #ffffff;
-        border-color: #008B8B;
-        box-shadow: 0 4px 10px rgba(0, 139, 139, 0.3);
+        background: var(--brand-primary);
+        color: var(--brand-primary-text);
+        border-color: var(--brand-primary);
+        box-shadow: var(--brand-neon-glow-sm);
     }
     .category-pill.active i {
-        color: #ffffff !important;
+        color: var(--brand-primary-text) !important;
     }
     .quick-cash-btn {
         border-radius: 10px;
         padding: 6px 12px;
         font-size: 0.82rem;
-        font-weight: 700;
-        border: 1px dashed #cbd5e1;
-        background: #f1f5f9;
-        color: #1e293b;
+        font-weight: 600;
+        font-family: var(--font-mono);
+        border: 1px dashed var(--border-default);
+        background: var(--bg-subtle);
+        color: var(--text-primary);
         transition: all 0.15s ease;
     }
     .quick-cash-btn:hover {
-        background: #e2e8f0;
-        border-color: #94a3b8;
+        border-color: var(--brand-primary);
+        color: var(--brand-primary);
         transform: scale(1.03);
     }
     .quick-cash-btn:active {
@@ -71,26 +71,27 @@
         cursor: pointer;
         border-radius: 12px;
         padding: 8px 12px;
-        border: 2px solid #e2e8f0;
-        background: #ffffff;
+        border: 1.5px solid var(--border-default);
+        background: var(--bg-surface);
+        color: var(--text-primary);
         text-align: center;
         transition: all 0.2s ease;
         user-select: none;
     }
     .paymethod-radio-card:hover {
-        border-color: #cbd5e1;
-        background: #f8fafc;
+        border-color: var(--brand-primary);
+        background: var(--bg-subtle);
     }
     .paymethod-radio-card.active {
-        border-color: #008B8B;
-        background: rgba(0, 139, 139, 0.06);
-        box-shadow: 0 2px 8px rgba(0, 139, 139, 0.15);
+        border-color: var(--brand-primary);
+        background: var(--sidebar-active-bg);
+        box-shadow: var(--brand-neon-glow-sm);
     }
     .table-gastos tbody tr {
         transition: background-color 0.15s ease;
     }
     .table-gastos tbody tr:hover {
-        background-color: #f8fafc;
+        background-color: var(--bg-subtle);
     }
     .row-highlight {
         animation: highlightFade 2.5s ease-out;
@@ -104,20 +105,20 @@
         font-size: 0.82rem;
         font-weight: 600;
         padding: 5px 14px;
-        border: 1px solid #e2e8f0;
-        background: #ffffff;
-        color: #64748b;
+        border: 1px solid var(--border-default);
+        background: var(--bg-surface);
+        color: var(--text-secondary);
         cursor: pointer;
         transition: all 0.15s ease;
     }
     .chip-filter:hover {
-        background: #f1f5f9;
-        color: #1e293b;
+        background: var(--bg-subtle);
+        color: var(--text-primary);
     }
     .chip-filter.active {
-        background: #1e293b;
-        color: #ffffff;
-        border-color: #1e293b;
+        background: var(--brand-primary);
+        color: var(--brand-primary-text);
+        border-color: var(--brand-primary);
     }
     /* Toast flotante */
     .toast-container-custom {
@@ -545,9 +546,9 @@
                     </td>
                     <td>
                         {% if gasto.tipo_gasto == 'Gasto Diario' %}
-                            <span class="badge rounded-pill text-dark border" style="background-color: #e0f2fe; border-color: #bae6fd !important;">Diario (Caja)</span>
+                            <span class="badge rounded-pill bg-info bg-opacity-10 text-info-emphasis border border-info-subtle">Diario (Caja)</span>
                         {% else %}
-                            <span class="badge rounded-pill text-dark border" style="background-color: #fce7f3; border-color: #fbcfe8 !important;">Costo Fijo</span>
+                            <span class="badge rounded-pill bg-danger bg-opacity-10 text-danger border border-danger-subtle">Costo Fijo</span>
                         {% endif %}
                     </td>
                     <td class="fw-bold text-dark">
@@ -561,11 +562,11 @@
                             <i class="fa-solid fa-money-bill-wave me-1"></i> Efectivo
                         </span>
                         {% elif mp == 'nequi' %}
-                        <span class="badge bg-purple bg-opacity-10 text-purple border px-2 py-1" style="color: #6b21a8; background: rgba(107, 33, 168, 0.08); border-color: #d8b4fe !important;">
+                        <span class="badge bg-purple bg-opacity-10 border px-2 py-1" style="color: #A855F7; background: rgba(168, 85, 247, 0.14); border-color: rgba(168, 85, 247, 0.35) !important;">
                             <i class="fa-solid fa-mobile-screen me-1"></i> Nequi
                         </span>
                         {% elif mp == 'bancolombia' %}
-                        <span class="badge bg-warning bg-opacity-10 text-dark border px-2 py-1" style="background: rgba(245, 158, 11, 0.1); border-color: #fde68a !important;">
+                        <span class="badge bg-warning bg-opacity-10 text-warning-emphasis border border-warning-subtle px-2 py-1">
                             <i class="fa-solid fa-building-columns me-1 text-warning"></i> Bancolombia
                         </span>
                         {% elif mp == 'daviplata' %}
@@ -1030,9 +1031,9 @@ document.addEventListener('DOMContentLoaded', function() {
         if (mp === 'efectivo') {
             return `<span class="badge bg-success bg-opacity-10 text-success border border-success-subtle px-2 py-1"><i class="fa-solid fa-money-bill-wave me-1"></i> Efectivo</span>`;
         } else if (mp === 'nequi') {
-            return `<span class="badge bg-purple bg-opacity-10 text-purple border px-2 py-1" style="color: #6b21a8; background: rgba(107, 33, 168, 0.08); border-color: #d8b4fe !important;"><i class="fa-solid fa-mobile-screen me-1"></i> Nequi</span>`;
+            return `<span class="badge bg-purple bg-opacity-10 border px-2 py-1" style="color: #A855F7; background: rgba(168, 85, 247, 0.14); border-color: rgba(168, 85, 247, 0.35) !important;"><i class="fa-solid fa-mobile-screen me-1"></i> Nequi</span>`;
         } else if (mp === 'bancolombia') {
-            return `<span class="badge bg-warning bg-opacity-10 text-dark border px-2 py-1" style="background: rgba(245, 158, 11, 0.1); border-color: #fde68a !important;"><i class="fa-solid fa-building-columns me-1 text-warning"></i> Bancolombia</span>`;
+            return `<span class="badge bg-warning bg-opacity-10 text-warning-emphasis border border-warning-subtle px-2 py-1"><i class="fa-solid fa-building-columns me-1 text-warning"></i> Bancolombia</span>`;
         } else if (mp === 'daviplata') {
             return `<span class="badge bg-danger bg-opacity-10 text-danger border border-danger-subtle px-2 py-1"><i class="fa-solid fa-wallet me-1"></i> Daviplata</span>`;
         } else {
@@ -1054,8 +1055,8 @@ document.addEventListener('DOMContentLoaded', function() {
         tr.setAttribute('data-usuario', g.usuario_nombre);
 
         const badgeTipo = g.tipo_gasto === 'Gasto Diario' 
-            ? '<span class="badge rounded-pill text-dark border" style="background-color: #e0f2fe; border-color: #bae6fd !important;">Diario (Caja)</span>'
-            : '<span class="badge rounded-pill text-dark border" style="background-color: #fce7f3; border-color: #fbcfe8 !important;">Costo Fijo</span>';
+            ? '<span class="badge rounded-pill bg-info bg-opacity-10 text-info-emphasis border border-info-subtle">Diario (Caja)</span>'
+            : '<span class="badge rounded-pill bg-danger bg-opacity-10 text-danger border border-danger-subtle">Costo Fijo</span>';
 
         const esAdmin = "{{ current_user.rol }}" === 'admin';
         const btnEliminarHtml = esAdmin ? `

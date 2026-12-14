@@ -6,7 +6,8 @@
 <style>
     /* Layout Asimétrico y Estilos del Arqueo */
     .arqueo-header {
-        background: #ffffff;
+        background: var(--bg-surface);
+        border-color: var(--border-default) !important;
         border-radius: 16px;
         padding: 1.25rem 1.5rem;
     }
@@ -54,21 +55,21 @@
 
     /* Badges de métodos de pago */
     .badge-pago-efectivo {
-        background-color: #dcfce7 !important;
-        color: #15803d !important;
-        border: 1px solid #86efac !important;
+        background-color: rgba(16, 185, 129, 0.14) !important;
+        color: #10B981 !important;
+        border: 1px solid rgba(16, 185, 129, 0.35) !important;
         font-weight: 600 !important;
     }
     .badge-pago-digital {
-        background-color: #e0f2fe !important;
-        color: #0369a1 !important;
-        border: 1px solid #7dd3fc !important;
+        background-color: rgba(14, 165, 233, 0.14) !important;
+        color: #0EA5E9 !important;
+        border: 1px solid rgba(14, 165, 233, 0.35) !important;
         font-weight: 600 !important;
     }
     .badge-pago-mixto {
-        background-color: #fef3c7 !important;
-        color: #b45309 !important;
-        border: 1px solid #fcd34d !important;
+        background-color: rgba(245, 158, 11, 0.14) !important;
+        color: #F59E0B !important;
+        border: 1px solid rgba(245, 158, 11, 0.35) !important;
         font-weight: 600 !important;
     }
 
@@ -102,32 +103,32 @@
     }
     
     .diff-neutral {
-        background-color: #f8fafc;
-        color: #64748b;
-        border-color: #cbd5e1;
+        background-color: var(--bg-subtle);
+        color: var(--text-secondary);
+        border-color: var(--border-default);
     }
     .diff-cuadrada {
-        background-color: #ecfdf5;
-        color: #065f46;
-        border-color: #a7f3d0;
+        background-color: rgba(16, 185, 129, 0.12);
+        color: #10B981;
+        border-color: rgba(16, 185, 129, 0.35);
     }
     .diff-faltante {
-        background-color: #fef2f2;
-        color: #991b1b;
-        border-color: #fecaca;
+        background-color: rgba(239, 68, 68, 0.12);
+        color: #EF4444;
+        border-color: rgba(239, 68, 68, 0.35);
     }
     .diff-sobrante {
-        background-color: #fffbeb;
-        color: #92400e;
-        border-color: #fde68a;
+        background-color: rgba(245, 158, 11, 0.12);
+        color: #F59E0B;
+        border-color: rgba(245, 158, 11, 0.35);
     }
 
     /* Desglose Digital mini cards */
     .mini-canal-card {
         border-radius: 12px;
         padding: 0.65rem 0.5rem;
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-default);
         height: 100%;
         display: flex;
         flex-direction: column;
@@ -143,7 +144,7 @@
     .mini-canal-label {
         font-size: 0.76rem;
         font-weight: 600;
-        color: #64748b;
+        color: var(--text-secondary);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -155,10 +156,11 @@
         justify-content: center;
     }
     .mini-canal-amount {
-        font-family: var(--font-heading);
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
         font-size: 0.95rem;
-        font-weight: 700;
-        color: #111827;
+        font-weight: 600;
+        color: var(--totalizer-color);
         white-space: nowrap;
     }
 </style>
@@ -198,7 +200,7 @@
 
     <!-- Alerta de Estado: Caja Cerrada vs Abierta -->
     {% if caja_cerrada %}
-    <div class="alert alert-warning border-0 shadow-sm d-flex flex-wrap justify-content-between align-items-center mb-4 p-3 rounded-4" style="background-color: #fffbeb; border-left: 5px solid #f59e0b !important;">
+    <div class="alert alert-warning border shadow-sm d-flex flex-wrap justify-content-between align-items-center mb-4 p-3 rounded-4" style="border-left: 5px solid #f59e0b !important;">
         <div class="d-flex align-items-center gap-3">
             <div class="rounded-circle bg-warning bg-opacity-25 p-2 text-warning-emphasis fs-4">
                 <i class="fa-solid fa-lock"></i>
@@ -367,16 +369,16 @@
                                     {% if v.pagos and v.pagos|length == 1 %}
                                         {% set pago = v.pagos[0] %}
                                         {% if pago.metodo_pago|lower == 'efectivo' %}
-                                            <span class="badge rounded-pill px-3 py-2 fw-bold" style="background-color: #E8F5E9 !important; color: #1B5E20 !important; border: 1px solid #A5D6A7 !important; font-size: 0.82rem;">
-                                                <i class="fa-solid fa-money-bill-wave me-1 text-success"></i> Efectivo
+                                            <span class="badge badge-pago-efectivo rounded-pill px-3 py-2" style="font-size: 0.82rem;">
+                                                <i class="fa-solid fa-money-bill-wave me-1"></i> Efectivo
                                             </span>
                                         {% else %}
-                                            <span class="badge rounded-pill px-3 py-2 fw-bold" style="background-color: #E3F2FD !important; color: #0D47A1 !important; border: 1px solid #90CAF9 !important; font-size: 0.82rem;">
-                                                <i class="fa-solid fa-mobile-screen-button me-1 text-primary"></i> {{ pago.metodo_pago|title }}
+                                            <span class="badge badge-pago-digital rounded-pill px-3 py-2" style="font-size: 0.82rem;">
+                                                <i class="fa-solid fa-mobile-screen-button me-1"></i> {{ pago.metodo_pago|title }}
                                             </span>
                                         {% endif %}
                                     {% elif v.pagos and v.pagos|length > 1 %}
-                                        <span class="badge rounded-pill px-3 py-2 fw-bold mb-1" style="background-color: #FFF8E1 !important; color: #E65100 !important; border: 1px solid #FFE082 !important; font-size: 0.82rem;">
+                                        <span class="badge badge-pago-mixto rounded-pill px-3 py-2 mb-1" style="font-size: 0.82rem;">
                                             <i class="fa-solid fa-arrows-split-up-and-left me-1"></i> Mixto ({{ v.pagos|length }})
                                         </span>
                                         <div class="small text-muted" style="font-size: 0.72rem;">
@@ -386,12 +388,12 @@
                                         </div>
                                     {% else %}
                                         {% if (v.metodo_pago or 'efectivo')|lower == 'efectivo' %}
-                                            <span class="badge rounded-pill px-3 py-2 fw-bold" style="background-color: #E8F5E9 !important; color: #1B5E20 !important; border: 1px solid #A5D6A7 !important; font-size: 0.82rem;">
-                                                <i class="fa-solid fa-money-bill-wave me-1 text-success"></i> Efectivo
+                                            <span class="badge badge-pago-efectivo rounded-pill px-3 py-2" style="font-size: 0.82rem;">
+                                                <i class="fa-solid fa-money-bill-wave me-1"></i> Efectivo
                                             </span>
                                         {% else %}
-                                            <span class="badge rounded-pill px-3 py-2 fw-bold" style="background-color: #E3F2FD !important; color: #0D47A1 !important; border: 1px solid #90CAF9 !important; font-size: 0.82rem;">
-                                                <i class="fa-solid fa-mobile-screen-button me-1 text-primary"></i> {{ (v.metodo_pago or 'Digital')|title }}
+                                            <span class="badge badge-pago-digital rounded-pill px-3 py-2" style="font-size: 0.82rem;">
+                                                <i class="fa-solid fa-mobile-screen-button me-1"></i> {{ (v.metodo_pago or 'Digital')|title }}
                                             </span>
                                         {% endif %}
                                     {% endif %}

@@ -3,170 +3,232 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ticket de Compra #{{ venta.id }} - Maripocell</title>
-    <!-- Open Graph Meta Tags para Previsualización Rica en WhatsApp / Redes Sociales -->
+    <title>Ticket de Compra #{{ venta.id }} - PERFUMERÍA SS</title>
+    <!-- Anti-FOUC Theme Loader -->
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('perfumeriass_theme') === 'dark') {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <!-- Open Graph Meta Tags -->
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Maripocell - Recibo Digital #{{ venta.id }}">
-    <meta property="og:description" content="Comprobante de compra oficial de Maripocell - Accesorios & Tecnología. Total: ${{ (venta.monto_total)|cop }} COP">
+    <meta property="og:title" content="PERFUMERÍA SS - Recibo Digital #{{ venta.id }}">
+    <meta property="og:description" content="Comprobante de compra oficial de PERFUMERÍA SS - Alta Perfumería y Fragancias. Total: ${{ (venta.monto_total)|cop }} COP">
     <meta property="og:image" content="{{ url_for('static', filename='img/icons/icon-512x512.png', _external=True) }}">
     <meta property="og:url" content="{{ request.url }}">
     <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}?v=maripocell_v3">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='img/icons/favicon-32x32.png') }}?v=maripocell_v3">
-    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='img/icons/favicon-16x16.png') }}?v=maripocell_v3">
-    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='img/icons/apple-touch-icon.png') }}?v=maripocell_v3">
-    <!-- Google Fonts: Montserrat, Roboto y Roboto Mono -->
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}?v=perfumeriass_v1">
+    <link rel="icon" type="image/png" sizes="48x48" href="{{ url_for('static', filename='img/icons/favicon-48x48.png') }}?v=perfumeriass_v1">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='img/icons/favicon-32x32.png') }}?v=perfumeriass_v1">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='img/icons/favicon-16x16.png') }}?v=perfumeriass_v1">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='img/icons/apple-touch-icon.png') }}?v=perfumeriass_v1">
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Roboto+Mono:wght@400;600;700&family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@600&display=swap" rel="stylesheet">
     <!-- FontAwesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- html2canvas para generación de imagen nítida del ticket -->
+    <!-- html2canvas -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
-        /* =========================================================
-           TICKET DIGITAL (VISTA PANTALLA / NAVEGADOR / PDF)
-           Paleta Oficial Maripocell: Fondo Blanco #FFFFFF,
-           Texto Negro #111827, Acentos Oro #D4AF37 y Grafito #1F1F1F
-           ========================================================= */
+        :root {
+            --bg-canvas: #FFFFFF;
+            --bg-surface: #FFFFFF;
+            --bg-subtle: #FAF9F6;
+            --border-default: #E5E7EB;
+            --brand-primary: #9A6F26;
+            --brand-primary-hover: #7E591D;
+            --brand-primary-text: #FFFFFF;
+            --brand-secondary: #D4AF37;
+            --brand-anchor: #1C1917;
+            --brand-gradient: linear-gradient(135deg, #1C1917 0%, #9A6F26 60%, #D4AF37 100%);
+            --text-primary: #121212;
+            --text-secondary: #57534E;
+            --totalizer-color: #9A6F26;
+        }
+        .dark {
+            --bg-canvas: #121212;
+            --bg-surface: #1E1E1E;
+            --bg-subtle: #2A2A2A;
+            --border-default: #333333;
+            --brand-primary: #D4AF37;
+            --brand-primary-hover: #E5C76B;
+            --brand-primary-text: #121212;
+            --brand-secondary: #E5C76B;
+            --brand-anchor: #F8FAFC;
+            --brand-gradient: linear-gradient(135deg, #9A6F26 0%, #D4AF37 55%, #F3E5AB 100%);
+            --text-primary: #F8FAFC;
+            --text-secondary: #A8A29E;
+            --totalizer-color: #D4AF37;
+        }
+
         body {
-            background-color: #F8F9FA;
+            background-color: var(--bg-canvas);
             margin: 0;
-            padding: 30px;
+            padding: 30px 16px;
             display: flex;
             justify-content: center;
-            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
-            color: #111827;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text-primary);
         }
-        
+
+        .logo-only-light { display: inline-block; }
+        .logo-only-dark { display: none; }
+        .dark .logo-only-light { display: none; }
+        .dark .logo-only-dark { display: inline-block; }
+
         .ticket {
-            background-color: #FFFFFF;
+            background-color: var(--bg-surface);
             width: 100%;
-            max-width: 380px; /* Ancho estándar de impresora térmica 80mm */
+            max-width: 380px;
             padding: 25px 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.05), 0 0 20px rgba(212, 175, 55, 0.08);
-            border: 1px solid #E5E7EB;
-            border-top: 4px solid #D4AF37;
-            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+            border: 1px solid var(--border-default);
+            border-top: 4px solid var(--brand-primary);
+            border-radius: 14px;
             box-sizing: border-box;
         }
 
         .header {
             text-align: center;
-            border-bottom: 2px dashed #D4AF37;
+            border-bottom: 2px dashed var(--brand-primary);
             padding-bottom: 15px;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
 
         .logo {
-            font-family: 'Montserrat', sans-serif;
-            font-size: 2.1rem;
-            font-weight: 900;
-            margin: 0 0 4px 0;
-            letter-spacing: 2px;
-            color: #111827;
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin: 6px 0 4px 0;
+            letter-spacing: 0.08em;
+            color: var(--text-primary);
         }
 
         .subtitle-brand {
-            font-size: 0.75rem;
-            letter-spacing: 1.5px;
-            font-weight: 700;
-            color: #926C09;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.68rem;
+            letter-spacing: 0.15em;
+            font-weight: 600;
+            color: var(--brand-primary);
             margin-bottom: 12px;
             text-transform: uppercase;
-            font-family: 'Montserrat', sans-serif;
         }
 
         .info {
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             margin: 3px 0;
             line-height: 1.4;
-            color: #1F2937;
-            font-family: 'Roboto', sans-serif;
+            color: var(--text-secondary);
+        }
+        .info strong, .mono-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
+            color: var(--text-primary);
         }
 
         .table-items {
             width: 100%;
             border-collapse: collapse;
             font-size: 0.85rem;
-            margin-bottom: 20px;
-            font-family: 'Roboto', sans-serif;
+            margin-bottom: 18px;
         }
 
         .table-items th {
             text-align: left;
-            border-bottom: 2px solid #D4AF37;
-            color: #926C09;
+            border-bottom: 2px solid var(--brand-primary);
+            color: var(--brand-primary);
             padding-bottom: 8px;
-            font-weight: 700;
-            font-size: 0.78rem;
-            letter-spacing: 0.5px;
-            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 0.72rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            font-family: 'Plus Jakarta Sans', sans-serif;
         }
 
         .table-items td {
             padding: 10px 0;
             vertical-align: top;
-            border-bottom: 1px solid #E5E7EB;
-            color: #111827;
-            font-family: 'Roboto', sans-serif;
+            border-bottom: 1px solid var(--border-default);
+            color: var(--text-primary);
         }
 
-        .col-qty { width: 15%; text-align: center; font-weight: 600; }
+        .col-qty {
+            width: 15%;
+            text-align: center;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
+        }
         .col-prod { width: 55%; padding-right: 10px; font-weight: 500; }
-        .col-sub { width: 30%; text-align: right; font-family: 'Roboto Mono', monospace; font-weight: 700; }
+        .col-sub {
+            width: 30%;
+            text-align: right;
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+        }
 
         .totals {
-            border-top: 2px dashed #D4AF37;
-            padding-top: 20px;
-            margin-bottom: 25px;
+            border-top: 2px dashed var(--brand-primary);
+            padding-top: 16px;
+            margin-bottom: 20px;
         }
 
         .total-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 1.35rem;
-            font-weight: 900;
-            background: linear-gradient(135deg, #D4AF37 0%, #F3D079 100%);
-            color: #111827;
-            padding: 12px 16px;
-            border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.25);
-            font-family: 'Montserrat', sans-serif;
-            letter-spacing: 0.5px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border-default);
+            border-bottom: 2px solid var(--brand-primary);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .total-amount {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
+            color: var(--totalizer-color);
+            font-weight: 600;
         }
 
         .footer {
             text-align: center;
-            font-size: 0.82rem;
-            color: #4D4D4D;
-            margin-top: 25px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 20px;
             line-height: 1.5;
-            font-family: 'Roboto', sans-serif;
         }
 
         .btn-print {
             display: block;
             width: 100%;
-            padding: 14px;
-            background: linear-gradient(135deg, #D4AF37 0%, #F3D079 100%);
-            color: #111827;
-            border: 1px solid #D4AF37;
-            font-size: 1rem;
-            border-radius: 8px;
-            font-weight: 800;
-            font-family: 'Montserrat', sans-serif;
-            letter-spacing: 1px;
+            padding: 13px;
+            background: var(--brand-primary);
+            color: var(--brand-primary-text);
+            border: 1px solid var(--brand-primary);
+            font-size: 0.95rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            letter-spacing: 0.08em;
             cursor: pointer;
-            margin-top: 25px;
+            margin-top: 20px;
             transition: all 0.2s;
-            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.25);
+            text-transform: uppercase;
         }
-
         .btn-print:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 22px rgba(212, 175, 55, 0.4);
+            background: var(--brand-primary-hover);
+            transform: translateY(-1px);
         }
 
         .btn-whatsapp {
@@ -175,27 +237,21 @@
             justify-content: center;
             gap: 10px;
             width: 100%;
-            padding: 14px;
+            padding: 13px;
             background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
             color: #FFFFFF;
             border: none;
-            font-size: 0.92rem;
-            border-radius: 8px;
-            font-weight: 800;
-            font-family: 'Montserrat', sans-serif;
-            letter-spacing: 0.5px;
+            font-size: 0.9rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            letter-spacing: 0.05em;
             cursor: pointer;
-            margin-top: 12px;
+            margin-top: 10px;
             transition: all 0.2s;
-            box-shadow: 0 4px 14px rgba(37, 211, 102, 0.3);
             text-transform: uppercase;
         }
-
-        .btn-whatsapp:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(37, 211, 102, 0.45);
-            background: linear-gradient(135deg, #2ae06d 0%, #16a08f 100%);
-        }
+        .btn-whatsapp:hover { transform: translateY(-1px); }
 
         .btn-download {
             display: flex;
@@ -204,25 +260,20 @@
             gap: 8px;
             width: 100%;
             padding: 12px;
-            background: #FFFFFF;
-            color: #000000;
-            border: 1px solid #CBD5E1;
-            font-size: 0.88rem;
-            border-radius: 8px;
-            font-weight: 700;
-            font-family: 'Montserrat', sans-serif;
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            border: 1px solid var(--border-default);
+            font-size: 0.85rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             cursor: pointer;
             margin-top: 10px;
             transition: all 0.2s;
             box-sizing: border-box;
             text-transform: uppercase;
         }
-
-        .btn-download:hover {
-            background: #F5F5F5;
-            border-color: #94A3B8;
-            transform: translateY(-1px);
-        }
+        .btn-download:hover { border-color: var(--brand-primary); color: var(--brand-primary); }
 
         .btn-return {
             display: flex;
@@ -230,38 +281,26 @@
             justify-content: center;
             gap: 10px;
             width: 100%;
-            padding: 14px;
-            background: #0F172A;
-            color: #FFFFFF;
-            border: none;
-            font-size: 0.95rem;
-            border-radius: 8px;
-            font-weight: 800;
-            font-family: 'Montserrat', sans-serif;
-            letter-spacing: 0.5px;
+            padding: 13px;
+            background: var(--brand-anchor);
+            color: var(--bg-canvas);
+            border: 1px solid var(--border-default);
+            font-size: 0.9rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            letter-spacing: 0.05em;
             cursor: pointer;
-            margin-top: 25px;
+            margin-top: 22px;
             text-decoration: none;
             box-sizing: border-box;
             transition: all 0.2s;
-            box-shadow: 0 4px 15px rgba(15, 23, 42, 0.2);
             text-transform: uppercase;
         }
 
-        .btn-return:hover {
-            background: #1E293B;
-            color: #FFFFFF;
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.35);
-        }
-
-        /* Modal Flotante para WhatsApp */
         .whatsapp-modal-overlay {
             position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
+            inset: 0;
             background: rgba(0, 0, 0, 0.65);
             backdrop-filter: blur(4px);
             display: flex;
@@ -272,96 +311,82 @@
         }
 
         .whatsapp-modal-card {
-            background: #FFFFFF;
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            border: 1px solid var(--border-default);
             border-radius: 16px;
             max-width: 380px;
             width: 100%;
             padding: 24px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
             border-top: 5px solid #25D366;
-            animation: modalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
             box-sizing: border-box;
         }
 
-        @keyframes modalPop {
-            0% { transform: scale(0.92); opacity: 0; }
-            100% { transform: scale(1); opacity: 1; }
-        }
-
         /* =========================================================
-           VERSIÓN MONOCROMÁTICA PARA IMPRESORAS TÉRMICAS (@media print)
-           Blanco y negro puro (monocromo estricto), priorizando tipografía Roboto.
+           IMPRESIÓN TÉRMICA ESTRICTA MONOCROMÁTICA (58mm / 80mm)
+           Ignora completamente Dark Mode para proteger impresoras térmicas
            ========================================================= */
         @media print {
-            body {
+            @page {
+                margin: 2mm;
+            }
+            html, body, .dark, .dark body {
+                background: #FFFFFF !important;
                 background-color: #FFFFFF !important;
                 color: #000000 !important;
                 padding: 0 !important;
+                margin: 0 !important;
                 display: block !important;
-                font-family: 'Roboto', -apple-system, BlinkMacSystemFont, Arial, sans-serif !important;
+                font-family: 'Inter', Arial, sans-serif !important;
             }
             .ticket {
+                background: #FFFFFF !important;
                 background-color: #FFFFFF !important;
                 color: #000000 !important;
                 box-shadow: none !important;
                 border: none !important;
-                max-width: 100% !important;
-                width: 80mm !important;
+                border-top: none !important;
+                max-width: 80mm !important;
+                width: 100% !important;
                 padding: 0 !important;
                 margin: 0 auto !important;
                 border-radius: 0 !important;
-                font-family: 'Roboto', sans-serif !important;
             }
+            .logo-only-light { display: inline-block !important; }
+            .logo-only-dark { display: none !important; }
             .header {
-                border-bottom: 2px dashed #000000 !important;
+                border-bottom: 1.5px dashed #000000 !important;
             }
-            .logo {
-                font-family: 'Roboto', sans-serif !important;
-                font-weight: 900 !important;
-            }
-            .logo span {
+            .logo, .subtitle-brand, .info, .info strong, .mono-num, .footer, .footer * {
                 color: #000000 !important;
+                box-shadow: none !important;
                 text-shadow: none !important;
-            }
-            .subtitle-brand, .info, .footer {
-                color: #000000 !important;
-                font-family: 'Roboto', sans-serif !important;
-            }
-            .table-items {
-                font-family: 'Roboto', sans-serif !important;
             }
             .table-items th {
                 border-bottom: 2px solid #000000 !important;
                 color: #000000 !important;
-                font-family: 'Roboto', sans-serif !important;
-                font-weight: 700 !important;
             }
-            .table-items td {
+            .table-items td, .table-items td small {
                 border-bottom: 1px solid #000000 !important;
                 color: #000000 !important;
-                font-family: 'Roboto', sans-serif !important;
-            }
-            .col-sub {
-                font-family: 'Roboto', sans-serif !important;
-                font-weight: 700 !important;
             }
             .totals {
-                border-top: 2px dashed #000000 !important;
+                border-top: 1.5px dashed #000000 !important;
             }
             .total-row {
-                background: transparent !important;
+                background: #FFFFFF !important;
+                background-color: #FFFFFF !important;
                 color: #000000 !important;
                 border: 2px solid #000000 !important;
                 box-shadow: none !important;
                 padding: 8px 10px !important;
-                font-family: 'Roboto', sans-serif !important;
-                font-weight: 900 !important;
+                border-radius: 0 !important;
             }
-            .total-row * {
+            .total-row *, .total-amount {
                 color: #000000 !important;
-                font-family: 'Roboto', sans-serif !important;
             }
-            .btn-print, .btn-whatsapp, .btn-download, .btn-return, .whatsapp-modal-overlay {
+            .btn-print, .btn-whatsapp, .btn-download, .btn-return, .whatsapp-modal-overlay, .d-print-none {
                 display: none !important;
             }
         }
@@ -371,15 +396,15 @@
 
 <div class="ticket">
     <div class="header">
-        <h1 class="logo">
-            <span style="color: #111827; font-family: 'Montserrat', sans-serif; font-weight: 900; letter-spacing: 2px;">Maripocell</span>
-        </h1>
-        <div class="subtitle-brand">MARIPOCELL - ACCESORIOS & TECNOLOGÍA</div>
-        
-        <p class="info">Folio / Ticket: #{{ venta.id }}</p>
-        <p class="info">Expedido: {{ venta.fecha_venta.strftime('%d/%m/%Y %H:%M') }}</p>
-        <p class="info">Cajero Asignado: {{ venta.vendedor.nombre }}</p>
-        <p class="info" style="font-weight: bold; text-transform: uppercase;">
+        <img src="{{ url_for('static', filename='img/isotipo_light.png') }}" alt="PERFUMERÍA SS" class="logo-only-light" style="width: 48px; height: 48px; object-fit: contain;">
+        <img src="{{ url_for('static', filename='img/isotipo_dark.png') }}" alt="PERFUMERÍA SS" class="logo-only-dark" style="width: 48px; height: 48px; object-fit: contain;">
+        <h1 class="logo">PERFUMERÍA SS</h1>
+        <div class="subtitle-brand">ALTA PERFUMERÍA Y FRAGANCIAS</div>
+
+        <p class="info">Folio / Ticket: <strong>#{{ venta.id }}</strong></p>
+        <p class="info">Expedido: <strong>{{ venta.fecha_venta.strftime('%d/%m/%Y %H:%M') }}</strong></p>
+        <p class="info">Asesor: {{ venta.vendedor.nombre }}</p>
+        <p class="info" style="font-weight: 700; text-transform: uppercase; color: var(--text-primary);">
             {% if venta.pagos|length > 1 %}
                 Método de Pago: PAGO DIVIDIDO
             {% elif venta.pagos|length == 1 %}
@@ -394,7 +419,7 @@
         <thead>
             <tr>
                 <th class="col-qty">CANT</th>
-                <th class="col-prod">CONCEPTO</th>
+                <th class="col-prod">FRAGANCIA / PRESENTACIÓN</th>
                 <th class="col-sub">IMPORTE</th>
             </tr>
         </thead>
@@ -408,7 +433,7 @@
                     {% else %}
                         {{ detalle.producto.nombre[:40] }}{% if detalle.producto.nombre|length > 40 %}...{% endif %}
                         {% if detalle.variante %}
-                            <br><small style="font-size: 0.75rem; color: #4D4D4D;">{{ detalle.variante.nombre_variante }}</small>
+                            <br><small class="mono-num" style="font-size: 0.75rem; color: var(--text-secondary);">{{ detalle.variante.nombre_variante }}</small>
                         {% endif %}
                     {% endif %}
                 </td>
@@ -427,17 +452,16 @@
     <div class="totals">
         <div class="total-row">
             <span>TOTAL:</span>
-            <span>${{ (venta.monto_total)|cop }}</span>
+            <span class="total-amount">${{ (venta.monto_total)|cop }}</span>
         </div>
-        
+
         {% if venta.pagos|length > 1 %}
-        <!-- Desglose de pagos mixtos -->
-        <div style="margin-top: 15px; padding-top: 10px; border-top: 1px dashed #CBD5E1;">
-            <p style="font-weight: 700; font-size: 0.85rem; margin-bottom: 8px; text-align: center; color: #4D4D4D; font-family: 'Montserrat', sans-serif;">DESGLOSE DE PAGOS:</p>
+        <div style="margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--border-default);">
+            <p style="font-weight: 600; font-size: 0.78rem; margin-bottom: 8px; text-align: center; color: var(--text-secondary); letter-spacing: 0.1em; text-transform: uppercase;">Desglose de Pagos</p>
             {% for pago in venta.pagos %}
             <div style="display: flex; justify-content: space-between; font-size: 0.85rem; padding: 3px 0;">
-                <span style="text-transform: capitalize; color: #333333;">{{ pago.metodo_pago }}:</span>
-                <span style="font-weight: 700; font-family: 'Roboto Mono', monospace; color: #000000;">${{ (pago.monto)|cop }}</span>
+                <span style="text-transform: capitalize; color: var(--text-secondary);">{{ pago.metodo_pago }}:</span>
+                <span class="mono-num" style="font-weight: 600;">${{ (pago.monto)|cop }}</span>
             </div>
             {% endfor %}
         </div>
@@ -445,75 +469,76 @@
     </div>
 
     <div class="footer">
-        <p style="font-size: 0.95rem; font-weight: bold; color: #000000; margin-bottom: 6px; font-family: 'Montserrat', sans-serif;">¡Gracias por tu compra!</p>
-        <p style="margin-bottom: 4px;">Políticas de Tienda: Devoluciones únicamente presentando ticket impreso o digital.</p>
-        <p>Soporte: ventas@maripocell.com</p>
+        <p style="font-size: 0.92rem; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; font-family: 'Playfair Display', serif; text-transform: uppercase;">¡Gracias por elegir PERFUMERÍA SS!</p>
+        <p style="margin-bottom: 4px;">Cambios o garantías presentando comprobante impreso o digital.</p>
+        <p>Contacto: ventas@perfumeriass.com</p>
     </div>
 
-    <a href="javascript:void(0);" onclick="volverACaja();" class="btn-return">
+    <a href="javascript:void(0);" onclick="volverACaja();" class="btn-return d-print-none">
         <i class="fa-solid fa-arrow-left"></i> Volver a Caja / Registrar Venta
     </a>
 
-    <button class="btn-print" type="button" onclick="window.print()">
-        [ IMPRIMIR TICKET ]
+    <button class="btn-print d-print-none" type="button" onclick="window.print()">
+        <i class="fa-solid fa-print me-1"></i> Imprimir Ticket
     </button>
 
-    <button class="btn-whatsapp" type="button" onclick="abrirModalWhatsApp()">
-        <i class="fa-brands fa-whatsapp" style="font-size: 1.35rem;"></i> Enviar a WhatsApp
+    <button class="btn-whatsapp d-print-none" type="button" onclick="abrirModalWhatsApp()">
+        <i class="fa-brands fa-whatsapp" style="font-size: 1.3rem;"></i> Enviar a WhatsApp
     </button>
 
-    <button class="btn-download" type="button" onclick="descargarImagenDirecta()">
+    <button class="btn-download d-print-none" type="button" onclick="descargarImagenDirecta()">
         <i class="fa-solid fa-image"></i> Descargar Imagen (PNG)
     </button>
 </div>
 
-<!-- Modal Flotante para Enviar por WhatsApp con Imagen -->
-<div id="modalWhatsApp" class="whatsapp-modal-overlay" style="display: none;" onclick="if(event.target === this) cerrarModalWhatsApp();">
+<!-- Modal Flotante para Enviar por WhatsApp -->
+<div id="modalWhatsApp" class="whatsapp-modal-overlay d-print-none" style="display: none;" onclick="if(event.target === this) cerrarModalWhatsApp();">
     <div class="whatsapp-modal-card">
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
             <div style="display: flex; align-items: center; gap: 8px;">
-                <i class="fa-brands fa-whatsapp" style="color: #25D366; font-size: 1.8rem;"></i>
-                <h3 style="margin: 0; font-size: 1.15rem; color: #000000; font-weight: 800; font-family: 'Montserrat', sans-serif;">Enviar Factura a WhatsApp</h3>
+                <i class="fa-brands fa-whatsapp" style="color: #25D366; font-size: 1.75rem;"></i>
+                <h3 style="margin: 0; font-size: 1.1rem; color: var(--text-primary); font-weight: 700;">Enviar Recibo por WhatsApp</h3>
             </div>
-            <button type="button" onclick="cerrarModalWhatsApp()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #94A3B8; line-height: 1;">&times;</button>
+            <button type="button" onclick="cerrarModalWhatsApp()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-secondary); line-height: 1;">&times;</button>
         </div>
-        
-        <p style="font-size: 0.85rem; color: #4D4D4D; margin: 0 0 16px 0; line-height: 1.45;">
-            Ingresa los datos del cliente para enviarle su <strong>recibo digital interactivo</strong> con enlace directo:
+
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 0 0 16px 0; line-height: 1.45;">
+            Ingresa los datos del cliente para enviarle su <strong>recibo digital oficial de PERFUMERÍA SS</strong>:
         </p>
 
-        <label style="display: block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: #333333; margin-bottom: 6px; font-family: 'Montserrat', sans-serif;">
+        <label style="display: block; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-secondary); margin-bottom: 6px;">
             Nombre del Cliente (Opcional)
         </label>
-        <input type="text" id="waNombreClienteInput" placeholder="Ej. Carlos Mendoza" style="width: 100%; padding: 10px 14px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 0.95rem; margin-bottom: 14px; box-sizing: border-box; font-family: 'Roboto', sans-serif;">
+        <input type="text" id="waNombreClienteInput" placeholder="Ej. Carlos Mendoza" style="width: 100%; padding: 10px 14px; background: var(--bg-surface); color: var(--text-primary); border: 1px solid var(--border-default); border-radius: 8px; font-size: 0.95rem; margin-bottom: 14px; box-sizing: border-box;">
 
-        <label style="display: block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: #333333; margin-bottom: 6px; font-family: 'Montserrat', sans-serif;">
+        <label style="display: block; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-secondary); margin-bottom: 6px;">
             Número Celular / WhatsApp
         </label>
         <div style="display: flex; gap: 8px; margin-bottom: 16px;">
-            <span style="display: flex; align-items: center; padding: 10px 12px; background: #F1F5F9; border: 1px solid #CBD5E1; border-radius: 8px; font-weight: 700; font-size: 0.9rem; color: #475569;">+57</span>
-            <input type="tel" id="waNumeroInput" placeholder="3001234567" maxlength="10" style="flex: 1; padding: 10px 14px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 1rem; font-weight: 600; letter-spacing: 0.5px; box-sizing: border-box; font-family: 'Roboto Mono', monospace;">
+            <span style="display: flex; align-items: center; padding: 10px 12px; background: var(--bg-subtle); border: 1px solid var(--border-default); border-radius: 8px; font-weight: 600; font-size: 0.9rem; color: var(--text-secondary);">+57</span>
+            <input type="tel" id="waNumeroInput" placeholder="3001234567" maxlength="10" style="flex: 1; padding: 10px 14px; background: var(--bg-surface); color: var(--text-primary); border: 1px solid var(--border-default); border-radius: 8px; font-size: 1rem; font-weight: 600; box-sizing: border-box; font-family: 'JetBrains Mono', monospace;">
         </div>
 
-        <button type="button" onclick="ejecutarEnvioWhatsApp()" style="width: 100%; padding: 13px; background: linear-gradient(135deg, #25D366 0%, #128C7E 100%); color: #FFFFFF; border: none; border-radius: 8px; font-size: 0.95rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: 'Montserrat', sans-serif; box-shadow: 0 4px 14px rgba(37, 211, 102, 0.35); text-transform: uppercase;">
-            <i class="fa-brands fa-whatsapp" style="font-size: 1.2rem;"></i> Enviar Factura Digital
+        <button type="button" onclick="ejecutarEnvioWhatsApp()" style="width: 100%; padding: 13px; background: linear-gradient(135deg, #25D366 0%, #128C7E 100%); color: #FFFFFF; border: none; border-radius: 8px; font-size: 0.92rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; text-transform: uppercase;">
+            <i class="fa-brands fa-whatsapp" style="font-size: 1.2rem;"></i> Enviar Recibo Digital
         </button>
 
         <div style="margin-top: 12px; text-align: center;">
-            <button type="button" onclick="enviarWhatsAppSoloTexto()" style="background: none; border: none; color: #64748B; font-size: 0.78rem; text-decoration: underline; cursor: pointer;">
+            <button type="button" onclick="enviarWhatsAppSoloTexto()" style="background: none; border: none; color: var(--text-secondary); font-size: 0.78rem; text-decoration: underline; cursor: pointer;">
                 O enviar únicamente resumen en texto simple
             </button>
         </div>
     </div>
 </div>
 
-<!-- Lógica de Auto-Impresión Reactiva y Enlace a WhatsApp con Imagen -->
 <script>
     const SALE_ID = "{{ venta.id }}";
 
     async function generarCanvasTicket() {
         const ticket = document.querySelector('.ticket');
-        const botones = ticket.querySelectorAll('.btn-print, .btn-whatsapp, .btn-download');
+        const botones = ticket.querySelectorAll('.btn-print, .btn-whatsapp, .btn-download, .btn-return');
+        const wasDark = document.documentElement.classList.contains('dark');
+        if (wasDark) document.documentElement.classList.remove('dark');
         botones.forEach(b => b.style.display = 'none');
 
         try {
@@ -524,9 +549,11 @@
                 logging: false
             });
             botones.forEach(b => b.style.display = '');
+            if (wasDark) document.documentElement.classList.add('dark');
             return canvas;
         } catch (err) {
             botones.forEach(b => b.style.display = '');
+            if (wasDark) document.documentElement.classList.add('dark');
             throw err;
         }
     }
@@ -535,7 +562,7 @@
         try {
             const canvas = await generarCanvasTicket();
             const link = document.createElement('a');
-            link.download = `Factura_Maripocell_${SALE_ID}.png`;
+            link.download = `Factura_PerfumeriaSS_${SALE_ID}.png`;
             link.href = canvas.toDataURL('image/png');
             link.click();
         } catch (e) {
@@ -556,46 +583,37 @@
 
     function cerrarModalWhatsApp() {
         const modal = document.getElementById('modalWhatsApp');
-        if (modal) {
-            modal.style.display = 'none';
-        }
+        if (modal) modal.style.display = 'none';
     }
 
     function ejecutarEnvioWhatsApp() {
         const inputNum = document.getElementById('waNumeroInput');
         const inputNombre = document.getElementById('waNombreClienteInput');
-        
+
         let raw = inputNum ? inputNum.value.replace(/\D/g, '') : '';
         let nombre = inputNombre ? inputNombre.value.trim() : '';
-        
+
         if (!raw) {
             alert('Por favor ingresa el número celular del cliente.');
             return;
         }
-
         if (raw.length === 10 && raw.startsWith('3')) {
             raw = '57' + raw;
         }
 
         const enlaceRecibo = `${window.location.origin}/sales/recibo/${SALE_ID}`;
+        const mensaje = nombre
+            ? `Hola ${nombre}! Aquí tienes tu comprobante de PERFUMERÍA SS - Alta Perfumería y Fragancias: ${enlaceRecibo}`
+            : `Hola! Aquí tienes tu comprobante de PERFUMERÍA SS - Alta Perfumería y Fragancias: ${enlaceRecibo}`;
 
-        let mensaje;
-        if (nombre) {
-            mensaje = `Hola ${nombre}! Aquí tienes tu factura digital de Maripocell - Accesorios & Tecnología: ${enlaceRecibo}`;
-        } else {
-            mensaje = `Hola! Aquí tienes tu factura digital de Maripocell - Accesorios & Tecnología: ${enlaceRecibo}`;
-        }
-
-        const url = `https://wa.me/${raw}?text=${encodeURIComponent(mensaje)}`;
-        window.open(url, '_blank');
+        window.open(`https://wa.me/${raw}?text=${encodeURIComponent(mensaje)}`, '_blank');
         cerrarModalWhatsApp();
     }
 
-    // Texto limpio garantizado sin caracteres conflictivos
-    const mensajeTextoLimpio = `*MARIPOCELL - ACCESORIOS & TECNOLOGÍA*
+    const mensajeTextoLimpio = `*PERFUMERÍA SS - ALTA PERFUMERÍA Y FRAGANCIAS*
 *Folio / Ticket:* #{{ venta.id }}
 *Expedido:* {{ venta.fecha_venta.strftime('%d/%m/%Y %H:%M') }}
-*Cajero:* {{ venta.vendedor.nombre }}
+*Asesor:* {{ venta.vendedor.nombre }}
 *Metodo de Pago:* {% if venta.pagos|length > 1 %}PAGO DIVIDIDO{% elif venta.pagos|length == 1 %}{{ venta.pagos[0].metodo_pago|upper }}{% else %}{{ venta.metodo_pago|upper }}{% endif %}
 ------------------------------------------
 *DETALLE DE COMPRA:*
@@ -609,45 +627,33 @@ _Desglose:_
 {% for pago in venta.pagos %}  * {{ pago.metodo_pago|capitalize }}: ${{ (pago.monto)|cop }}
 {% endfor %}
 {% endif %}
-Gracias por tu compra en Maripocell - Accesorios & Tecnología.
-Politicas: Devoluciones unicamente con ticket impreso o digital.
-Soporte: ventas@maripocell.com`;
+Gracias por tu compra en PERFUMERÍA SS - Alta Perfumería y Fragancias.
+Contacto: ventas@perfumeriass.com`;
 
     function enviarWhatsAppSoloTexto() {
         const input = document.getElementById('waNumeroInput');
         let raw = input ? input.value.replace(/\D/g, '') : '';
-        
         if (!raw) {
             alert('Por favor ingresa el número celular del cliente.');
             if (input) input.focus();
             return;
         }
-
         if (raw.length === 10 && raw.startsWith('3')) {
             raw = '57' + raw;
         }
-
-        const url = `https://wa.me/${raw}?text=${encodeURIComponent(mensajeTextoLimpio)}`;
-        window.open(url, '_blank');
+        window.open(`https://wa.me/${raw}?text=${encodeURIComponent(mensajeTextoLimpio)}`, '_blank');
         cerrarModalWhatsApp();
     }
 
     function volverACaja() {
         const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-        
-        // Si está en la app instalada (PWA standalone) o no tiene ventana padre que la abrió
         if (isStandalone) {
             window.location.href = "{{ url_for('sales_bp.caja_visual') }}";
             return;
         }
-
-        // Si fue abierta como pestaña nueva emergente desde el navegador
         if (window.opener && !window.opener.closed) {
             window.close();
-            // Si por política del navegador no se pudo cerrar:
-            setTimeout(() => {
-                window.location.href = "{{ url_for('sales_bp.caja_visual') }}";
-            }, 300);
+            setTimeout(() => { window.location.href = "{{ url_for('sales_bp.caja_visual') }}"; }, 300);
         } else if (window.history.length > 1) {
             window.history.back();
         } else {
@@ -656,20 +662,11 @@ Soporte: ventas@maripocell.com`;
     }
 </script>
 
-<!-- Barra flotante fija superior para móviles y apps instaladas (PWA) -->
 <div class="d-print-none" style="position: fixed; top: 12px; left: 12px; z-index: 9999;">
-    <button type="button" onclick="volverACaja();" style="display: flex; align-items: center; gap: 6px; background: rgba(15, 23, 42, 0.9); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.2); padding: 8px 14px; border-radius: 20px; font-weight: 700; font-size: 0.8rem; box-shadow: 0 4px 12px rgba(0,0,0,0.25); cursor: pointer; font-family: 'Montserrat', sans-serif; backdrop-filter: blur(4px);">
+    <button type="button" onclick="volverACaja();" style="display: flex; align-items: center; gap: 6px; background: var(--brand-anchor); color: var(--bg-canvas); border: 1px solid var(--border-default); padding: 8px 14px; border-radius: 20px; font-weight: 600; font-size: 0.8rem; box-shadow: 0 4px 12px rgba(0,0,0,0.2); cursor: pointer;">
         <i class="fa-solid fa-arrow-left"></i> Volver a Caja
     </button>
 </div>
-
-<style>
-@media print {
-    .d-print-none {
-        display: none !important;
-    }
-}
-</style>
 
 </body>
 </html>

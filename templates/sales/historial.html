@@ -88,7 +88,8 @@
 
 <!-- ENCABEZADO EXCLUSIVO PARA IMPRESIÓN / PDF -->
 <div class="d-none d-print-block mb-4">
-    <h1 class="fw-bold mb-1" style="font-family: var(--font-heading); color: #000000;"><i class="fa-solid fa-chart-line me-2" style="color: var(--brand-primary);"></i> MARIPOCELL</h1>
+    <h1 class="font-display fw-bold mb-1" style="color: #000000;"><i class="fa-solid fa-chart-line me-2" style="color: var(--brand-primary);"></i> PERFUMERÍA SS</h1>
+    <div class="brand-descriptor mb-1">ALTA PERFUMERÍA Y FRAGANCIAS</div>
     <h4 class="text-muted fw-semibold" style="font-family: var(--font-heading);">REPORTE CONSOLIDADO DE VENTAS</h4>
     <p class="mb-0 text-secondary" style="font-family: var(--font-body);">
         Período Analizado: <strong>{{ fecha_inicio if fecha_inicio else 'Inicios' }}</strong> hasta <strong>{{ fecha_fin if fecha_fin else 'Hoy' }}</strong>
@@ -104,17 +105,17 @@
 <div class="row g-3 mb-3">
     <!-- Tarjeta Principal: TOTAL CONSOLIDADO -->
     <div class="col-12 col-md-4">
-        <div class="card card-custom h-100 p-3 border-0 shadow-sm metric-card" style="border-top: 4px solid #E53935 !important; background: linear-gradient(180deg, #FFFFFF 0%, #FFF5F5 100%);">
+        <div class="card card-custom h-100 p-3 shadow-sm metric-card totalizer-divider" style="border-top: 4px solid var(--brand-primary) !important;">
             <div class="d-flex justify-content-between align-items-start mb-2">
                 <div>
-                    <span class="badge px-2 py-1 rounded-pill fw-bold mb-1" style="background-color: #FFEBEE; color: #E53935; font-size: 0.72rem; letter-spacing: 0.5px; font-family: var(--font-heading);">
+                    <span class="badge px-2 py-1 rounded-pill fw-bold mb-1" style="background: var(--sidebar-active-bg); color: var(--brand-primary); font-size: 0.72rem; letter-spacing: 0.5px;">
                         <i class="fa-solid fa-gem me-1"></i> CONSOLIDADO TOTAL
                     </span>
-                    <h3 class="fw-bolder m-0 text-brand-black mt-1" style="font-family: var(--font-heading);">
+                    <h3 class="fw-bold m-0 mt-1 font-mono totalizer-value">
                         ${{ (total_general)|cop }}
                     </h3>
                 </div>
-                <div class="p-2 rounded-circle d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; background-color: #FFEBEE; color: #E53935;">
+                <div class="p-2 rounded-circle d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; background: var(--sidebar-active-bg); color: var(--brand-primary);">
                     <i class="fa-solid fa-sack-dollar fs-5"></i>
                 </div>
             </div>
@@ -131,24 +132,24 @@
 
     <!-- Tarjeta 2: TOTAL EFECTIVO EN CAJA -->
     <div class="col-12 col-sm-6 col-md-4">
-        <div class="card card-custom h-100 p-3 border-0 shadow-sm metric-card" style="border-top: 4px solid #10B981 !important; background: linear-gradient(180deg, #FFFFFF 0%, #F6FDF9 100%);">
+        <div class="card card-custom h-100 p-3 shadow-sm metric-card" style="border-top: 4px solid #10B981 !important;">
             <div class="d-flex justify-content-between align-items-start mb-2">
                 <div>
-                    <span class="badge px-2 py-1 rounded-pill fw-bold mb-1" style="background-color: #DCFCE7; color: #166534; font-size: 0.72rem; letter-spacing: 0.5px;">
+                    <span class="badge bg-success bg-opacity-10 text-success border border-success-subtle px-2 py-1 rounded-pill fw-bold mb-1" style="font-size: 0.72rem; letter-spacing: 0.5px;">
                         <i class="fa-solid fa-money-bills me-1"></i> EFECTIVO EN CAJA
                     </span>
-                    <h3 class="fw-bolder m-0 font-orbitron mt-1" style="color: #0F172A;">
+                    <h3 class="fw-bold m-0 font-mono mt-1" style="color: var(--text-primary);">
                         ${{ (total_efectivo)|cop }}
                     </h3>
                 </div>
-                <div class="p-2 rounded-circle d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; background-color: #DCFCE7; color: #10B981;">
+                <div class="p-2 rounded-circle d-flex align-items-center justify-content-center bg-success bg-opacity-10 text-success" style="width: 44px; height: 44px;">
                     <i class="fa-solid fa-coins fs-5"></i>
                 </div>
             </div>
-            <div class="d-flex align-items-center justify-content-between pt-2 border-top mt-auto" style="border-color: #E2E8F0 !important;">
+            <div class="d-flex align-items-center justify-content-between pt-2 border-top mt-auto">
                 <span class="small text-muted">Disponibilidad Inmediata</span>
                 {% set pct_efectivo = ((total_efectivo / total_general * 100)|round(1)) if total_general > 0 else 0 %}
-                <span class="badge bg-white border text-success fw-bold px-2 py-1 rounded-pill" style="font-size: 0.75rem;">
+                <span class="badge bg-light border text-success fw-bold px-2 py-1 rounded-pill font-mono" style="font-size: 0.75rem;">
                     {{ pct_efectivo }}% del Total
                 </span>
             </div>
@@ -157,24 +158,24 @@
 
     <!-- Tarjeta 3: DINERO DIGITAL CONSOLIDADO -->
     <div class="col-12 col-sm-6 col-md-4">
-        <div class="card card-custom h-100 p-3 border-0 shadow-sm metric-card" style="border-top: 4px solid #0284C7 !important; background: linear-gradient(180deg, #FFFFFF 0%, #F0F9FF 100%);">
+        <div class="card card-custom h-100 p-3 shadow-sm metric-card" style="border-top: 4px solid #0284C7 !important;">
             <div class="d-flex justify-content-between align-items-start mb-2">
                 <div>
-                    <span class="badge px-2 py-1 rounded-pill fw-bold mb-1" style="background-color: #E0F2FE; color: #0369A1; font-size: 0.72rem; letter-spacing: 0.5px;">
+                    <span class="badge bg-info bg-opacity-10 text-info-emphasis border border-info-subtle px-2 py-1 rounded-pill fw-bold mb-1" style="font-size: 0.72rem; letter-spacing: 0.5px;">
                         <i class="fa-solid fa-wallet me-1"></i> TRANSFERENCIAS / BANCOS
                     </span>
-                    <h3 class="fw-bolder m-0 font-orbitron mt-1" style="color: #0F172A;">
+                    <h3 class="fw-bold m-0 font-mono mt-1" style="color: var(--text-primary);">
                         ${{ (total_digital)|cop }}
                     </h3>
                 </div>
-                <div class="p-2 rounded-circle d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; background-color: #E0F2FE; color: #0284C7;">
+                <div class="p-2 rounded-circle d-flex align-items-center justify-content-center bg-info bg-opacity-10 text-info-emphasis" style="width: 44px; height: 44px;">
                     <i class="fa-solid fa-network-wired fs-5"></i>
                 </div>
             </div>
-            <div class="d-flex align-items-center justify-content-between pt-2 border-top mt-auto" style="border-color: #E2E8F0 !important;">
+            <div class="d-flex align-items-center justify-content-between pt-2 border-top mt-auto">
                 <span class="small text-muted">Canales Electrónicos</span>
                 {% set pct_digital = ((total_digital / total_general * 100)|round(1)) if total_general > 0 else 0 %}
-                <span class="badge bg-white border text-primary fw-bold px-2 py-1 rounded-pill" style="font-size: 0.75rem;">
+                <span class="badge bg-light border text-primary fw-bold px-2 py-1 rounded-pill font-mono" style="font-size: 0.75rem;">
                     {{ pct_digital }}% del Total
                 </span>
             </div>
@@ -197,12 +198,12 @@
                     </div>
                     <h4 class="fw-bolder m-0 font-orbitron" style="color: #6f42c1;">${{ (total_nequi)|cop }}</h4>
                 </div>
-                <div class="p-2 rounded-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; background-color: #F3E8FF; color: #6f42c1;">
+                <div class="p-2 rounded-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; background-color: rgba(111, 66, 193, 0.14); color: #A855F7;">
                     <i class="fa-solid fa-mobile-screen-button fs-5"></i>
                 </div>
             </div>
             {% set pct_nequi = ((total_nequi / total_digital * 100)|round(1)) if total_digital > 0 else 0 %}
-            <div class="progress mt-2" style="height: 4px; background-color: #F1F5F9;">
+            <div class="progress mt-2" style="height: 4px; background-color: var(--bg-subtle);">
                 <div class="progress-bar" role="progressbar" style="width: {{ pct_nequi }}%; background-color: #6f42c1;"></div>
             </div>
             <div class="d-flex justify-content-between mt-1 text-muted" style="font-size: 0.7rem;">
@@ -222,12 +223,12 @@
                     </div>
                     <h4 class="fw-bolder m-0 font-orbitron" style="color: #fd7e14;">${{ (total_bancolombia)|cop }}</h4>
                 </div>
-                <div class="p-2 rounded-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; background-color: #FFF4E5; color: #fd7e14;">
+                <div class="p-2 rounded-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; background-color: rgba(253, 126, 20, 0.14); color: #fd7e14;">
                     <i class="fa-solid fa-building-columns fs-5"></i>
                 </div>
             </div>
             {% set pct_bancolombia = ((total_bancolombia / total_digital * 100)|round(1)) if total_digital > 0 else 0 %}
-            <div class="progress mt-2" style="height: 4px; background-color: #F1F5F9;">
+            <div class="progress mt-2" style="height: 4px; background-color: var(--bg-subtle);">
                 <div class="progress-bar" role="progressbar" style="width: {{ pct_bancolombia }}%; background-color: #fd7e14;"></div>
             </div>
             <div class="d-flex justify-content-between mt-1 text-muted" style="font-size: 0.7rem;">
@@ -247,12 +248,12 @@
                     </div>
                     <h4 class="fw-bolder m-0 font-orbitron" style="color: #dc3545;">${{ (total_daviplata)|cop }}</h4>
                 </div>
-                <div class="p-2 rounded-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; background-color: #FFEBEF; color: #dc3545;">
+                <div class="p-2 rounded-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; background-color: rgba(220, 53, 69, 0.14); color: #dc3545;">
                     <i class="fa-solid fa-mobile-screen fs-5"></i>
                 </div>
             </div>
             {% set pct_daviplata = ((total_daviplata / total_digital * 100)|round(1)) if total_digital > 0 else 0 %}
-            <div class="progress mt-2" style="height: 4px; background-color: #F1F5F9;">
+            <div class="progress mt-2" style="height: 4px; background-color: var(--bg-subtle);">
                 <div class="progress-bar" role="progressbar" style="width: {{ pct_daviplata }}%; background-color: #dc3545;"></div>
             </div>
             <div class="d-flex justify-content-between mt-1 text-muted" style="font-size: 0.7rem;">
@@ -272,12 +273,12 @@
                     </div>
                     <h4 class="fw-bolder m-0 font-orbitron" style="color: #0052FF;">${{ (total_bolt)|cop }}</h4>
                 </div>
-                <div class="p-2 rounded-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; background-color: #EFF6FF; color: #0052FF;">
+                <div class="p-2 rounded-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; background-color: rgba(59, 130, 246, 0.14); color: #3B82F6;">
                     <i class="fa-solid fa-bolt fs-5"></i>
                 </div>
             </div>
             {% set pct_bolt = ((total_bolt / total_digital * 100)|round(1)) if total_digital > 0 else 0 %}
-            <div class="progress mt-2" style="height: 4px; background-color: #F1F5F9;">
+            <div class="progress mt-2" style="height: 4px; background-color: var(--bg-subtle);">
                 <div class="progress-bar" role="progressbar" style="width: {{ pct_bolt }}%; background-color: #0052FF;"></div>
             </div>
             <div class="d-flex justify-content-between mt-1 text-muted" style="font-size: 0.7rem;">
@@ -298,12 +299,12 @@
                     </div>
                     <h4 class="fw-bolder m-0 font-orbitron" style="color: var(--brand-pink);">${{ (total_transferencia_legacy)|cop }}</h4>
                 </div>
-                <div class="p-2 rounded-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; background-color: #FFE4EC; color: var(--brand-pink);">
+                <div class="p-2 rounded-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; background-color: var(--sidebar-active-bg); color: var(--brand-primary);">
                     <i class="fa-solid fa-clock-rotate-left fs-5"></i>
                 </div>
             </div>
             {% set pct_legacy = ((total_transferencia_legacy / total_digital * 100)|round(1)) if total_digital > 0 else 0 %}
-            <div class="progress mt-2" style="height: 4px; background-color: #F1F5F9;">
+            <div class="progress mt-2" style="height: 4px; background-color: var(--bg-subtle);">
                 <div class="progress-bar" role="progressbar" style="width: {{ pct_legacy }}%; background-color: var(--brand-pink);"></div>
             </div>
             <div class="d-flex justify-content-between mt-1 text-muted" style="font-size: 0.7rem;">
@@ -349,7 +350,7 @@
                             {% if metodo == 'efectivo' %}
                                 <span class="badge bg-light text-success border border-success border-opacity-25 rounded-pill px-3 py-2"><i class="fa-solid fa-money-bills me-1"></i> Efectivo</span>
                             {% elif metodo in ['bolt', 'bold'] %}
-                                <span class="badge bg-light text-primary border rounded-pill px-3 py-2" style="border-color: #0052FF !important; color: #0052FF !important; background-color: #EFF6FF !important;"><i class="fa-solid fa-bolt me-1"></i> Bolt</span>
+                                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle rounded-pill px-3 py-2"><i class="fa-solid fa-bolt me-1"></i> Bolt</span>
                             {% else %}
                                 <span class="badge bg-light text-primary border border-primary border-opacity-25 rounded-pill px-3 py-2"><i class="fa-solid fa-building-columns me-1"></i> {{ metodo|capitalize }}</span>
                             {% endif %}
@@ -360,7 +361,7 @@
                             {% elif metodo_legacy == 'mixto' %}
                                 <span class="badge bg-light text-dark border border-warning border-opacity-50 rounded-pill px-3 py-2"><i class="fa-solid fa-arrows-split-up-and-left me-1" style="color: #fd7e14;"></i> Pago Mixto</span>
                             {% elif metodo_legacy in ['bolt', 'bold'] %}
-                                <span class="badge bg-light text-primary border rounded-pill px-3 py-2" style="border-color: #0052FF !important; color: #0052FF !important; background-color: #EFF6FF !important;"><i class="fa-solid fa-bolt me-1"></i> Bolt</span>
+                                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle rounded-pill px-3 py-2"><i class="fa-solid fa-bolt me-1"></i> Bolt</span>
                             {% else %}
                                 <span class="badge bg-light text-primary border border-primary border-opacity-25 rounded-pill px-3 py-2"><i class="fa-solid fa-building-columns me-1"></i> {{ venta.metodo_pago|capitalize }}</span>
                             {% endif %}
@@ -379,7 +380,6 @@
                             {% if current_user.rol == 'admin' %}
                             <!-- Botón Editar Pago -->
                             <button type="button" class="btn btn-outline-dark btn-sm rounded-pill px-3 fw-bold shadow-sm w-100 d-flex align-items-center justify-content-center gap-1"
-                                    style="border-color: #CBD5E1; background-color: #F8FAFC; color: #0F172A;"
                                     data-bs-toggle="modal" data-bs-target="#modalEditarPago{{ venta.id }}">
                                 <i class="fa-solid fa-pen-to-square" style="color: var(--brand-primary);"></i> Editar Pago
                             </button>
@@ -417,7 +417,7 @@
                                             
                                             <div class="modal-body p-4 bg-white text-start">
                                                 <!-- Resumen del Total -->
-                                                <div class="p-3 rounded-3 mb-3 d-flex justify-content-between align-items-center" style="background-color: #FFF1F7; border: 1px solid rgba(255, 0, 127, 0.2);">
+                                                <div class="p-3 rounded-3 mb-3 d-flex justify-content-between align-items-center" style="background-color: var(--bg-subtle); border: 1px solid var(--brand-primary);">
                                                     <div>
                                                         <span class="d-block text-muted small fw-bold text-uppercase">Total Factura</span>
                                                         <span class="fs-4 fw-bolder" style="color: var(--brand-primary);">${{ (venta.monto_total)|cop }}</span>
@@ -552,7 +552,7 @@
                                                     </div>
 
                                                     <!-- Indicador de Balance en Tiempo Real -->
-                                                    <div class="mt-3 p-2 rounded-3 border" id="balance_box_{{ venta.id }}" style="background-color: #F8FAFC;">
+                                                    <div class="mt-3 p-2 rounded-3 border" id="balance_box_{{ venta.id }}" style="background-color: var(--bg-subtle);">
                                                         <div class="d-flex justify-content-between align-items-center">
                                                             <small class="text-muted fw-bold">Suma asignada:</small>
                                                             <span class="fw-bold" id="suma_display_{{ venta.id }}">$0</span>

@@ -1,14 +1,14 @@
 {
     "id": "/",
-    "name": "Maripocell - Accesorios & Tecnología",
-    "short_name": "Maripocell",
-    "description": "Sistema integral de gestión de inventario, punto de venta y finanzas Maripocell - Accesorios & Tecnología",
+    "name": "PERFUMERÍA SS",
+    "short_name": "Perfumería SS",
+    "description": "PERFUMERÍA SS - Alta Perfumería y Fragancias • Sistema integral de punto de venta, inventario y gestión comercial",
     "start_url": "/?source=pwa",
     "scope": "/",
     "display": "standalone",
     "orientation": "any",
     "background_color": "#FFFFFF",
-    "theme_color": "#D4AF37",
+    "theme_color": "#1C1917",
     "categories": [
         "business",
         "finance",
@@ -16,25 +16,25 @@
     ],
     "icons": [
         {
-            "src": "/static/img/icons/icon-192x192.png?v=maripocell_v3",
+            "src": "/static/img/icons/icon-192x192.png?v=perfumeriass_v1",
             "sizes": "192x192",
             "type": "image/png",
             "purpose": "any"
         },
         {
-            "src": "/static/img/icons/icon-192x192.png?v=maripocell_v3",
+            "src": "/static/img/icons/icon-maskable-192x192.png?v=perfumeriass_v1",
             "sizes": "192x192",
             "type": "image/png",
             "purpose": "maskable"
         },
         {
-            "src": "/static/img/icons/icon-512x512.png?v=maripocell_v3",
+            "src": "/static/img/icons/icon-512x512.png?v=perfumeriass_v1",
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "any"
         },
         {
-            "src": "/static/img/icons/icon-512x512.png?v=maripocell_v3",
+            "src": "/static/img/icons/icon-maskable-512x512.png?v=perfumeriass_v1",
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "maskable"
@@ -46,14 +46,14 @@
             "short_name": "Caja",
             "description": "Registrar venta en caja",
             "url": "/sales/caja_visual",
-            "icons": [{ "src": "/static/img/icons/icon-192x192.png?v=maripocell_v3", "sizes": "192x192" }]
+            "icons": [{ "src": "/static/img/icons/icon-192x192.png?v=perfumeriass_v1", "sizes": "192x192" }]
         },
         {
             "name": "Arqueo de Caja",
             "short_name": "Arqueo",
             "description": "Consultar o realizar arqueo de caja",
             "url": "/arqueo/nuevo",
-            "icons": [{ "src": "/static/img/icons/icon-192x192.png?v=maripocell_v3", "sizes": "192x192" }]
+            "icons": [{ "src": "/static/img/icons/icon-192x192.png?v=perfumeriass_v1", "sizes": "192x192" }]
         }
     ]
 }

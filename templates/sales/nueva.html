@@ -158,7 +158,7 @@
             <!-- Modo 2: Pago Dividido/Mixto (oculto por defecto) -->
             <div id="pago_mixto_section" style="display: none;">
                 <!-- Indicador visual del saldo restante -->
-                <div class="alert border-0 shadow-sm py-2 px-3 mb-3" id="saldo_restante_alert" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+                <div class="alert border shadow-sm py-2 px-3 mb-3" id="saldo_restante_alert" style="background: var(--bg-subtle);">
                     <div class="d-flex justify-content-between align-items-center">
                         <small class="fw-bold text-muted text-uppercase"><i class="fa-solid fa-scale-balanced me-1"></i> Saldo por cubrir:</small>
                         <span class="fw-bolder fs-5" id="saldo_restante" style="color: var(--brand-blue);">$0</span>
@@ -206,20 +206,22 @@
     /* Autocompletado mejorado */
     #autocomplete_results {
         box-shadow: 0 12px 28px rgba(0,0,0,0.15) !important;
-        border: 1px solid #dee2e6 !important;
+        border: 1px solid var(--border-default) !important;
+        background-color: var(--bg-surface) !important;
     }
     .autocomplete-item {
         cursor: pointer;
         transition: background-color 0.12s ease;
         padding: 10px 14px;
-        border-bottom: 1px solid #f1f3f5;
+        border-bottom: 1px solid var(--border-default);
+        color: var(--text-primary);
     }
     .autocomplete-item:last-child {
         border-bottom: none;
     }
     .autocomplete-item:hover,
     .autocomplete-item.active {
-        background-color: #f0fdfd !important;
+        background-color: var(--bg-subtle) !important;
     }
     .highlight-match {
         background-color: #fff3cd;
@@ -276,7 +278,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-4">
-                <div class="alert py-2 px-3 rounded-3 mb-4" style="background: #e8f4fd; border: 1px dashed #90c4e8;">
+                <div class="alert alert-info py-2 px-3 rounded-3 mb-4">
                     <small class="text-muted"><i class="fa-solid fa-circle-info text-primary me-1"></i>Usa esta opción para productos <strong>prestados de otros locales</strong>. No se descuenta stock propio.</small>
                 </div>
 
@@ -333,7 +335,7 @@
                         El precio que deseas cobrar está por debajo del límite autorizado para este producto. Requiere autorización remota de un administrador.
                     </p>
 
-                    <div class="p-3 rounded-3 mb-3" style="background-color: #F8FAFC; border: 1px solid #E2E8F0;">
+                    <div class="p-3 rounded-3 mb-3" style="background-color: var(--bg-subtle); border: 1px solid var(--border-default);">
                         <div class="fw-bold text-brand-black mb-2" id="aprob_producto_nombre">Nombre Producto</div>
                         <div class="d-flex justify-content-between text-muted small py-1 border-bottom">
                             <span>Precio Mínimo Permitido:</span>

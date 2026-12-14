@@ -9,8 +9,8 @@
         overflow: hidden;
         display: flex;
         flex-direction: column;
-        background-color: #FFFFFF;
-        border: 1px solid #E5E7EB;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-default);
         height: 100%;
     }
     .product-card:hover {
@@ -30,12 +30,12 @@
         position: relative;
         width: 100%;
         height: 140px;
-        background: linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%);
+        background: var(--bg-subtle);
         display: flex;
         align-items: center;
         justify-content: center;
         overflow: hidden;
-        border-bottom: 1px solid #E2E8F0;
+        border-bottom: 1px solid var(--border-default);
         flex-shrink: 0;
     }
     .product-img-box img {
@@ -115,18 +115,19 @@
 
     /* Botones de denominaciones rápidas de billetes */
     .btn-billete {
-        background: #fff;
-        border: 1px solid #dee2e6;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-default);
         border-radius: 8px;
         font-weight: 600;
+        font-family: var(--font-mono);
         font-size: 0.78rem;
-        color: #495057;
+        color: var(--text-primary);
         transition: all 0.15s ease;
     }
     .btn-billete:hover {
-        background: #e9ecef;
-        color: #212529;
-        border-color: #ced4da;
+        background: var(--bg-subtle);
+        color: var(--brand-primary);
+        border-color: var(--brand-primary);
     }
     .btn-billete:active {
         transform: scale(0.95);
@@ -135,9 +136,9 @@
     /* Estilos Premium con Destellos Dorados para el Panel de Balance POS */
     .balance-card-container {
         border-radius: 20px !important;
-        border: 1.5px solid rgba(212, 175, 55, 0.35) !important;
+        border: 1px solid var(--border-default) !important;
         box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06) !important;
-        background: #FFFFFF !important;
+        background: var(--bg-surface) !important;
         position: relative;
         overflow: hidden;
     }
@@ -145,16 +146,17 @@
     .balance-header-title {
         font-family: var(--font-heading);
         letter-spacing: 0.3px;
-        font-weight: 800;
-        color: #111827;
+        font-weight: 700;
+        color: var(--text-primary);
     }
 
-    /* Caja Destacada de Total a Cobrar con Destello Dorado */
+    /* Caja Destacada de Total a Cobrar */
     .total-charge-box {
-        background: linear-gradient(135deg, #FFFFFF 0%, #FFFDF7 40%, #FFF8E6 100%) !important;
-        border: 1.5px solid rgba(212, 175, 55, 0.45) !important;
+        background: var(--bg-subtle) !important;
+        border: 1px solid var(--border-default) !important;
+        border-bottom: 2px solid var(--brand-primary) !important;
         border-radius: 16px !important;
-        box-shadow: 0 4px 18px rgba(212, 175, 55, 0.16) !important;
+        box-shadow: var(--brand-neon-glow-sm) !important;
         position: relative;
         overflow: hidden;
         transition: all 0.25s ease;
@@ -195,15 +197,15 @@
         100% { left: 160%; }
     }
 
-    /* Botón de Procesar Cobro con Oro Tech y Shimmer */
+    /* Botón de Procesar Cobro */
     .btn-process-cobro-gold {
-        background: linear-gradient(135deg, #D4AF37 0%, #F3D079 50%, #E5B842 100%) !important;
-        color: #111827 !important;
-        font-weight: 900 !important;
+        background: var(--brand-primary) !important;
+        color: var(--brand-primary-text) !important;
+        font-weight: 700 !important;
         font-family: var(--font-heading);
         letter-spacing: 0.5px;
-        border: 1px solid #D4AF37 !important;
-        box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4) !important;
+        border: 1px solid var(--brand-primary) !important;
+        box-shadow: var(--brand-neon-glow-sm) !important;
         position: relative;
         overflow: hidden;
         transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
@@ -215,16 +217,16 @@
         left: -150%;
         width: 60%;
         height: 100%;
-        background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.45) 50%, transparent 100%);
+        background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.3) 50%, transparent 100%);
         transform: skewX(-25deg);
         animation: posShimmerLoop 4s infinite ease-in-out;
         pointer-events: none;
     }
     .btn-process-cobro-gold:hover {
-        background: linear-gradient(135deg, #E5B842 0%, #FCE8B2 50%, #F3D079 100%) !important;
-        transform: translateY(-3px) scale(1.01);
-        box-shadow: 0 10px 28px rgba(212, 175, 55, 0.55) !important;
-        color: #111827 !important;
+        background: var(--brand-primary-hover) !important;
+        transform: translateY(-2px);
+        box-shadow: var(--brand-neon-glow) !important;
+        color: var(--brand-primary-text) !important;
     }
     .btn-process-cobro-gold:active {
         transform: scale(0.98);
@@ -232,21 +234,21 @@
 
     /* Selector de Métodos de Pago Estilizado */
     .payment-method-group .btn-check:checked + .btn {
-        background: linear-gradient(135deg, #111827 0%, #1F2937 100%) !important;
-        color: #F9FAFB !important;
-        border-color: #111827 !important;
-        box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+        background: var(--brand-primary) !important;
+        color: var(--brand-primary-text) !important;
+        border-color: var(--brand-primary) !important;
+        box-shadow: var(--brand-neon-glow-sm);
     }
     .payment-method-group .btn {
-        border-color: #E2E8F0;
-        background: #FFFFFF;
-        color: #4B5563;
+        border-color: var(--border-default);
+        background: var(--bg-surface);
+        color: var(--text-secondary);
         transition: all 0.18s ease;
     }
     .payment-method-group .btn:hover {
-        border-color: rgba(212, 175, 55, 0.5);
-        background: #FFFDF8;
-        color: #111827;
+        border-color: var(--brand-primary);
+        background: var(--bg-subtle);
+        color: var(--text-primary);
     }
 
     /* Botón de limpiar buscador */
@@ -266,8 +268,8 @@
         left: 0;
         right: 0;
         z-index: 1050;
-        background: #FFFFFF;
-        border-top: 2px solid #E5E7EB;
+        background: var(--bg-surface);
+        border-top: 2px solid var(--border-default);
         box-shadow: 0 -8px 25px rgba(0, 0, 0, 0.12);
         padding: 12px 16px;
         transition: transform 0.25s ease-in-out;
@@ -425,7 +427,7 @@
         <div class="card card-custom balance-card-container p-4 position-sticky" style="top: 90px; height: auto;">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <div class="d-flex align-items-center gap-2">
-                    <div class="rounded-3 d-flex align-items-center justify-content-center text-dark fw-bold" style="width: 36px; height: 36px; background: linear-gradient(135deg, #D4AF37 0%, #F3D079 100%); box-shadow: 0 2px 8px rgba(212,175,55,0.3);">
+                    <div class="rounded-3 d-flex align-items-center justify-content-center fw-bold" style="width: 36px; height: 36px; background: linear-gradient(135deg, #D4AF37 0%, #F3D079 100%); color: #121212; box-shadow: 0 2px 8px rgba(212,175,55,0.3);">
                         <i class="fa-solid fa-cart-shopping"></i>
                     </div>
                     <h5 class="balance-header-title m-0">Balance & Cobro</h5>
@@ -434,7 +436,7 @@
                     <button type="button" class="btn btn-outline-primary btn-sm rounded-pill fw-bold d-lg-none" onclick="volverAlCatalogo()">
                         <i class="fa-solid fa-plus me-1"></i> Agregar más
                     </button>
-                    <span class="badge rounded-pill px-3 py-2 fw-bold" id="total_items" style="background: #111827; color: #D4AF37; border: 1px solid rgba(212,175,55,0.4);">0 items</span>
+                    <span class="badge rounded-pill px-3 py-2 fw-bold font-mono" id="total_items" style="background: var(--bg-subtle); color: var(--brand-primary); border: 1px solid var(--brand-primary);">0 items</span>
                 </div>
             </div>
             
@@ -450,7 +452,7 @@
             <div class="total-charge-box gold-shimmer-effect d-flex justify-content-between align-items-center py-3 px-3 mb-3">
                 <div>
                     <span class="text-muted fw-bold text-uppercase d-block" style="font-size: 0.75rem; letter-spacing: 0.8px;">Total a Cobrar:</span>
-                    <small class="badge rounded-pill fw-bold" style="font-size: 0.65rem; background: rgba(212,175,55,0.18); color: #926C09; border: 1px solid rgba(212,175,55,0.35);">
+                    <small class="badge rounded-pill fw-bold" style="font-size: 0.65rem; background: var(--sidebar-active-bg); color: var(--brand-primary); border: 1px solid var(--brand-primary);">
                         <i class="fa-solid fa-sparkles me-1"></i>Venta Directa
                     </small>
                 </div>
@@ -567,7 +569,7 @@
 <!-- Barra Flotante Inferior de Cobro para Celulares y Tablets -->
 <div class="mobile-cart-bar" id="mobileCartBar">
     <div class="d-flex align-items-center gap-2" style="cursor: pointer;" onclick="desplazarACaja()">
-        <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold shadow-sm" style="width: 42px; height: 42px; background: var(--brand-primary);">
+        <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold shadow-sm" style="width: 42px; height: 42px; background: var(--brand-primary); color: var(--brand-primary-text);">
             <i class="fa-solid fa-cart-shopping"></i>
         </div>
         <div>
@@ -606,7 +608,7 @@
 <div class="modal fade" id="modalAprobacionPrecio" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-labelledby="modalAprobacionPrecioLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
-            <div class="modal-header text-white" style="background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%); border-bottom: 3px solid var(--brand-primary);">
+            <div class="modal-header text-white" style="background: #1C1917; border-bottom: 3px solid var(--brand-primary);">
                 <h5 class="modal-title fw-bold text-white d-flex align-items-center gap-2" id="modalAprobacionPrecioLabel">
                     <i class="fa-solid fa-shield-halved" style="color: var(--brand-primary);"></i> Aprobación de Precio Requerida
                 </h5>
@@ -618,7 +620,7 @@
                         El precio que deseas cobrar está por debajo del límite autorizado para este producto. Requiere autorización remota de un administrador.
                     </p>
 
-                    <div class="p-3 rounded-3 mb-3" style="background-color: #F8FAFC; border: 1px solid #E2E8F0;">
+                    <div class="p-3 rounded-3 mb-3" style="background-color: var(--bg-subtle); border: 1px solid var(--border-default);">
                         <div class="fw-bold text-brand-black mb-2" id="aprob_producto_nombre">Nombre Producto</div>
                         <div class="d-flex justify-content-between text-muted small py-1 border-bottom">
                             <span>Precio Mínimo Permitido:</span>
