@@ -1,187 +1,154 @@
 {% extends "base.html" %}
 
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --btq-bg: #F1EFEA;
+        --btq-ivory: #F8F7F4;
+        --btq-surface: #FFFFFF;
+        --btq-border: #E6E2D8;
+        --btq-charcoal: #18181B;
+        --btq-muted: #6B6860;
+        --btq-gold: #B69354;
+        --btq-shadow: 0 10px 30px -10px rgba(24, 24, 27, 0.08), 0 4px 10px -4px rgba(182, 147, 84, 0.08);
+    }
+
+    body, .content-wrapper, main {
+        background-color: var(--btq-bg) !important;
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .btq-serif {
+        font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    .btq-eyebrow {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--btq-muted);
+    }
+
+    .btq-card {
+        background-color: var(--btq-surface) !important;
+        border: 1px solid var(--btq-border) !important;
+        border-radius: 10px !important;
+        box-shadow: var(--btq-shadow) !important;
+    }
+
+    .btq-input {
+        background-color: var(--btq-ivory) !important;
+        border: 1px solid var(--btq-border) !important;
+        border-radius: 8px !important;
+        color: var(--btq-charcoal) !important;
+        padding: 10px 12px !important;
+    }
+
+    .btq-input:focus {
+        border-color: var(--btq-gold) !important;
+        box-shadow: 0 0 0 2px rgba(182, 147, 84, 0.15) !important;
+    }
+
+    .btq-btn-primary {
+        background-color: var(--btq-charcoal) !important;
+        color: var(--btq-ivory) !important;
+        border: 1px solid var(--btq-gold) !important;
+        border-radius: 8px !important;
+        font-weight: 600;
+        padding: 10px 26px;
+        transition: all 0.2s ease;
+    }
+
+    .btq-btn-primary:hover {
+        background-color: #27272A !important;
+        color: #FFFFFF !important;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="row justify-content-center">
-    <div class="col-md-8">
-        <div class="d-flex align-items-center mb-4">
-            <a href="/inventory" class="btn btn-light rounded-circle me-3 border-0"><i class="fa-solid fa-arrow-left"></i></a>
-            <h2 class="fw-bold text-brand-black mb-0">{% if producto %}Editar Producto{% else %}Crear Producto{% endif %}</h2>
+    <div class="col-lg-9 col-xl-8">
+        <div class="d-flex align-items-center mb-4 pb-3" style="border-bottom: 1px solid var(--btq-border);">
+            <a href="{{ url_for('inventory_bp.index') }}" class="btn btn-light border me-3" style="border-radius: 8px; border-color: var(--btq-border) !important;">
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
+            <div>
+                <div class="btq-eyebrow" style="color: var(--btq-gold);">Perfumería SS · Catálogo</div>
+                <h2 class="btq-serif fw-bold mb-0" style="color: var(--btq-charcoal);">
+                    {% if producto %}Editar Fragancia{% else %}Nueva Fragancia{% endif %}
+                </h2>
+            </div>
         </div>
 
-        <div class="card card-custom p-5">
+        <div class="btq-card p-4 p-md-5">
             <form method="POST" enctype="multipart/form-data">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-                
+
                 <div class="row g-4">
+                    <div class="col-md-3">
+                        <label class="form-label btq-eyebrow">SKU / Referencia <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control btq-input" name="sku" required placeholder="Ej: SAU-100" value="{{ producto.sku if producto else '' }}">
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label btq-eyebrow">Nombre de la Fragancia <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control btq-input" name="nombre" required placeholder="Ej: Dior Sauvage EDP 100ml" value="{{ producto.nombre if producto else '' }}">
+                    </div>
                     <div class="col-md-4">
-                        <label class="form-label fw-bold text-brand-black">SKU / Código Maestro</label>
-                        <input type="text" class="form-control bg-light border-0" name="sku" required placeholder="Ej: FUNDA-XXX" value="{{ producto.sku if producto else '' }}">
-                    </div>
-                    <div class="col-md-8">
-                        <label class="form-label fw-bold text-brand-black">Nombre del Producto Maestro</label>
-                        <input type="text" class="form-control bg-light border-0" name="nombre" required placeholder="Acme Case Pro" value="{{ producto.nombre if producto else '' }}">
-                    </div>
-                    
-                    <div class="col-md-12">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h5 class="fw-bold text-brand-black mb-0"><i class="fa-solid fa-sitemap me-2"></i>Subcategorías</h5>
-                            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" id="addVariantBtn">
-                                <i class="fa-solid fa-plus me-1"></i> Añadir Subcategoría
-                            </button>
-                        </div>
-                        <div class="alert alert-info py-2 small border-0 rounded-3">
-                            <i class="fa-solid fa-circle-info me-1"></i> Si no añades variantes, el sistema usará los valores base (stock y precios) definidos abajo.
-                        </div>
-                        
-                        <div id="variantsContainer" class="mb-4">
-                            {% if producto and producto.variantes %}
-                                {% for v in producto.variantes %}
-                                <div class="variant-row card border-0 shadow-sm p-3 mb-2 bg-white">
-                                    <input type="hidden" name="variant_id[]" value="{{ v.id }}">
-                                    <div class="row g-2 align-items-end">
-                                        <div class="col-md-3">
-                                            <label class="form-label small fw-bold">Nombre</label>
-                                            <input type="text" name="v_nombre[]" class="form-control form-control-sm" value="{{ v.nombre_variante }}" required>
-                                        </div>
-                                        <div class="col-md-2">
-                                            <label class="form-label small fw-bold">Stock</label>
-                                            <input type="number" name="v_stock[]" class="form-control form-control-sm" value="{{ v.cantidad_stock }}" required>
-                                        </div>
-                                        <div class="col-md-2">
-                                            <label class="form-label small fw-bold">Costo</label>
-                                            <input type="number" step="1" name="v_costo[]" class="form-control form-control-sm" value="{{ "%.0f"|format(v.precio_costo|float) if v.precio_costo else '' }}">
-                                        </div>
-                                        <div class="col-md-2">
-                                            <label class="form-label small fw-bold">P. Min</label>
-                                            <input type="number" step="1" name="v_min[]" class="form-control form-control-sm" value="{{ "%.0f"|format(v.precio_minimo|float) if v.precio_minimo else '' }}">
-                                        </div>
-                                        <div class="col-md-2">
-                                            <label class="form-label small fw-bold">P. Sug</label>
-                                            <input type="number" step="1" name="v_sug[]" class="form-control form-control-sm" value="{{ "%.0f"|format(v.precio_sugerido|float) if v.precio_sugerido else '' }}">
-                                        </div>
-                                        <div class="col-md-1 text-end">
-                                            <button type="button" class="btn btn-sm btn-link text-danger remove-variant" title="Eliminar"><i class="fa-solid fa-trash"></i></button>
-                                        </div>
-                                    </div>
-                                </div>
-                                {% endfor %}
-                            {% endif %}
-                        </div>
+                        <label class="form-label btq-eyebrow">Dueño / Socio <span class="text-danger">*</span></label>
+                        <select class="form-select btq-input fw-semibold" name="socio_id" required>
+                            <option value="" disabled {% if not producto %}selected{% endif %}>Selecciona un socio...</option>
+                            {% for s in socios %}
+                                <option value="{{ s.id }}" {% if producto and producto.socio_id == s.id %}selected{% endif %}>{{ s.nombre }}</option>
+                            {% endfor %}
+                        </select>
                     </div>
 
-                    <div id="baseInfoSection" class="row g-4 {% if producto and producto.variantes %}d-none{% endif %}">
-                        <div class="col-md-3 mt-4">
-                            <label class="form-label fw-bold text-brand-black text-truncate">Existencias (Base)</label>
-                            <input type="number" class="form-control bg-light border-0" name="cantidad_stock" value="{{ producto.cantidad_stock if producto else '0' }}">
-                        </div>
-                        <div class="col-md-3 mt-4">
-                            <label class="form-label fw-bold text-brand-black text-truncate">Costo Compra (Base)</label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-white border-0">$</span>
-                                <input type="number" step="1" class="form-control bg-light border-0" name="precio_costo" value="{{ "%.0f"|format(producto.precio_costo|float) if producto else '0' }}">
-                            </div>
-                        </div>
-                        <div class="col-md-3 mt-4">
-                            <label class="form-label fw-bold text-brand-black text-truncate">Precio Mínimo (Base)</label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-white border-0">$</span>
-                                <input type="number" step="1" class="form-control bg-light border-0" name="precio_minimo" value="{{ "%.0f"|format(producto.precio_minimo|float) if producto else '0' }}">
-                            </div>
-                        </div>
-                        <div class="col-md-3 mt-4">
-                            <label class="form-label fw-bold text-brand-black text-truncate">Precio Sugerido (Base)</label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-white border-0">$</span>
-                                <input type="number" step="1" class="form-control bg-light border-0" name="precio_sugerido" value="{{ "%.0f"|format(producto.precio_sugerido|float) if producto else '0' }}">
-                            </div>
-                        </div>
+                    <div class="col-md-3">
+                        <label class="form-label btq-eyebrow">Stock Inicial / Actual</label>
+                        <input type="number" class="form-control btq-input" name="cantidad_stock" value="{{ producto.cantidad_stock if producto else '0' }}" min="0">
                     </div>
-                    
-                    <div class="col-md-6 mt-4">
-                        <label class="form-label fw-bold text-brand-black">Imagen del Producto Maestro</label>
-                        <input type="file" class="form-control bg-light border-0" name="imagen" accept="image/*">
+                    <div class="col-md-3">
+                        <label class="form-label btq-eyebrow">Costo Compra ($)</label>
+                        <input type="number" step="1" class="form-control btq-input" name="precio_costo" value="{{ "%.0f"|format(producto.precio_costo|float) if producto else '0' }}" min="0">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label btq-eyebrow">Precio Mínimo ($)</label>
+                        <input type="number" step="1" class="form-control btq-input" name="precio_minimo" value="{{ "%.0f"|format(producto.precio_minimo|float) if producto else '0' }}" min="0">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label btq-eyebrow">Precio Sugerido ($)</label>
+                        <input type="number" step="1" class="form-control btq-input" name="precio_sugerido" value="{{ "%.0f"|format(producto.precio_sugerido|float) if producto else '0' }}" min="0">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label btq-eyebrow">Imagen de la Fragancia</label>
+                        <input type="file" class="form-control btq-input" name="imagen" accept="image/*">
                         {% if producto and producto.imagen %}
                             <small class="text-muted d-block mt-2">Imagen actual: <a href="{{ url_for('static', filename='uploads/' ~ producto.imagen) }}" target="_blank">{{ producto.imagen }}</a></small>
                         {% endif %}
                     </div>
-                    <div class="col-md-6 mt-4">
-                        <label class="form-label fw-bold text-brand-black">Observaciones Generales</label>
-                        <textarea class="form-control bg-light border-0" name="observacion" rows="3" placeholder="Notas sobre el producto maestro...">{{ producto.observacion if producto and producto.observacion else '' }}</textarea>
+                    <div class="col-md-6">
+                        <label class="form-label btq-eyebrow">Observaciones / Notas</label>
+                        <textarea class="form-control btq-input" name="observacion" rows="3" placeholder="Notas olfativas, presentación o detalles...">{{ producto.observacion if producto and producto.observacion else '' }}</textarea>
                     </div>
                 </div>
 
-                <hr class="my-5 border-light">
-                
-                <div class="text-end">
-                    <a href="/inventory" class="btn btn-link text-muted text-decoration-none fw-bold me-3">Cancelar</a>
-                    <!-- Botón Guardar en Azul Turquesa -->
-                    <button type="submit" class="btn btn-blue px-5 py-2 rounded-pill shadow-sm fw-bold">
-                        Guardar Producto Maestro
+                <hr class="my-4" style="border-color: var(--btq-border);">
+
+                <div class="d-flex justify-content-end align-items-center gap-3">
+                    <a href="{{ url_for('inventory_bp.index') }}" class="text-muted text-decoration-none fw-semibold">Cancelar</a>
+                    <button type="submit" class="btn btq-btn-primary">
+                        {% if producto %}Guardar Cambios{% else %}Registrar Fragancia{% endif %}
                     </button>
                 </div>
             </form>
         </div>
     </div>
 </div>
-
-<template id="variantTemplate">
-    <div class="variant-row card border-0 shadow-sm p-3 mb-2 bg-white animate__animated animate__fadeInUp">
-        <input type="hidden" name="variant_id[]" value="">
-        <div class="row g-2 align-items-end">
-            <div class="col-md-3">
-                <label class="form-label small fw-bold">Nombre de Subcategoría</label>
-                <input type="text" name="v_nombre[]" class="form-control form-control-sm" placeholder="Ej: Rojo / L" required>
-            </div>
-            <div class="col-md-2">
-                <label class="form-label small fw-bold">Stock</label>
-                <input type="number" name="v_stock[]" class="form-control form-control-sm" placeholder="0" required>
-            </div>
-            <div class="col-md-2">
-                <label class="form-label small fw-bold">Costo</label>
-                <input type="number" step="1" name="v_costo[]" class="form-control form-control-sm" placeholder="Opcional">
-            </div>
-            <div class="col-md-2">
-                <label class="form-label small fw-bold">P. Min</label>
-                <input type="number" step="1" name="v_min[]" class="form-control form-control-sm" placeholder="Opcional">
-            </div>
-            <div class="col-md-2">
-                <label class="form-label small fw-bold">P. Sug</label>
-                <input type="number" step="1" name="v_sug[]" class="form-control form-control-sm" placeholder="Opcional">
-            </div>
-            <div class="col-md-1 text-end">
-                <button type="button" class="btn btn-sm btn-link text-danger remove-variant" title="Eliminar"><i class="fa-solid fa-trash"></i></button>
-            </div>
-        </div>
-    </div>
-</template>
-
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const container = document.getElementById('variantsContainer');
-    const addBtn = document.getElementById('addVariantBtn');
-    const template = document.getElementById('variantTemplate');
-    const baseInfoSection = document.getElementById('baseInfoSection');
-
-    function toggleBaseInfo() {
-        if (container.children.length > 0) {
-            baseInfoSection.classList.add('d-none');
-        } else {
-            baseInfoSection.classList.remove('d-none');
-        }
-    }
-
-    addBtn.addEventListener('click', () => {
-        const clone = template.content.cloneNode(true);
-        container.appendChild(clone);
-        toggleBaseInfo();
-    });
-
-    container.addEventListener('click', (e) => {
-        if (e.target.closest('.remove-variant')) {
-            e.target.closest('.variant-row').remove();
-            toggleBaseInfo();
-        }
-    });
-});
-</script>
 {% endblock %}

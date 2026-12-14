@@ -302,11 +302,12 @@ if __name__ == '__main__':
     
     # ---------------- LÓGICA DE INICIALIZACIÓN ----------------
     with app.app_context():
-        from models import db, User
+        from models import db, User, seed_initial_socios
         from werkzeug.security import generate_password_hash
         
         # Aseguramos que las tablas existan sin romper migraciones
         db.create_all()
+        seed_initial_socios()
         
         # Crear la carpeta de imágenes si no existe
         os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)

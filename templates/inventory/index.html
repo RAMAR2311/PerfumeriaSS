@@ -1,336 +1,621 @@
 {% extends "base.html" %}
 
-{% block content %}
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <style>
-    .action-btn-hover {
-        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-        background-color: var(--bg-subtle) !important;
-        border-color: var(--border-default) !important;
-        color: var(--text-primary) !important;
+    :root {
+        --btq-bg: #F1EFEA;
+        --btq-ivory: #F8F7F4;
+        --btq-surface: #FFFFFF;
+        --btq-border: #E6E2D8;
+        --btq-gold-border: #C8A96E;
+        --btq-charcoal: #18181B;
+        --btq-muted: #6B6860;
+        --btq-gold: #B69354;
+        --btq-gold-light: #E5C158;
+        --btq-gold-gradient: linear-gradient(90deg, #D4AF37, #F3E5AB, #B69354);
+        --btq-santiago: #1E3A5F;
+        --btq-sebastian: #6B2D38;
+        --btq-emerald: #1F4E3D;
+        --btq-shadow: 0 10px 30px -10px rgba(24, 24, 27, 0.08), 0 4px 10px -4px rgba(182, 147, 84, 0.08);
     }
-    .action-btn-hover:hover {
-        background-color: var(--brand-primary) !important;
-        border-color: var(--brand-primary) !important;
-        color: var(--brand-primary-text) !important;
-        transform: translateY(-2px);
-        box-shadow: var(--brand-neon-glow-sm) !important;
+
+    body, .content-wrapper, main {
+        background-color: var(--btq-bg) !important;
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     }
-    .action-btn-hover:hover i {
-        color: var(--brand-primary-text) !important;
+
+    .btq-serif {
+        font-family: 'Playfair Display', Georgia, serif;
     }
-    .action-btn-danger-hover {
-        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-        background-color: var(--bg-subtle) !important;
-        border-color: var(--border-default) !important;
-        color: var(--text-primary) !important;
+
+    .btq-eyebrow {
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--btq-muted);
     }
-    .action-btn-danger-hover:hover {
-        background-color: #dc3545 !important;
-        border-color: #dc3545 !important;
-        color: #ffffff !important;
-        transform: translateY(-2px);
-        box-shadow: 0 4px 10px rgba(220, 53, 69, 0.25) !important;
+
+    .btq-card {
+        background: linear-gradient(180deg, #FFFFFF 0%, #FAF8F3 100%) !important;
+        border: 1px solid #DFD9CC !important;
+        border-radius: 10px !important;
+        box-shadow: 0 14px 34px -12px rgba(24, 24, 27, 0.12), 0 4px 12px -4px rgba(182, 147, 84, 0.12) !important;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.25s ease;
     }
-    .action-btn-danger-hover:hover i {
-        color: #ffffff !important;
+
+    .btq-kpi-card {
+        cursor: default;
+    }
+
+    .btq-kpi-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--btq-gold-border) !important;
+        box-shadow: 0 18px 40px -12px rgba(24, 24, 27, 0.16), 0 6px 16px -4px rgba(182, 147, 84, 0.2) !important;
+    }
+
+    .btq-kpi-card::after {
+        content: '';
+        position: absolute;
+        top: -45px;
+        right: -45px;
+        width: 145px;
+        height: 145px;
+        background: radial-gradient(circle, rgba(212, 175, 55, 0.16) 0%, transparent 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .btq-kpi-top-blue::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #1E3A5F 0%, #345C8E 100%);
+    }
+
+    .btq-kpi-top-gold::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--btq-gold-gradient);
+    }
+
+    .btq-kpi-dark {
+        background: linear-gradient(145deg, #18181B 0%, #27272A 100%) !important;
+        border: 1px solid #32323A !important;
+        border-radius: 10px !important;
+        box-shadow: 0 16px 36px -12px rgba(24, 24, 27, 0.35), 0 4px 14px -4px rgba(182, 147, 84, 0.22) !important;
+        color: var(--btq-ivory) !important;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.25s ease;
+    }
+
+    .btq-kpi-dark:hover {
+        transform: translateY(-3px);
+        border-color: var(--btq-gold-border) !important;
+    }
+
+    .btq-kpi-dark::after {
+        content: '';
+        position: absolute;
+        top: -45px;
+        right: -45px;
+        width: 155px;
+        height: 155px;
+        background: radial-gradient(circle, rgba(229, 193, 88, 0.24) 0%, transparent 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .btq-kpi-dark::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--btq-gold-gradient);
+        pointer-events: none;
+    }
+
+    .btq-gold-text-grad {
+        background: linear-gradient(135deg, #F3E5AB 0%, #E5C158 50%, #B69354 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .btq-icon-box {
+        width: 42px;
+        height: 42px;
+        border-radius: 8px;
+        background: linear-gradient(145deg, #FAF8F3 0%, #EFECE4 100%);
+        border: 1px solid #DFD9CC;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--btq-charcoal);
+        flex-shrink: 0;
+    }
+
+    .btq-icon-box-gold {
+        width: 42px;
+        height: 42px;
+        border-radius: 8px;
+        background: rgba(229, 193, 88, 0.14);
+        border: 1px solid rgba(229, 193, 88, 0.35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--btq-gold-light);
+        flex-shrink: 0;
+    }
+
+    .btq-btn-primary {
+        background-color: var(--btq-charcoal) !important;
+        color: var(--btq-ivory) !important;
+        border: 1px solid var(--btq-gold) !important;
+        border-radius: 8px !important;
+        font-weight: 600;
+        font-size: 0.85rem;
+        padding: 9px 18px;
+        transition: all 0.2s ease;
+        text-decoration: none;
+    }
+
+    .btq-btn-primary:hover {
+        background-color: #27272A !important;
+        color: #FFFFFF !important;
+        transform: translateY(-1px);
+    }
+
+    .btq-btn-outline {
+        background-color: var(--btq-surface) !important;
+        color: var(--btq-charcoal) !important;
+        border: 1px solid var(--btq-border) !important;
+        border-radius: 8px !important;
+        font-weight: 600;
+        font-size: 0.85rem;
+        padding: 9px 16px;
+        transition: all 0.2s ease;
+    }
+
+    .btq-btn-outline:hover {
+        border-color: var(--btq-gold-border) !important;
+        background-color: var(--btq-ivory) !important;
+    }
+
+    /* Filtros de Socio */
+    .btq-socio-pill {
+        border-radius: 6px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        padding: 6px 14px;
+        border: 1px solid var(--btq-border);
+        background-color: var(--btq-ivory);
+        color: var(--btq-charcoal);
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .btq-socio-pill:hover {
+        border-color: var(--btq-gold-border);
+        color: var(--btq-charcoal);
+    }
+
+    .btq-socio-pill.active-all {
+        background-color: var(--btq-charcoal);
+        border-color: var(--btq-charcoal);
+        color: var(--btq-ivory);
+    }
+
+    .btq-socio-pill.active-primary {
+        background-color: var(--btq-santiago);
+        border-color: var(--btq-santiago);
+        color: #FFFFFF;
+    }
+
+    .btq-socio-pill.active-purple {
+        background-color: var(--btq-sebastian);
+        border-color: var(--btq-sebastian);
+        color: #FFFFFF;
+    }
+
+    /* Badges de Socio en Tabla */
+    .badge-socio-primary {
+        background-color: rgba(30, 58, 95, 0.08) !important;
+        color: var(--btq-santiago) !important;
+        border: 1px solid rgba(30, 58, 95, 0.28) !important;
+    }
+
+    .badge-socio-purple {
+        background-color: rgba(107, 45, 56, 0.08) !important;
+        color: var(--btq-sebastian) !important;
+        border: 1px solid rgba(107, 45, 56, 0.28) !important;
+    }
+
+    .badge-socio-secondary {
+        background-color: #F4F4F5 !important;
+        color: #52525B !important;
+        border: 1px solid #D4D4D8 !important;
+    }
+
+    /* Stock Badges */
+    .btq-stock-low {
+        background-color: #FEF2F2;
+        border: 1px solid #FECACA;
+        color: #991B1B;
+        font-size: 0.78rem;
+        font-weight: 600;
+        padding: 5px 10px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .btq-stock-low::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background-color: #DC2626;
+    }
+
+    .btq-stock-ok {
+        background-color: var(--btq-ivory);
+        border: 1px solid var(--btq-border);
+        color: var(--btq-charcoal);
+        font-size: 0.78rem;
+        font-weight: 600;
+        padding: 5px 10px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    /* Tabla */
+    .btq-table thead th {
+        background-color: var(--btq-ivory) !important;
+        color: var(--btq-muted) !important;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        border-bottom: 1px solid var(--btq-border) !important;
+        padding-top: 14px;
+        padding-bottom: 14px;
+    }
+
+    .btq-table tbody td {
+        border-bottom: 1px solid #EFECE4 !important;
+        padding-top: 14px;
+        padding-bottom: 14px;
+        vertical-align: middle;
+    }
+
+    .btq-table tbody tr:hover {
+        background-color: #FAF8F3 !important;
+    }
+
+    /* Botones de Acción 36x36 */
+    .btq-action-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        border: 1px solid var(--btq-border);
+        background-color: var(--btq-ivory);
+        color: var(--btq-charcoal);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        text-decoration: none;
+    }
+
+    .btq-action-btn:hover {
+        background-color: var(--btq-charcoal);
+        border-color: var(--btq-charcoal);
+        color: var(--btq-ivory);
+        transform: translateY(-1px);
+    }
+
+    .btq-action-btn-danger:hover {
+        background-color: #991B1B;
+        border-color: #991B1B;
+        color: #FFFFFF;
+    }
+
+    /* Paginación Boutique */
+    .btq-pagination .page-link {
+        border-radius: 6px !important;
+        border: 1px solid var(--btq-border);
+        background-color: var(--btq-surface);
+        color: var(--btq-charcoal);
+        font-weight: 600;
+        font-size: 0.82rem;
+        padding: 7px 13px;
+    }
+
+    .btq-pagination .page-link:hover {
+        border-color: var(--btq-gold-border);
+        background-color: var(--btq-ivory);
+    }
+
+    .btq-pagination .page-item.active .page-link {
+        background-color: var(--btq-charcoal);
+        border-color: var(--btq-gold);
+        color: var(--btq-ivory);
+    }
+
+    .btq-pagination .page-item.disabled .page-link {
+        opacity: 0.45;
     }
 </style>
+{% endblock %}
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="fw-bold text-brand-black m-0">Inventario Central</h2>
-    <div class="d-flex gap-2">
-        <button type="button" class="btn btn-outline-success rounded-pill px-4 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#importarModal">
-            <i class="fa-solid fa-file-excel me-1"></i> Importar Masivo
+{% block content %}
+<!-- Encabezado Editorial -->
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4 pb-3 pt-2" style="border-bottom: 1px solid var(--btq-border);">
+    <div>
+        <div class="btq-eyebrow mb-1" style="color: var(--btq-gold);">Perfumería SS · Gestión de Stock</div>
+        <h1 class="btq-serif fw-bold mb-0" style="font-size: 2rem; color: var(--btq-charcoal); letter-spacing: -0.02em;">Catálogo de Fragancias</h1>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btq-btn-outline" data-bs-toggle="modal" data-bs-target="#importarModal">
+            <i class="fa-solid fa-file-excel me-1" style="color: var(--btq-emerald);"></i> Importar Masivo
         </button>
-        <a href="/inventory/nuevo" class="btn btn-blue rounded-pill px-4 fw-bold shadow-sm">
-            <i class="fa-solid fa-plus me-1"></i> Nuevo Producto
+        <a href="/inventory/nuevo" class="btq-btn-primary d-inline-flex align-items-center">
+            <i class="fa-solid fa-plus me-2" style="color: var(--btq-gold-light);"></i> Nuevo Producto
         </a>
     </div>
 </div>
 
-<!-- Fila de Tarjetas Dinámicas de Inventario (Mismo color de tarjeta de Proveedores: #7BC8D0) -->
+<!-- 3 Tarjetas KPI Superiores -->
 <div class="row g-3 mb-4">
     <!-- 1. Cantidad de Productos -->
     <div class="col-12 col-md-4">
-        <div class="card card-custom h-100 p-4 border-0 shadow-sm bg-white" style="border-left: 5px solid #7BC8D0 !important; border-radius: 16px;">
-            <div class="d-flex justify-content-between align-items-center mb-2">
+        <div class="btq-card btq-kpi-card btq-kpi-top-blue h-100 p-4">
+            <div class="d-flex justify-content-between align-items-start mb-3" style="position: relative; z-index: 2;">
                 <div>
-                    <span class="text-muted small fw-bold text-uppercase d-block mb-1" style="letter-spacing: 0.5px;">Cantidad de Productos</span>
-                    <h2 class="fw-bolder mb-0 text-brand-black font-orbitron">
-                        {{ "{:,.0f}".format(total_unidades_fisicas) }} <span class="fs-6 text-muted fw-normal">uds.</span>
+                    <span class="btq-eyebrow d-block mb-1">Cantidad de Productos</span>
+                    <h2 class="btq-serif fw-bold mb-0" style="font-size: 2rem; color: var(--btq-charcoal);">
+                        {{ "{:,.0f}".format(total_unidades_fisicas) }} <span class="fs-6 fw-normal" style="font-family: 'Plus Jakarta Sans', sans-serif; color: var(--btq-muted);">uds.</span>
                     </h2>
                 </div>
-                <div class="rounded-circle p-3 d-flex align-items-center justify-content-center shadow-sm" style="background-color: rgba(123, 200, 208, 0.15); width: 52px; height: 52px;">
-                    <i class="fa-solid fa-boxes-stacked fs-4" style="color: #4ea5ad;"></i>
+                <div class="btq-icon-box" style="background: linear-gradient(145deg, rgba(30, 58, 95, 0.1) 0%, rgba(30, 58, 95, 0.04) 100%); border-color: rgba(30, 58, 95, 0.25); color: var(--btq-santiago);">
+                    <i class="fa-solid fa-boxes-stacked"></i>
                 </div>
             </div>
-            <div class="mt-2 pt-2 border-top d-flex justify-content-between align-items-center text-muted small">
-                <span><i class="fa-solid fa-tag me-1 text-muted"></i> <strong>{{ total_productos }}</strong> referencias activas</span>
-                <span class="badge bg-light text-dark border rounded-pill px-2 py-1">Stock Físico</span>
+            <div class="pt-2 d-flex justify-content-between align-items-center small" style="position: relative; z-index: 2; border-top: 1px solid var(--btq-border); color: var(--btq-muted);">
+                <span><strong style="color: var(--btq-charcoal);">{{ total_productos }}</strong> referencias activas</span>
+                <span class="badge rounded-2 px-2 py-1" style="background-color: var(--btq-ivory); border: 1px solid var(--btq-border); color: var(--btq-charcoal);">Stock Físico</span>
             </div>
         </div>
     </div>
 
-    <!-- 2. Valor de Productos a Costo -->
+    <!-- 2. Valor Productos a Costo -->
     <div class="col-12 col-md-4">
-        <div class="card card-custom h-100 p-4 border-0 shadow-sm bg-white" style="border-left: 5px solid #7BC8D0 !important; border-radius: 16px;">
-            <div class="d-flex justify-content-between align-items-center mb-2">
+        <div class="btq-card btq-kpi-card btq-kpi-top-gold h-100 p-4">
+            <div class="d-flex justify-content-between align-items-start mb-3" style="position: relative; z-index: 2;">
                 <div>
-                    <span class="text-muted small fw-bold text-uppercase d-block mb-1" style="letter-spacing: 0.5px;">Valor Productos a Costo</span>
-                    <h2 class="fw-bolder mb-0 text-brand-black font-orbitron">
+                    <span class="btq-eyebrow d-block mb-1">Valor Productos a Costo</span>
+                    <h2 class="btq-serif fw-bold mb-0" style="font-size: 2rem; color: var(--btq-charcoal);">
                         ${{ (valor_costo)|cop }}
                     </h2>
                 </div>
-                <div class="rounded-circle p-3 d-flex align-items-center justify-content-center shadow-sm" style="background-color: rgba(123, 200, 208, 0.15); width: 52px; height: 52px;">
-                    <i class="fa-solid fa-file-invoice-dollar fs-4" style="color: #4ea5ad;"></i>
+                <div class="btq-icon-box" style="background: linear-gradient(145deg, rgba(182, 147, 84, 0.18) 0%, rgba(182, 147, 84, 0.06) 100%); border-color: rgba(182, 147, 84, 0.35); color: var(--btq-gold);">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
                 </div>
             </div>
-            <div class="mt-2 pt-2 border-top d-flex justify-content-between align-items-center text-muted small">
-                <span><i class="fa-solid fa-calculator me-1 text-muted"></i> Inversión en inventario</span>
-                <span class="badge bg-light text-dark border rounded-pill px-2 py-1">Costo Adquisición</span>
+            <div class="pt-2 d-flex justify-content-between align-items-center small" style="position: relative; z-index: 2; border-top: 1px solid var(--btq-border); color: var(--btq-muted);">
+                <span>Inversión en inventario</span>
+                <span class="badge rounded-2 px-2 py-1" style="background-color: var(--btq-ivory); border: 1px solid var(--btq-border); color: var(--btq-charcoal);">Costo Adquisición</span>
             </div>
         </div>
     </div>
 
-    <!-- 3. Valor de Productos a Venta -->
+    <!-- 3. Protagonista Oscura: Valor Productos a Venta / Margen Proyectado -->
     <div class="col-12 col-md-4">
-        <div class="card card-custom h-100 p-4 border-0 shadow-sm bg-white" style="border-left: 5px solid #7BC8D0 !important; border-radius: 16px;">
-            <div class="d-flex justify-content-between align-items-center mb-2">
+        <div class="btq-kpi-dark h-100 p-4">
+            <div class="d-flex justify-content-between align-items-start mb-3" style="position: relative; z-index: 2;">
                 <div>
-                    <span class="text-muted small fw-bold text-uppercase d-block mb-1" style="letter-spacing: 0.5px;">Valor Productos a Venta</span>
-                    <h2 class="fw-bolder mb-0 text-brand-black font-orbitron">
+                    <span class="btq-eyebrow d-block mb-1" style="color: rgba(248, 247, 244, 0.72);">Valor Productos a Venta</span>
+                    <h2 class="btq-serif fw-bold mb-0 btq-gold-text-grad" style="font-size: 2rem;">
                         ${{ (valor_sugerido)|cop }}
                     </h2>
                 </div>
-                <div class="rounded-circle p-3 d-flex align-items-center justify-content-center shadow-sm" style="background-color: rgba(123, 200, 208, 0.15); width: 52px; height: 52px;">
-                    <i class="fa-solid fa-sack-dollar fs-4" style="color: #4ea5ad;"></i>
+                <div class="btq-icon-box-gold">
+                    <i class="fa-solid fa-sack-dollar"></i>
                 </div>
             </div>
-            <div class="mt-2 pt-2 border-top d-flex justify-content-between align-items-center text-muted small">
-                <span><i class="fa-solid fa-arrow-trend-up me-1 text-success"></i> Margen: <strong>+${{ (valor_sugerido - valor_costo)|cop }}</strong></span>
-                <span class="badge bg-light text-dark border rounded-pill px-2 py-1">PVP Sugerido</span>
+            <div class="pt-2 d-flex justify-content-between align-items-center small" style="position: relative; z-index: 2; border-top: 1px solid rgba(248, 247, 244, 0.14); color: rgba(248, 247, 244, 0.78);">
+                <span>Margen proyectado: <strong style="color: #E5C158;">+${{ (valor_sugerido - valor_costo)|cop }}</strong></span>
+                <span class="badge rounded-2 px-2 py-1" style="background-color: rgba(229, 193, 88, 0.15); border: 1px solid rgba(229, 193, 88, 0.35); color: #F3E5AB;">PVP Sugerido</span>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Buscador Dinámico de Inventario -->
-<div class="card card-custom p-3 mb-4 border-0 shadow-sm bg-white">
+<!-- Barra de Filtros por Socio + Buscador Dinámico -->
+<div class="btq-card p-3 mb-4" style="overflow: visible;">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-3" style="border-bottom: 1px solid var(--btq-border);">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="btq-eyebrow me-1"><i class="fa-solid fa-users me-1" style="color: var(--btq-gold);"></i>Socio:</span>
+            <a href="{{ url_for('inventory_bp.index', q=q) }}" class="btq-socio-pill {% if not socio_id %}active-all{% endif %}">
+                Todos
+            </a>
+            {% for s in socios %}
+            <a href="{{ url_for('inventory_bp.index', socio_id=s.id, q=q) }}"
+               class="btq-socio-pill {% if socio_id == s.id %}active-{{ s.color_badge }}{% endif %}">
+                {{ s.nombre }}
+            </a>
+            {% endfor %}
+        </div>
+        <small class="fw-semibold" style="color: var(--btq-muted); font-size: 0.78rem;">
+            Mostrando <span id="visibleCount" style="color: var(--btq-charcoal); font-weight: 700;">{% if q %}{{ paginacion.total }}{% else %}{{ productos|length }}{% endif %}</span>
+            de <strong>{{ total_productos }}</strong> fragancias
+            {% if paginacion.pages > 1 %}&middot; pág. {{ paginacion.page }}/{{ paginacion.pages }}{% endif %}
+        </small>
+    </div>
+
     <div class="row align-items-center">
         <div class="col-md-8 col-lg-7 position-relative">
             <form method="GET" action="{{ url_for('inventory_bp.index') }}" id="searchForm" class="m-0 position-relative">
-                <div class="input-group input-group-lg shadow-sm rounded-pill border bg-white overflow-hidden">
-                    <span class="input-group-text bg-white border-0 ps-4 text-muted">
+                {% if socio_id %}
+                <input type="hidden" name="socio_id" value="{{ socio_id }}">
+                {% endif %}
+                <div class="input-group rounded-3 border bg-white overflow-hidden" style="border-color: var(--btq-border) !important;">
+                    <span class="input-group-text bg-white border-0 ps-3 text-muted">
                         <i class="fa-solid fa-magnifying-glass" id="searchIcon"></i>
-                        <span class="spinner-border spinner-border-sm text-primary d-none" id="searchSpinner" role="status"></span>
+                        <span class="spinner-border spinner-border-sm text-dark d-none" id="searchSpinner" role="status"></span>
                     </span>
-                    <input type="text" 
-                           name="q" 
-                           id="inventarioSearch" 
-                           class="form-control border-0 bg-white shadow-none ps-2" 
-                           placeholder="Buscar por SKU, Nombre o Subcategoría (ej: S20FE, Silicon)..." 
-                           autocomplete="off" 
+                    <input type="text"
+                           name="q"
+                           id="inventarioSearch"
+                           class="form-control border-0 bg-white shadow-none ps-2"
+                           placeholder="Buscar fragancia por nombre, referencia o SKU (ej: Sauvage, BR540)..."
+                           autocomplete="off"
                            value="{{ q or '' }}">
                     <button class="btn btn-light border-0 px-3 text-muted {% if not q %}d-none{% endif %}" type="button" id="clearSearch" title="Limpiar búsqueda">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
-                    <button type="submit" class="btn btn-blue px-4 fw-bold">
+                    <button type="submit" class="btn px-4 fw-semibold" style="background-color: var(--btq-charcoal); color: var(--btq-ivory);">
                         Buscar
                     </button>
                 </div>
             </form>
-            <!-- Contenedor para resultados desplegables de autocompletado en vivo -->
-            <div id="searchDropdown" class="dropdown-menu shadow-lg border-0 w-100 p-0 mt-2 d-none" style="max-height: 420px; overflow-y: auto; z-index: 1050; border-radius: 16px;">
+            <div id="searchDropdown" class="dropdown-menu shadow-lg border w-100 p-0 mt-2 d-none" style="max-height: 420px; overflow-y: auto; z-index: 1050; border-radius: 8px; border-color: var(--btq-border) !important;">
             </div>
         </div>
-        <div class="col-md-4 col-lg-5 text-md-end mt-3 mt-md-0">
+        <div class="col-md-4 col-lg-5 text-md-end mt-2 mt-md-0">
             {% if q %}
-            <div class="d-inline-flex align-items-center bg-light border rounded-pill px-3 py-1 me-2 mb-1">
-                <span class="small text-muted me-1">Filtro activo:</span>
-                <strong class="small text-brand-pink me-2">"{{ q }}"</strong>
-                <a href="{{ url_for('inventory_bp.index') }}" class="text-secondary hover-danger text-decoration-none" title="Quitar filtro">
+            <div class="d-inline-flex align-items-center border rounded-3 px-3 py-1" style="background-color: var(--btq-ivory); border-color: var(--btq-border) !important;">
+                <span class="small text-muted me-1">Filtro:</span>
+                <strong class="small me-2" style="color: var(--btq-charcoal);">"{{ q }}"</strong>
+                <a href="{{ url_for('inventory_bp.index', socio_id=socio_id if socio_id else None) }}" class="text-secondary text-decoration-none" title="Quitar filtro">
                     <i class="fa-solid fa-circle-xmark"></i>
                 </a>
             </div>
             {% endif %}
-            <small class="text-muted fw-bold text-uppercase d-block d-sm-inline" style="font-size: 0.75rem;">
-                Mostrando <span id="visibleCount" class="text-brand-pink">{% if q %}{{ paginacion.total }}{% else %}{{ productos|length }}{% endif %}</span>
-                de <strong>{{ total_productos }}</strong> productos
-                {% if paginacion.pages > 1 %}<span class="text-muted">&nbsp;· pág. {{ paginacion.page }}/{{ paginacion.pages }}</span>{% endif %}
-            </small>
         </div>
     </div>
 </div>
 
-<div class="card card-custom p-0 overflow-hidden">
+<!-- Tabla de Fragancias -->
+<div class="btq-card p-0">
     <div class="table-responsive">
-        <table class="table table-hover table-custom mb-0">
-            <thead class="bg-light">
+        <table class="table btq-table mb-0">
+            <thead>
                 <tr>
-                    <th width="120" class="ps-4">SKU</th>
-                    <th>PRODUCTO</th>
-                    <th width="150" class="text-center">STOCK</th>
-                    <th width="150" class="text-end">PRECIO COSTO</th>
-                    <th width="150" class="text-end">PRECIO MÍNIMO</th>
-                    <th width="150" class="text-end pe-4">PRECIO SUGERIDO</th>
-                    <th width="230" class="text-end pe-4">ACCIONES</th>
+                    <th width="130" class="ps-4">SKU</th>
+                    <th>Fragancia</th>
+                    <th width="155" class="text-center">Stock</th>
+                    <th width="145" class="text-end">Precio Costo</th>
+                    <th width="145" class="text-end">Precio Mínimo</th>
+                    <th width="155" class="text-end pe-4">Precio Sugerido</th>
+                    <th width="150" class="text-end pe-4">Acciones</th>
                 </tr>
             </thead>
             <tbody>
                 {% for p in productos %}
-                <tr class="producto-fila" 
-                    id="fila-prod-{{ p.id }}" 
-                    data-id="{{ p.id }}" 
-                    data-sku="{{ p.sku|lower }}" 
-                    data-nombre="{{ p.nombre|lower }}" 
+                <tr class="producto-fila"
+                    id="fila-prod-{{ p.id }}"
+                    data-id="{{ p.id }}"
+                    data-sku="{{ p.sku|lower }}"
+                    data-nombre="{{ p.nombre|lower }}"
                     data-variantes="{% if p.variantes %}{% for v in p.variantes %}{{ v.nombre_variante|lower }} {% endfor %}{% endif %}">
-                    <td class="text-muted text-nowrap">
-                        {% if p.variantes %}
-                            <button class="btn btn-sm btn-light border me-1 rounded-circle shadow-sm p-1" style="width: 28px; height: 28px;" type="button" data-bs-toggle="collapse" data-bs-target="#collapseVariantes{{ p.id }}" aria-expanded="false" title="Ver Subcategorías">
-                                <i class="fa-solid fa-chevron-down small"></i>
-                            </button>
-                        {% endif %}
-                        <small><strong>{{ p.sku }}</strong></small>
+                    <td class="ps-4 text-nowrap" style="color: var(--btq-muted);">
+                        <small class="fw-semibold">{{ p.sku }}</small>
                     </td>
-                    <td class="fw-semibold text-brand-black">{{ p.nombre }}</td>
                     <td>
-                        <!-- Regla Estricta: Badge rojo si el stock <= 3 -->
-                        {% if p.total_stock <= 3 %}
-                            <span class="badge bg-danger rounded-pill px-3 py-2"><i class="fa-solid fa-triangle-exclamation me-1"></i> {{ p.total_stock }} (Stock Bajo)</span>
-                        {% else %}
-                            <!-- Badge limpio para stock normal -->
-                            <span class="badge bg-light text-dark border rounded-pill px-3 py-2 fw-semibold">{{ p.total_stock }} unidades</span>
+                        <div class="fw-bold" style="color: var(--btq-charcoal); font-size: 0.95rem;">{{ p.nombre }}</div>
+                        {% if p.socio %}
+                        <span class="badge badge-socio-{{ p.socio.color_badge }} rounded-2 px-2 py-1 mt-1" style="font-size: 0.7rem; font-weight: 600;">
+                            {{ p.socio.nombre }}
+                        </span>
                         {% endif %}
                     </td>
-                    <td class="text-end fw-bold" style="color: var(--brand-pink);">
+                    <td class="text-center">
+                        <span class="btq-stock-ok">{{ p.total_stock }} uds.</span>
+                    </td>
+                    <td class="text-end fw-semibold" style="color: var(--btq-muted);">
                         {% if p.rango_costos %}
                             {% if p.rango_costos is number %}
                                 ${{ (p.rango_costos)|cop }}
                             {% else %}
-                                <div class="small text-muted fw-normal" style="line-height:1;">Desde</div>
-                                ${{ (p.rango_costos[0])|cop }}
-                                <div class="small text-muted fw-normal mt-1" style="line-height:1;">hasta</div>
-                                ${{ (p.rango_costos[1])|cop }}
+                                ${{ (p.rango_costos[0])|cop }} – ${{ (p.rango_costos[1])|cop }}
                             {% endif %}
                         {% else %}
                             ${{ (p.precio_costo)|cop }}
                         {% endif %}
                     </td>
-                    <td class="text-end text-muted fw-bold">
+                    <td class="text-end fw-semibold" style="color: var(--btq-muted);">
                         {% if p.rango_minimos %}
                             {% if p.rango_minimos is number %}
                                 ${{ (p.rango_minimos)|cop }}
                             {% else %}
-                                <div class="small text-muted fw-normal" style="line-height:1;">Desde</div>
-                                ${{ (p.rango_minimos[0])|cop }}
-                                <div class="small text-muted fw-normal mt-1" style="line-height:1;">hasta</div>
-                                ${{ (p.rango_minimos[1])|cop }}
+                                ${{ (p.rango_minimos[0])|cop }} – ${{ (p.rango_minimos[1])|cop }}
                             {% endif %}
                         {% else %}
                             ${{ (p.precio_minimo)|cop }}
                         {% endif %}
                     </td>
-                    <td class="text-end fw-bold text-brand-black pe-4">
+                    <td class="text-end fw-bold pe-4" style="color: var(--btq-charcoal);">
                         {% if p.rango_precios %}
                             {% if p.rango_precios is number %}
                                 ${{ (p.rango_precios)|cop }}
                             {% else %}
-                                <div class="small text-muted fw-normal" style="line-height:1;">Desde</div>
-                                ${{ (p.rango_precios[0])|cop }}<br>
-                                <div class="small text-muted fw-normal mt-1" style="line-height:1;">hasta</div>
-                                ${{ (p.rango_precios[1])|cop }}
+                                ${{ (p.rango_precios[0])|cop }} – ${{ (p.rango_precios[1])|cop }}
                             {% endif %}
                         {% else %}
                             ${{ (p.precio_sugerido)|cop }}
                         {% endif %}
                     </td>
-                    <td class="text-end pe-3 text-nowrap">
-                        <div class="d-inline-flex align-items-center justify-content-end gap-1">
-                            <!-- Gestionar Subcategorías -->
-                            <button type="button" 
-                                    class="btn btn-sm btn-outline-primary rounded-pill px-2 py-1 d-inline-flex align-items-center gap-1 shadow-2xs" 
-                                    title="Gestionar Subcategorías / Variantes" 
-                                    data-bs-toggle="modal" 
-                                    data-bs-target="#variantesModal{{ p.id }}"
-                                    style="font-size: 0.78rem; font-weight: 600;">
-                                <i class="fa-solid fa-sitemap text-primary"></i> 
-                                <span class="d-none d-xl-inline">Subcategorías</span>
-                            </button>
-
-                            <!-- Ver Detalle -->
-                            <a href="{{ url_for('inventory_bp.ver_producto', id=p.id) }}" 
-                               class="btn btn-sm btn-light border text-primary rounded-circle p-0 d-inline-flex align-items-center justify-content-center shadow-2xs action-btn-hover" 
-                               style="width: 32px; height: 32px;" 
-                               title="Ver Detalle Completo">
-                                <i class="fa-solid fa-eye" style="font-size: 0.82rem;"></i>
+                    <td class="text-end pe-4 text-nowrap">
+                        <div class="d-inline-flex align-items-center justify-content-end gap-2">
+                            <a href="{{ url_for('inventory_bp.ver_producto', id=p.id) }}"
+                               class="btq-action-btn"
+                               title="Ver detalle">
+                                <i class="fa-solid fa-eye" style="font-size: 0.85rem;"></i>
                             </a>
-
-                            <!-- Editar Producto -->
-                            <a href="{{ url_for('inventory_bp.editar_producto', id=p.id) }}" 
-                               class="btn btn-sm btn-light border text-dark rounded-circle p-0 d-inline-flex align-items-center justify-content-center shadow-2xs action-btn-hover" 
-                               style="width: 32px; height: 32px;" 
-                               title="Editar Producto">
-                                <i class="fa-solid fa-pen" style="font-size: 0.82rem;"></i>
+                            <a href="{{ url_for('inventory_bp.editar_producto', id=p.id) }}"
+                               class="btq-action-btn"
+                               title="Editar fragancia">
+                                <i class="fa-solid fa-pen" style="font-size: 0.85rem;"></i>
                             </a>
-
-                            <!-- Eliminar Producto -->
                             <form method="POST" action="{{ url_for('inventory_bp.eliminar_producto', id=p.id) }}" class="d-inline m-0 p-0" onsubmit="return confirm('¿Está seguro de que desea eliminar este producto del catálogo? Sus ventas y reportes anteriores se conservarán intactos.');">
                                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                <button type="submit" 
-                                        class="btn btn-sm btn-light border text-danger rounded-circle p-0 d-inline-flex align-items-center justify-content-center shadow-2xs action-btn-danger-hover" 
-                                        style="width: 32px; height: 32px;" 
-                                        title="Eliminar Producto">
-                                    <i class="fa-solid fa-trash-can" style="font-size: 0.82rem;"></i>
+                                <button type="submit"
+                                        class="btq-action-btn btq-action-btn-danger"
+                                        title="Eliminar fragancia">
+                                    <i class="fa-solid fa-trash-can" style="font-size: 0.85rem;"></i>
                                 </button>
                             </form>
                         </div>
                     </td>
                 </tr>
-                {% if p.variantes %}
-                <tr class="collapse bg-light collapse-variantes-fila" id="collapseVariantes{{ p.id }}" data-parent-id="{{ p.id }}">
-                    <td colspan="7" class="p-0 border-bottom border-dark border-opacity-10 shadow-inner">
-                        <div class="p-3 bg-white" style="border-left: 4px solid var(--brand-pink); border-radius: 0 0 8px 8px;">
-                            <table class="table table-sm table-borderless mb-0">
-                                <thead class="text-muted" style="font-size: 0.8rem; border-bottom: 1px solid #eee;">
-                                    <tr>
-                                        <th class="ps-3"><i class="fa-solid fa-arrow-turn-down me-2 text-black-50"></i>Subcategoría (Variante)</th>
-                                        <th class="text-center">Stock Físico</th>
-                                        <th class="text-end">Costo Unitario</th>
-                                        <th class="text-end text-success">Valor Invertido (Costo)</th>
-                                        <th class="text-end">Sugerido</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for v in p.variantes %}
-                                    <tr class="align-middle">
-                                        <td class="ps-4 fw-semibold text-brand-black" style="font-size: 0.95rem;">{{ v.nombre_variante }}</td>
-                                        <td class="text-center">
-                                            {% if v.cantidad_stock <= 3 %}
-                                                <span class="badge bg-danger rounded-pill">{{ v.cantidad_stock }}</span>
-                                            {% else %}
-                                                <span class="badge bg-secondary rounded-pill text-white">{{ v.cantidad_stock }}</span>
-                                            {% endif %}
-                                        </td>
-                                        <td class="text-end text-muted">${{ (v.precio_costo or p.precio_costo)|cop }}</td>
-                                        <td class="text-end fw-bold text-success">${{ ((v.precio_costo or p.precio_costo) * v.cantidad_stock)|cop }}</td>
-                                        <td class="text-end text-muted">${{ (v.precio_sugerido or p.precio_sugerido)|cop }}</td>
-                                    </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </div>
-                    </td>
-                </tr>
-                {% endif %}
                 {% else %}
                 <tr>
                     <td colspan="7" class="text-center py-5 text-muted">
-                        <!-- Icono en Rosa Pastel -->
-                        <i class="fa-solid fa-box-open fs-1 mb-3 text-brand-pink"></i>
+                        <i class="fa-solid fa-spray-can-sparkles fs-2 mb-3" style="color: var(--btq-gold);"></i>
                         <p class="mb-0">
                             {% if q %}
-                                No se encontraron productos coincidentes con "<strong>{{ q }}</strong>". 
-                                <a href="{{ url_for('inventory_bp.index') }}" class="btn btn-sm btn-outline-primary rounded-pill ms-2">Ver todo el catálogo</a>
+                                No se encontraron fragancias coincidentes con "<strong>{{ q }}</strong>".
+                                <a href="{{ url_for('inventory_bp.index', socio_id=socio_id if socio_id else None) }}" class="btn btn-sm btq-btn-outline ms-2">Ver todo el catálogo</a>
                             {% else %}
                                 El inventario está vacío.
                             {% endif %}
@@ -343,82 +628,71 @@
     </div>
 </div>
 
-<!-- ════════════════════════════════════ PAGINACIÓN ════════════════════════════════════ -->
+<!-- PAGINACIÓN -->
 {% if paginacion.pages > 1 %}
 <nav aria-label="Paginación de inventario" class="mt-4">
-    <ul class="pagination justify-content-center flex-wrap gap-1 mb-0">
-
-        <!-- Anterior -->
+    <ul class="pagination btq-pagination justify-content-center flex-wrap gap-1 mb-0">
         <li class="page-item {% if not paginacion.has_prev %}disabled{% endif %}">
-            <a class="page-link rounded-pill px-3 shadow-sm"
-               href="{% if paginacion.has_prev %}{{ url_for('inventory_bp.index', page=paginacion.prev_num, q=q if q else None) }}{% else %}#{% endif %}"
+            <a class="page-link"
+               href="{% if paginacion.has_prev %}{{ url_for('inventory_bp.index', page=paginacion.prev_num, socio_id=socio_id if socio_id else None, q=q if q else None) }}{% else %}#{% endif %}"
                aria-label="Anterior">
                 <i class="fa-solid fa-chevron-left"></i>
             </a>
         </li>
 
-        <!-- Páginas numeradas -->
         {% for p_num in paginacion.iter_pages(left_edge=1, left_current=2, right_current=2, right_edge=1) %}
             {% if p_num %}
                 <li class="page-item {% if p_num == paginacion.page %}active{% endif %}">
-                    <a class="page-link rounded-pill px-3 shadow-sm"
-                       href="{{ url_for('inventory_bp.index', page=p_num, q=q if q else None) }}">{{ p_num }}</a>
+                    <a class="page-link"
+                       href="{{ url_for('inventory_bp.index', page=p_num, socio_id=socio_id if socio_id else None, q=q if q else None) }}">{{ p_num }}</a>
                 </li>
             {% else %}
                 <li class="page-item disabled">
-                    <span class="page-link rounded-pill px-3">…</span>
+                    <span class="page-link">…</span>
                 </li>
             {% endif %}
         {% endfor %}
 
-        <!-- Siguiente -->
         <li class="page-item {% if not paginacion.has_next %}disabled{% endif %}">
-            <a class="page-link rounded-pill px-3 shadow-sm"
-               href="{% if paginacion.has_next %}{{ url_for('inventory_bp.index', page=paginacion.next_num, q=q if q else None) }}{% else %}#{% endif %}"
+            <a class="page-link"
+               href="{% if paginacion.has_next %}{{ url_for('inventory_bp.index', page=paginacion.next_num, socio_id=socio_id if socio_id else None, q=q if q else None) }}{% else %}#{% endif %}"
                aria-label="Siguiente">
                 <i class="fa-solid fa-chevron-right"></i>
             </a>
         </li>
-
     </ul>
 </nav>
 {% endif %}
-<!-- ═══════════════════════════════════════════════════════════════════════════════════ -->
-
-<!-- Modales de Variantes generados fuera de la tabla para evitar cortes de interfaz -->
-{% for p in productos %}
-    {% include 'inventory/modal_variantes.html' %}
-{% endfor %}
 
 <!-- Modal para Importación Masiva -->
 <div class="modal fade" id="importarModal" tabindex="-1" aria-labelledby="importarModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow">
+        <div class="modal-content btq-card border-0 shadow-lg">
             <form method="POST" action="{{ url_for('inventory_bp.importar_inventario') }}" enctype="multipart/form-data">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <div class="modal-header border-0 bg-light">
-                    <h5 class="modal-title fw-bold text-success" id="importarModalLabel">
-                        <i class="fa-solid fa-cloud-arrow-up me-2"></i>Carga Masiva de Productos
+                <div class="modal-header border-bottom" style="border-color: var(--btq-border) !important;">
+                    <h5 class="btq-serif fw-bold mb-0" id="importarModalLabel" style="color: var(--btq-charcoal);">
+                        <i class="fa-solid fa-cloud-arrow-up me-2" style="color: var(--btq-gold);"></i>Carga Masiva de Fragancias
                     </h5>
                     <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-4 text-center">
-                    <i class="fa-solid fa-file-excel text-success d-block mb-3" style="font-size: 3rem;"></i>
-                    <p class="mb-4">Puedes registrar o actualizar docenas de productos simultáneamente subiendo un documento Excel <strong>(.xlsx)</strong> o <strong>CSV</strong>.</p>
-                    
-                    <a href="{{ url_for('inventory_bp.descargar_plantilla') }}" class="btn btn-outline-secondary rounded-pill fw-bold w-100 mb-4 text-start shadow-sm">
-                        <i class="fa-solid fa-download ms-2 me-2"></i> 1. Descargar Plantilla de Ejemplo
+                    <i class="fa-solid fa-file-excel d-block mb-3" style="font-size: 2.8rem; color: var(--btq-emerald);"></i>
+                    <p class="mb-4 small" style="color: var(--btq-muted);">Registra o actualiza múltiples fragancias simultáneamente subiendo un documento Excel <strong>(.xlsx)</strong> o <strong>CSV</strong>.</p>
+
+                    <a href="{{ url_for('inventory_bp.descargar_plantilla') }}" class="btn btq-btn-outline w-100 mb-4 text-start">
+                        <i class="fa-solid fa-download ms-1 me-2" style="color: var(--btq-gold);"></i> 1. Descargar Plantilla de Ejemplo
                     </a>
 
                     <div class="text-start mb-2">
-                        <label class="form-label fw-bold">2. Subir archivo rellenado</label>
-                        <input type="file" name="archivo" accept=".xlsx, .csv" class="form-control bg-light border-0 shadow-sm" required>
-                        <small class="text-muted d-block mt-2"><i class="fa-solid fa-circle-info text-info me-1"></i>Si el código SKU ya existe, su cantidad será <strong>SUMADA</strong> al inventario actual y se pisarán los precios.</small>
+                        <label class="form-label btq-eyebrow">2. Subir archivo rellenado</label>
+                        <input type="file" name="archivo" accept=".xlsx, .csv" class="form-control border" style="background-color: var(--btq-ivory);" required>
+                        <small class="text-muted d-block mt-2"><i class="fa-solid fa-circle-info me-1" style="color: var(--btq-gold);"></i>Si el código SKU ya existe para el socio, su stock será <strong>sumado</strong> al inventario actual.</small>
                     </div>
                 </div>
-                <div class="modal-footer border-0 bg-light rounded-bottom">
-                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-success rounded-pill fw-bold px-4 shadow-sm">
+                <div class="modal-footer border-top" style="border-color: var(--btq-border) !important;">
+                    <button type="button" class="btn btq-btn-outline" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btq-btn-primary">
                         <i class="fa-solid fa-gear me-1"></i> Subir y Procesar
                     </button>
                 </div>
@@ -438,6 +712,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const productRows = document.querySelectorAll('tbody tr.producto-fila');
     const visibleCount = document.getElementById('visibleCount');
     const tbody = document.querySelector('tbody');
+    const activeSocioId = {{ socio_id|tojson if socio_id else 'null' }};
 
     function escapeHtml(text) {
         if (!text) return '';
@@ -446,15 +721,14 @@ document.addEventListener('DOMContentLoaded', function() {
         return div.innerHTML;
     }
 
-    // Fila para indicar "Sin resultados locales en esta página"
     let noResultsRow = document.querySelector('.no-results-local');
-    if (!noResultsRow) {
+    if (!noResultsRow && tbody) {
         noResultsRow = document.createElement('tr');
         noResultsRow.className = 'no-results-local d-none';
         noResultsRow.innerHTML = `<td colspan="7" class="text-center py-5 text-muted">
-            <i class="fa-solid fa-magnifying-glass-arrow-right fs-2 mb-3 text-brand-pink opacity-75"></i>
-            <p class="mb-1 fw-bold text-brand-black">No hay coincidencias en esta página actual.</p>
-            <p class="small text-muted mb-0">Presiona <strong>Enter</strong> o el botón <strong>"Buscar"</strong> para consultar en todo el catálogo de la nube.</p>
+            <i class="fa-solid fa-magnifying-glass-arrow-right fs-2 mb-3 opacity-75" style="color: var(--btq-gold);"></i>
+            <p class="mb-1 fw-bold" style="color: var(--btq-charcoal);">No hay coincidencias en esta página actual.</p>
+            <p class="small text-muted mb-0">Presiona <strong>Enter</strong> o el botón <strong>"Buscar"</strong> para consultar en todo el catálogo.</p>
         </td>`;
         tbody.appendChild(noResultsRow);
     }
@@ -466,9 +740,6 @@ document.addEventListener('DOMContentLoaded', function() {
         productRows.forEach(row => {
             const sku = row.dataset.sku || '';
             const nombre = row.dataset.nombre || '';
-            const variantes = row.dataset.variantes || '';
-            const id = row.dataset.id;
-            const collapseRow = document.getElementById(`collapseVariantes${id}`);
 
             if (!query) {
                 row.classList.remove('d-none');
@@ -476,23 +747,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
 
-            const matchProduct = sku.includes(query) || nombre.includes(query);
-            const matchVariant = variantes.includes(query);
-
-            if (matchProduct || matchVariant) {
+            if (sku.includes(query) || nombre.includes(query)) {
                 row.classList.remove('d-none');
                 matches++;
-                // Si la coincidencia fue por variante / subcategoría, desplegamos automáticamente el acordeón
-                if (matchVariant && collapseRow && !collapseRow.classList.contains('show')) {
-                    const bsCollapse = new bootstrap.Collapse(collapseRow, { toggle: false });
-                    bsCollapse.show();
-                }
             } else {
                 row.classList.add('d-none');
-                if (collapseRow && collapseRow.classList.contains('show')) {
-                    const bsCollapse = bootstrap.Collapse.getInstance(collapseRow);
-                    if (bsCollapse) bsCollapse.hide();
-                }
             }
         });
 
@@ -500,10 +759,12 @@ document.addEventListener('DOMContentLoaded', function() {
             visibleCount.textContent = matches;
         }
 
-        if (matches === 0 && query !== '') {
-            noResultsRow.classList.remove('d-none');
-        } else {
-            noResultsRow.classList.add('d-none');
+        if (noResultsRow) {
+            if (matches === 0 && query !== '') {
+                noResultsRow.classList.remove('d-none');
+            } else {
+                noResultsRow.classList.add('d-none');
+            }
         }
     }
 
@@ -521,7 +782,11 @@ document.addEventListener('DOMContentLoaded', function() {
         if (searchIcon) searchIcon.classList.add('d-none');
 
         debounceTimer = setTimeout(() => {
-            fetch(`/inventory/api/search?q=${encodeURIComponent(query)}`)
+            let apiUrl = `/inventory/api/search?q=${encodeURIComponent(query)}`;
+            if (activeSocioId) {
+                apiUrl += `&socio_id=${encodeURIComponent(activeSocioId)}`;
+            }
+            fetch(apiUrl)
                 .then(response => response.json())
                 .then(data => {
                     if (searchSpinner) searchSpinner.classList.add('d-none');
@@ -531,56 +796,38 @@ document.addEventListener('DOMContentLoaded', function() {
 
                     if (data && data.length > 0) {
                         const header = document.createElement('div');
-                        header.className = 'px-3 py-2 bg-light border-bottom d-flex justify-content-between align-items-center';
+                        header.className = 'px-3 py-2 border-bottom d-flex justify-content-between align-items-center';
+                        header.style.backgroundColor = 'var(--btq-ivory)';
                         header.innerHTML = `
-                            <small class="text-muted fw-bold text-uppercase" style="font-size:0.75rem;">
-                                <i class="fa-solid fa-bolt text-warning me-1"></i> Resultados rápidos (${data.length})
+                            <small class="text-muted fw-bold text-uppercase" style="font-size:0.72rem;">
+                                Resultados rápidos (${data.length})
                             </small>
-                            <small class="text-muted" style="font-size:0.75rem;">Enter para filtrar tabla</small>
+                            <small class="text-muted" style="font-size:0.72rem;">Enter para filtrar tabla</small>
                         `;
                         dropdown.appendChild(header);
 
                         data.forEach(item => {
                             const itemDiv = document.createElement('div');
-                            itemDiv.className = 'dropdown-item p-3 border-bottom d-flex justify-content-between align-items-center flex-wrap';
-                            itemDiv.style.whiteSpace = 'normal';
+                            itemDiv.className = 'dropdown-item py-2 px-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2';
+                            itemDiv.style.cursor = 'pointer';
 
-                            // Badges de variantes
-                            let variantesHtml = '';
-                            if (item.variantes && item.variantes.length > 0) {
-                                variantesHtml = '<div class="mt-1 d-flex flex-wrap gap-1">';
-                                item.variantes.slice(0, 4).forEach(v => {
-                                    const isMatch = v.matches;
-                                    const badgeClass = isMatch ? 'bg-warning text-dark border border-warning fw-bold' : 'bg-light text-muted border';
-                                    variantesHtml += `<span class="badge ${badgeClass}" style="font-size: 0.72rem;">${escapeHtml(v.nombre)} (${v.stock})</span>`;
-                                });
-                                if (item.variantes.length > 4) {
-                                    variantesHtml += `<span class="badge bg-light text-muted border" style="font-size: 0.72rem;">+${item.variantes.length - 4} más</span>`;
-                                }
-                                variantesHtml += '</div>';
-                            }
-
-                            const stockBadge = item.stock <= 3 
-                                ? `<span class="badge bg-danger rounded-pill px-2 py-1"><i class="fa-solid fa-triangle-exclamation me-1"></i>${item.stock} uds</span>`
-                                : `<span class="badge bg-brand-pink text-dark border rounded-pill px-2 py-1">${item.stock} uds</span>`;
+                            const stockBadge = `<span class="btq-stock-ok">${item.stock} uds</span>`;
 
                             itemDiv.innerHTML = `
                                 <div class="me-2" style="max-width: 70%;">
-                                    <div class="fw-bold text-brand-black" style="font-size: 0.95rem;">${escapeHtml(item.nombre)}</div>
-                                    <div class="small text-muted">
-                                        <span class="badge bg-light text-dark border me-1">SKU: ${escapeHtml(item.sku)}</span>
-                                        ${item.precio_sugerido ? `<span class="text-success fw-semibold">$${Number(item.precio_sugerido).toLocaleString('es-CO')}</span>` : ''}
+                                    <div class="fw-bold" style="font-size: 0.92rem; color: var(--btq-charcoal);">
+                                        ${escapeHtml(item.nombre)}
+                                        ${item.socio_nombre ? `<span class="badge badge-socio-${escapeHtml(item.socio_color || 'secondary')} rounded-2 ms-1" style="font-size: 0.68rem;">${escapeHtml(item.socio_nombre)}</span>` : ''}
                                     </div>
-                                    ${variantesHtml}
+                                    <div class="small text-muted">
+                                        <span class="me-2">SKU: ${escapeHtml(item.sku)}</span>
+                                        ${item.precio_sugerido ? `<span class="fw-semibold" style="color: var(--btq-charcoal);">$${Number(item.precio_sugerido).toLocaleString('es-CO')}</span>` : ''}
+                                    </div>
                                 </div>
-                                <div class="d-flex align-items-center gap-2 mt-2 mt-sm-0">
+                                <div class="d-flex align-items-center gap-2">
                                     ${stockBadge}
-                                    <a href="${item.url_ver}" class="btn btn-sm btn-outline-info rounded-pill px-2 py-1 shadow-sm" title="Ver detalle">
-                                        <i class="fa-solid fa-eye"></i>
-                                    </a>
-                                    <a href="${item.url_editar}" class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-1 shadow-sm" title="Editar">
-                                        <i class="fa-solid fa-pen"></i>
-                                    </a>
+                                    <a href="${item.url_ver}" class="btq-action-btn" title="Ver detalle"><i class="fa-solid fa-eye"></i></a>
+                                    <a href="${item.url_editar}" class="btq-action-btn" title="Editar"><i class="fa-solid fa-pen"></i></a>
                                 </div>
                             `;
 
@@ -593,12 +840,12 @@ document.addEventListener('DOMContentLoaded', function() {
                             dropdown.appendChild(itemDiv);
                         });
 
-                        // Botón de pie para ver todos los resultados en la tabla
                         const footer = document.createElement('div');
-                        footer.className = 'p-2 bg-light text-center border-top';
+                        footer.className = 'p-2 text-center border-top';
+                        footer.style.backgroundColor = 'var(--btq-ivory)';
                         footer.innerHTML = `
-                            <button type="button" class="btn btn-sm text-brand-pink fw-bold w-100 py-1" id="btnVerTodosDropdown">
-                                <i class="fa-solid fa-list-check me-1"></i> Ver todos los resultados filtrados en la tabla &rarr;
+                            <button type="button" class="btn btn-sm fw-bold w-100 py-1" id="btnVerTodosDropdown" style="color: var(--btq-charcoal);">
+                                Ver todos los resultados en la tabla &rarr;
                             </button>
                         `;
                         dropdown.appendChild(footer);
@@ -612,8 +859,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     } else {
                         dropdown.innerHTML = `
                             <div class="p-4 text-center text-muted">
-                                <i class="fa-solid fa-box-open text-brand-pink fs-3 mb-2"></i>
-                                <p class="mb-0 small fw-semibold">No se encontraron productos para "<strong>${escapeHtml(query)}</strong>".</p>
+                                <i class="fa-solid fa-spray-can-sparkles fs-4 mb-2" style="color: var(--btq-gold);"></i>
+                                <p class="mb-0 small fw-semibold">No se encontraron fragancias para "<strong>${escapeHtml(query)}</strong>".</p>
                             </div>
                         `;
                         dropdown.classList.remove('d-none');
@@ -630,61 +877,48 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function handleInput() {
         const query = searchInput.value.toLowerCase().trim();
-
-        // Control del botón limpiar
         if (query.length > 0) {
             clearBtn.classList.remove('d-none');
         } else {
             clearBtn.classList.add('d-none');
         }
-
-        // 1. Filtrado instantáneo local en la tabla
         filterLocalTable(query);
-
-        // 2. Búsqueda global con autocompletado en toda la base de datos
         searchGlobal(query);
     }
 
-    searchInput.addEventListener('input', handleInput);
+    if (searchInput) {
+        searchInput.addEventListener('input', handleInput);
+        searchInput.addEventListener('focus', function() {
+            if (this.value.trim().length > 0 && dropdown.innerHTML.trim() !== '') {
+                dropdown.classList.remove('d-none');
+                dropdown.classList.add('show');
+            }
+        });
+    }
 
-    searchInput.addEventListener('focus', function() {
-        const query = searchInput.value.toLowerCase().trim();
-        if (query.length >= 1 && dropdown.children.length > 0) {
-            dropdown.classList.remove('d-none');
-            dropdown.classList.add('show');
-        }
-    });
-
-    searchInput.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') {
-            dropdown.classList.add('d-none');
-            dropdown.classList.remove('show');
-        }
-    });
-
-    // Cerrar dropdown al hacer click fuera
-    document.addEventListener('click', function(e) {
-        if (!searchInput.contains(e.target) && !dropdown.contains(e.target)) {
-            dropdown.classList.add('d-none');
-            dropdown.classList.remove('show');
-        }
-    });
-
-    // Botón para limpiar búsqueda
-    clearBtn.addEventListener('click', function() {
-        searchInput.value = '';
-        clearBtn.classList.add('d-none');
-        dropdown.classList.add('d-none');
-        dropdown.classList.remove('show');
-
-        // Si la página vino filtrada por el servidor (?q=...), recargar limpio
-        if (window.location.search.includes('q=')) {
-            window.location.href = "{{ url_for('inventory_bp.index') }}";
-        } else {
-            filterLocalTable('');
+    if (clearBtn) {
+        clearBtn.addEventListener('click', function() {
+            searchInput.value = '';
+            handleInput();
             searchInput.focus();
+            if (window.location.search.includes('q=')) {
+                window.location.href = activeSocioId
+                    ? `{{ url_for('inventory_bp.index') }}?socio_id=${activeSocioId}`
+                    : "{{ url_for('inventory_bp.index') }}";
+            }
+        });
+    }
+
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('#searchForm') && !e.target.closest('#searchDropdown')) {
+            dropdown.classList.add('d-none');
+            dropdown.classList.remove('show');
         }
     });
+
+    if (searchInput && searchInput.value.trim().length > 0) {
+        filterLocalTable(searchInput.value.toLowerCase().trim());
+    }
 });
 </script>
 {% endblock %}

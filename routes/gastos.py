@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
 from flask_login import login_required, current_user
-from models import db, Expense, obtener_hora_bogota, ArqueoCaja
+from models import db, Expense, obtener_hora_bogota, ArqueoCaja, Socio
 from decorators import admin_required
 from sqlalchemy import extract
 from datetime import datetime
@@ -52,11 +52,13 @@ def index():
             montos_raw = data.get('montos') or [data.get('monto')]
             metodos_raw = data.get('metodos_pago') or [data.get('metodo_pago', 'efectivo')]
             fecha_str = data.get('fecha_gasto')
+            socio_id_raw = data.get('socio_id')
         else:
             tipo_gasto = request.form.get('tipo_gasto')
             categoria = (request.form.get('categoria') or '').strip()
             descripcion = (request.form.get('descripcion') or '').strip()
             fecha_str = request.form.get('fecha_gasto')
+            socio_id_raw = request.form.get('socio_id')
 
             # Extraer montos válidos considerando modo simple o modo dividido
             montos_split = [m for m in request.form.getlist('monto[]') if m and str(m).strip() != '']
@@ -121,11 +123,14 @@ def index():
             flash(msg, 'warning')
             return redirect(url_for('gastos_bp.index'))
 
+        socio_id_val = int(socio_id_raw) if (socio_id_raw and str(socio_id_raw).strip().isdigit()) else None
+
         nuevos_gastos = []
         try:
             for valor_float, metodo in pares_validos:
                 nuevo_gasto = Expense(
                     usuario_id=current_user.id,
+                    socio_id=socio_id_val,
                     tipo_gasto=tipo_gasto,
                     categoria=categoria,
                     descripcion=descripcion,
@@ -150,6 +155,7 @@ def index():
                     'fecha': g.fecha_gasto.strftime('%d/%m/%Y'),
                     'fecha_raw': g.fecha_gasto.strftime('%Y-%m-%d'),
                     'usuario_nombre': current_user.nombre,
+                    'socio_nombre': g.socio.nombre if g.socio else 'Compartido (50/50)',
                     'tipo_gasto': g.tipo_gasto,
                     'categoria': g.categoria,
                     'descripcion': g.descripcion,
@@ -234,9 +240,12 @@ def index():
         {'nombre': 'Arriendo', 'icono': 'fa-building', 'color': '#6366f1'},
     ]
 
+    socios = Socio.query.filter_by(activo=True).order_by(Socio.id).all()
+
     return render_template(
         'gastos/index.html',
         gastos=gastos_mes,
+        socios=socios,
         total_diarios=float(total_diarios),
         total_indirectos=float(total_indirectos),
         total_general=float(total_general),

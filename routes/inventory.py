@@ -4,7 +4,7 @@ import time
 from werkzeug.utils import secure_filename
 from flask import current_app, Blueprint, render_template, request, redirect, url_for, flash, abort, send_file, jsonify
 from flask_login import login_required, current_user
-from models import db, Product, StockAdjustment, ProductVariant
+from models import db, Product, StockAdjustment, ProductVariant, Socio
 from decorators import admin_required, admin_or_bodega_required
 import pandas as pd
 from io import BytesIO
@@ -18,9 +18,14 @@ def index():
     tipo = 'tienda'
     page = request.args.get('page', 1, type=int)
     q = request.args.get('q', '').strip()
+    socio_id = request.args.get('socio_id', type=int)
     per_page = 20
 
+    socios = Socio.query.filter_by(activo=True).order_by(Socio.id).all()
+
     base_query = Product.query.filter_by(tipo_inventario=tipo, activo=True)
+    if socio_id:
+        base_query = base_query.filter(Product.socio_id == socio_id)
     if q:
         from sqlalchemy import or_
         base_query = base_query.filter(
@@ -39,8 +44,11 @@ def index():
     productos = paginacion.items
 
     # --- KPIs de Inventario ---
-    # Se calcula sobre TODO el inventario activo (no solo la página actual)
-    todos = Product.query.filter_by(tipo_inventario=tipo, activo=True).all()
+    # Se calcula sobre TODO el inventario activo (filtrado por socio si aplica)
+    todos_query = Product.query.filter_by(tipo_inventario=tipo, activo=True)
+    if socio_id:
+        todos_query = todos_query.filter(Product.socio_id == socio_id)
+    todos = todos_query.all()
     total_productos = len(todos)
 
     valor_costo = 0.0
@@ -71,14 +79,21 @@ def index():
         valor_costo=valor_costo,
         valor_sugerido=valor_sugerido,
         total_unidades_fisicas=total_unidades_fisicas,
-        q=q
+        q=q,
+        socios=socios,
+        socio_id=socio_id
     )
 
 @inventory_bp.route('/nuevo', methods=['GET', 'POST'])
 @login_required
 @admin_or_bodega_required
 def nuevo():
+    socios = Socio.query.filter_by(activo=True).order_by(Socio.id).all()
     if request.method == 'POST':
+        socio_id = request.form.get('socio_id', type=int)
+        if not socio_id or not Socio.query.get(socio_id):
+            flash('Debes seleccionar un Dueño / Socio válido para el producto.', 'warning')
+            return render_template('inventory/form.html', socios=socios)
         # --- Manejo de Imagen ---
         imagen_filename = None
         if 'imagen' in request.files:
@@ -108,18 +123,19 @@ def nuevo():
         # Si hay variantes, el stock base del producto maestro se ignora o se pone en 0
         stock_base = 0 if v_nombres else int(request.form.get('cantidad_stock') or 0)
 
-        # Validar unicidad del SKU antes de guardar
+        # Validar unicidad del SKU por socio antes de guardar
         sku_candidato = request.form.get('sku', '').strip()
         if not sku_candidato:
             flash('Debes ingresar un código SKU para el producto.', 'warning')
-            return render_template('inventory/form.html')
+            return render_template('inventory/form.html', socios=socios)
 
-        prod_existente = Product.query.filter_by(sku=sku_candidato, activo=True).first()
+        prod_existente = Product.query.filter_by(sku=sku_candidato, socio_id=socio_id, activo=True).first()
         if prod_existente:
-            flash(f'El código SKU "{sku_candidato}" ya existe en el inventario (pertenece a "{prod_existente.nombre}"). Cada producto debe tener un SKU único.', 'warning')
-            return render_template('inventory/form.html')
+            flash(f'El código SKU "{sku_candidato}" ya existe en el inventario de este socio (pertenece a "{prod_existente.nombre}").', 'warning')
+            return render_template('inventory/form.html', socios=socios)
 
         nuevo_prod = Product(
+            socio_id=socio_id,
             sku=sku_candidato,
             nombre=request.form.get('nombre').strip(),
             tipo_inventario=tipo,
@@ -170,7 +186,7 @@ def nuevo():
             else:
                 flash(f'Error al intentar guardar el producto: {str(e)}', 'danger')
             
-    return render_template('inventory/form.html')
+    return render_template('inventory/form.html', socios=socios)
 
 @inventory_bp.route('/editar/<int:id>', methods=['GET', 'POST'])
 @login_required
@@ -178,6 +194,7 @@ def nuevo():
 def editar_producto(id):
     # get_or_404 protege la ruta en caso de que se envíe un ID inexistente en la URL
     producto = Product.query.get_or_404(id)
+    socios = Socio.query.filter_by(activo=True).order_by(Socio.id).all()
     tipo = 'bodega' if current_user.rol in ['bodega', 'vendedor_bodega'] else 'tienda'
     if current_user.rol != 'admin' and producto.tipo_inventario != tipo:
         abort(403)
@@ -201,17 +218,23 @@ def editar_producto(id):
                     return redirect(url_for('inventory_bp.editar_producto', id=id))
                 
                 
-        # Datos básicos con validación de SKU único
+        # Datos básicos con validación de SKU único por socio
+        socio_id = request.form.get('socio_id', type=int) or producto.socio_id
+        if not Socio.query.get(socio_id):
+            flash('Debes seleccionar un Dueño / Socio válido.', 'warning')
+            return redirect(url_for('inventory_bp.editar_producto', id=id))
+
         nuevo_sku = request.form.get('sku', '').strip()
         if not nuevo_sku:
             flash('El código SKU no puede estar vacío.', 'warning')
             return redirect(url_for('inventory_bp.editar_producto', id=id))
 
-        otro_con_sku = Product.query.filter(Product.sku == nuevo_sku, Product.id != id).first()
+        otro_con_sku = Product.query.filter(Product.sku == nuevo_sku, Product.socio_id == socio_id, Product.id != id).first()
         if otro_con_sku:
-            flash(f'El SKU "{nuevo_sku}" ya pertenece a otro producto ("{otro_con_sku.nombre}"). Los códigos SKU deben ser únicos.', 'warning')
+            flash(f'El SKU "{nuevo_sku}" ya pertenece a otro producto de este socio ("{otro_con_sku.nombre}").', 'warning')
             return redirect(url_for('inventory_bp.editar_producto', id=id))
 
+        producto.socio_id = socio_id
         producto.sku = nuevo_sku
         producto.nombre = request.form.get('nombre').strip()
         producto.precio_costo = float(request.form.get('precio_costo') or 0.0)
@@ -301,7 +324,7 @@ def editar_producto(id):
                 flash(f'Error en la base de datos: {str(e)}', 'danger')
 
     # El objeto producto se pasa a Jinja para auto-poblar (pre-llenar) el formulario en modo edición
-    return render_template('inventory/form.html', producto=producto)
+    return render_template('inventory/form.html', producto=producto, socios=socios)
 
 @inventory_bp.route('/historial-ajustes')
 @login_required
@@ -549,12 +572,12 @@ def eliminar_variante(id):
 @admin_or_bodega_required
 def descargar_plantilla():
     # Crear un DataFrame de estructura requerida
-    df = pd.DataFrame(columns=['sku', 'nombre', 'subcategoria', 'cantidad_stock', 'precio_costo', 'precio_minimo', 'precio_sugerido', 'observacion'])
+    df = pd.DataFrame(columns=['sku', 'nombre', 'socio', 'subcategoria', 'cantidad_stock', 'precio_costo', 'precio_minimo', 'precio_sugerido', 'observacion'])
     
     # Filas de ejemplo para guiar al usuario
-    df.loc[0] = ['SKU-EJEMPLO-01', 'Audífonos Bluetooth Inalambricos', '', 50, 10000, 14000, 20000, 'Producto sencillo sin variantes']
-    df.loc[1] = ['SKU-EJEMPLO-02', 'Cargador Original Carga Rápida', 'Color Negro', 100, 5000, 7500, 12000, 'Ejemplo de Variante/Subcategoría']
-    df.loc[2] = ['SKU-EJEMPLO-02', 'Cargador Original Carga Rápida', 'Color Blanco', 30, 5000, 7500, 12000, 'Se agrupará al mismo SKU']
+    df.loc[0] = ['SKU-EJEMPLO-01', 'Dior Sauvage 100ml', 'Santiago', '', 5, 180000, 240000, 280000, 'Perfume de Santiago']
+    df.loc[1] = ['SKU-EJEMPLO-01', 'Dior Sauvage 100ml', 'Sebastián', '', 3, 185000, 245000, 285000, 'Mismo SKU permitido para otro socio']
+    df.loc[2] = ['SKU-EJEMPLO-02', 'Bleu de Chanel', 'Santiago', '100ml EDP', 4, 210000, 290000, 340000, 'Ejemplo con variante']
     
     output = BytesIO()
     df.to_excel(output, index=False, engine='openpyxl')
@@ -600,6 +623,10 @@ def importar_inventario():
             df['subcategoria'] = ''
             
         tipo = 'bodega' if current_user.rol == 'bodega' else 'tienda'
+        socios_list = Socio.query.filter_by(activo=True).order_by(Socio.id).all()
+        socio_por_nombre = {s.nombre.lower(): s.id for s in socios_list}
+        socio_por_nombre.update({s.slug.lower(): s.id for s in socios_list})
+        default_socio_id = request.form.get('socio_id', type=int) or (socios_list[0].id if socios_list else None)
         creados = 0
         actualizados = 0
         
@@ -622,7 +649,13 @@ def importar_inventario():
             if obs_val.lower() == 'nan':
                 obs_val = ''
 
-            prod = Product.query.filter_by(sku=sku_raw, tipo_inventario=tipo).first()
+            socio_raw = str(row['socio']).strip().lower() if 'socio' in row and pd.notna(row['socio']) else ''
+            socio_normalizado = socio_raw.replace('á', 'a').replace('é', 'e').replace('í', 'i').replace('ó', 'o').replace('ú', 'u')
+            row_socio_id = socio_por_nombre.get(socio_raw) or socio_por_nombre.get(socio_normalizado) or default_socio_id
+            if not row_socio_id:
+                raise ValueError('No hay socios configurados en el sistema para asignar el inventario.')
+
+            prod = Product.query.filter_by(sku=sku_raw, socio_id=row_socio_id, tipo_inventario=tipo).first()
             
             if prod:
                 # Si EXISTE el producto padre
@@ -690,6 +723,7 @@ def importar_inventario():
             else:
                 # CREAR NUEVO PRODUCTO MAESTRO
                 nuevo_prod = Product(
+                    socio_id=row_socio_id,
                     sku=sku_raw,
                     nombre=nombre_val,
                     tipo_inventario=tipo,
@@ -747,13 +781,17 @@ def importar_inventario():
 @admin_or_bodega_required
 def api_search():
     query = request.args.get('q', '').strip()
+    socio_id = request.args.get('socio_id', type=int)
     tipo = 'bodega' if current_user.rol == 'bodega' else 'tienda'
     
     if len(query) < 1:
         return jsonify([])
     
     from sqlalchemy import or_
-    productos = Product.query.filter_by(tipo_inventario=tipo, activo=True).filter(
+    q_base = Product.query.filter_by(tipo_inventario=tipo, activo=True)
+    if socio_id:
+        q_base = q_base.filter(Product.socio_id == socio_id)
+    productos = q_base.filter(
         or_(
             Product.sku.ilike(f'%{query}%'),
             Product.nombre.ilike(f'%{query}%'),
@@ -778,6 +816,9 @@ def api_search():
             'id': p.id,
             'sku': p.sku,
             'nombre': p.nombre,
+            'socio_id': p.socio_id,
+            'socio_nombre': p.socio.nombre if p.socio else '',
+            'socio_color': p.socio.color_badge if p.socio else 'secondary',
             'stock': p.total_stock,
             'precio_sugerido': float(p.precio_sugerido or 0),
             'variantes': variantes_list,

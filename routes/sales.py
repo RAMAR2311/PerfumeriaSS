@@ -4,7 +4,7 @@ import time
 from werkzeug.utils import secure_filename
 from flask import Blueprint, request, jsonify, flash, redirect, render_template, abort, url_for, current_app
 from flask_login import login_required, current_user
-from models import db, Product, ProductVariant, Sale, SaleDetail, SalePayment, Expense, obtener_hora_bogota, ArqueoCaja, PriceApproval
+from models import db, Product, ProductVariant, Sale, SaleDetail, SalePayment, Expense, obtener_hora_bogota, ArqueoCaja, PriceApproval, Socio
 from decorators import admin_required
 from decimal import Decimal
 from datetime import datetime, timedelta
@@ -32,7 +32,8 @@ sales_bp = Blueprint('sales_bp', __name__)
 @login_required # Importante: Te bloqueará el acceso si no hay current_user logeado (Flask-Login)
 def procesar_venta():
     if request.method == 'GET':
-        return render_template('sales/nueva.html')
+        socios = Socio.query.filter_by(activo=True).order_by(Socio.id).all()
+        return render_template('sales/nueva.html', socios=socios)
 
     """
     Se espera que los datos vengan en el cuerpo de la petición (JSON)
@@ -99,26 +100,33 @@ def procesar_venta():
                 raise ValueError("La cantidad vendida debe ser mayor a 0.")
 
             if es_manual:
-                # Producto manual (prestado de otro local) — no descuenta stock
+                # Producto manual (prestado de otro local) — no descuenta stock, pero exige socio asignado
                 nombre_manual = item.get('nombre_manual', 'Producto Externo')
                 precio_costo_manual = Decimal(str(item.get('precio_costo', '0.00')))
+                manual_socio_id = item.get('socio_id')
+                if not manual_socio_id or not Socio.query.get(int(manual_socio_id)):
+                    raise ValueError(f"Debes seleccionar un socio (Santiago o Sebastián) para el producto manual '{nombre_manual}'.")
+                manual_socio_id = int(manual_socio_id)
 
                 detalle = SaleDetail(
                     sale_id=nueva_venta.id,
+                    socio_id=manual_socio_id,
                     product_id=None,
                     variant_id=None,
                     cantidad_vendida=cantidad_vendida,
                     precio_venta_final=precio_venta_final,
+                    costo_unitario=precio_costo_manual,
                     nombre_manual=nombre_manual,
                     precio_costo_manual=precio_costo_manual
                 )
                 db.session.add(detalle)
                 monto_total += (precio_venta_final * cantidad_vendida)
 
-                # Crear el gasto automático para descontar el ingreso prestado del balance final
+                # Crear el gasto automático para descontar el ingreso prestado del balance final del socio
                 if precio_costo_manual > 0:
                     gasto_externo = Expense(
                         usuario_id=current_user.id,
+                        socio_id=manual_socio_id,
                         tipo_gasto='Gasto Diario',
                         categoria='Pago Prod. Externo',
                         descripcion=f"Pago por producto manual prestado: {nombre_manual}",
@@ -191,12 +199,20 @@ def procesar_venta():
                         aprobacion.fecha_resolucion = obtener_hora_bogota()
                         aprobacion.sale_id = nueva_venta.id
 
+                costo_item = (
+                    Decimal(str(variante.precio_costo))
+                    if (variant_id and variante.precio_costo is not None)
+                    else Decimal(str(producto.precio_costo or '0.00'))
+                )
+
                 detalle = SaleDetail(
                     sale_id=nueva_venta.id,
+                    socio_id=producto.socio_id,
                     product_id=producto.id,
                     variant_id=variant_id,
                     cantidad_vendida=cantidad_vendida,
-                    precio_venta_final=precio_venta_final
+                    precio_venta_final=precio_venta_final,
+                    costo_unitario=costo_item
                 )
                 db.session.add(detalle)
                 db.session.flush() # Importante para tener el id de la venta si se quisiera, pero ya lo tenemos en nueva_venta.id
@@ -373,6 +389,9 @@ def api_search_products():
             'id': p.id,
             'nombre': p.nombre,
             'sku': p.sku,
+            'socio_id': p.socio_id,
+            'socio_nombre': p.socio.nombre if p.socio else '',
+            'socio_color': p.socio.color_badge if p.socio else 'secondary',
             'tipo_inventario': p.tipo_inventario,
             'cantidad_stock': p.total_stock,
             'precio_minimo': p_minimo,
@@ -431,6 +450,9 @@ def api_buscar_producto(sku):
         'id': producto.id,
         'nombre': producto.nombre,
         'sku': producto.sku,
+        'socio_id': producto.socio_id,
+        'socio_nombre': producto.socio.nombre if producto.socio else '',
+        'socio_color': producto.socio.color_badge if producto.socio else 'secondary',
         'tipo_inventario': producto.tipo_inventario,
         'cantidad_stock': producto.total_stock,
         'precio_minimo': float(producto.precio_minimo or 0),
@@ -445,7 +467,30 @@ def api_buscar_producto(sku):
 def imprimir_ticket(sale_id):
     # Regla: Retorna 404 si alguien ingresa un ID falso
     venta = Sale.query.get_or_404(sale_id)
-    return render_template('sales/ticket.html', venta=venta)
+    grupos_dict = {}
+    for d in venta.detalles:
+        s_id = d.socio_id or (d.producto.socio_id if d.producto else 0)
+        s_nombre = d.socio.nombre if d.socio else (d.producto.socio.nombre if d.producto and d.producto.socio else 'General')
+        s_color = d.socio.color_badge if d.socio else (d.producto.socio.color_badge if d.producto and d.producto.socio else 'secondary')
+        if s_id not in grupos_dict:
+            grupos_dict[s_id] = {
+                'socio_id': s_id,
+                'socio_nombre': s_nombre,
+                'socio_color': s_color,
+                'detalles': [],
+                'subtotal': 0.0
+            }
+        grupos_dict[s_id]['detalles'].append(d)
+        grupos_dict[s_id]['subtotal'] += float(d.precio_venta_final or 0) * (d.cantidad_vendida or 0)
+
+    grupos_socios = list(grupos_dict.values())
+    es_venta_mixta = len(grupos_socios) > 1
+    return render_template(
+        'sales/ticket.html',
+        venta=venta,
+        grupos_socios=grupos_socios,
+        es_venta_mixta=es_venta_mixta
+    )
 
 # Endpoint Historial de Ventas (Administradores)
 @sales_bp.route('/historial', methods=['GET'])

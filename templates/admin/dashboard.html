@@ -1,180 +1,565 @@
 {% extends "base.html" %}
 
 {% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <style>
-    /* Estilos Premium para Tarjetas KPI del Dashboard (Gold Glow & Shimmer) */
-    .kpi-card {
-        position: relative;
-        overflow: hidden;
-        background: var(--bg-surface) !important;
-        border: 1px solid var(--border-default) !important;
-        border-radius: 20px;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.035);
-        transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    :root {
+        --btq-bg: #F1EFEA;
+        --btq-ivory: #F8F7F4;
+        --btq-surface: #FFFFFF;
+        --btq-paper: linear-gradient(180deg, #FFFFFF 0%, #FAF8F4 100%);
+        --btq-border: #E2DDD2;
+        --btq-gold-border: #C8A96E;
+        --btq-charcoal: #18181B;
+        --btq-muted: #6B6860;
+        --btq-gold: #B69354;
+        --btq-gold-light: #E5C158;
+        --btq-gold-gradient: linear-gradient(90deg, #D4AF37, #F3E5AB, #B69354);
+        --btq-gold-soft: rgba(182, 147, 84, 0.14);
+        --btq-santiago: #1E3A5F;
+        --btq-santiago-grad: linear-gradient(90deg, #1E3A5F 0%, #345C8E 100%);
+        --btq-sebastian: #6B2D38;
+        --btq-sebastian-grad: linear-gradient(90deg, #6B2D38 0%, #944452 100%);
+        --btq-emerald: #1F4E3D;
+        --btq-crimson: #8B2635;
+        --btq-shadow: 0 10px 30px -10px rgba(24, 24, 27, 0.08), 0 4px 10px -4px rgba(182, 147, 84, 0.08);
+        --btq-shadow-hover: 0 16px 36px -10px rgba(24, 24, 27, 0.14), 0 6px 16px -4px rgba(182, 147, 84, 0.18);
     }
 
-    .kpi-card-gold {
-        border-color: var(--border-default) !important;
-        border-bottom: 2px solid var(--brand-primary) !important;
-        background: var(--bg-surface) !important;
+    body, .content-wrapper, main {
+        background-color: var(--btq-bg) !important;
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     }
-    
-    /* Destello de luz ambiental en la esquina */
-    .kpi-card-gold::before {
+
+    .btq-serif {
+        font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    .btq-card {
+        background-color: var(--btq-surface) !important;
+        border: 1px solid var(--btq-border) !important;
+        border-radius: 8px !important;
+        box-shadow: var(--btq-shadow) !important;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btq-card-glow::after {
         content: '';
         position: absolute;
-        top: -40px;
-        right: -40px;
-        width: 130px;
-        height: 130px;
-        background: radial-gradient(circle, rgba(212, 175, 55, 0.28) 0%, rgba(243, 208, 121, 0.08) 50%, transparent 75%);
+        top: -48px;
+        right: -48px;
+        width: 150px;
+        height: 150px;
+        background: radial-gradient(circle, rgba(212, 175, 55, 0.14) 0%, rgba(182, 147, 84, 0.04) 45%, transparent 72%);
         border-radius: 50%;
         pointer-events: none;
         z-index: 1;
     }
 
-    /* Animación de Destello Shimmer Dorado */
-    .kpi-shimmer::after {
+    .btq-eyebrow {
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--btq-muted);
+    }
+
+    /* Bloque 1: Barra de filtros integrada */
+    .btq-filter-bar {
+        background-color: var(--btq-surface);
+        border: 1px solid var(--btq-border);
+        border-radius: 8px;
+        padding: 6px 8px;
+        box-shadow: 0 6px 20px -8px rgba(24, 24, 27, 0.07);
+    }
+
+    .btq-filter-control {
+        background-color: var(--btq-ivory) !important;
+        border: 1px solid #E6E2D8 !important;
+        border-radius: 6px !important;
+        font-size: 0.82rem !important;
+        font-weight: 600 !important;
+        color: var(--btq-charcoal) !important;
+        padding: 6px 10px !important;
+    }
+
+    select.btq-filter-control {
+        padding-right: 2.15rem !important;
+        background-position: right 0.65rem center !important;
+    }
+
+    .btq-filter-control:focus {
+        border-color: var(--btq-gold) !important;
+        box-shadow: 0 0 0 2px rgba(182, 147, 84, 0.15) !important;
+    }
+
+    .btq-btn-charcoal {
+        background-color: var(--btq-charcoal) !important;
+        color: var(--btq-ivory) !important;
+        border: 1px solid var(--btq-charcoal) !important;
+        border-radius: 6px !important;
+        font-size: 0.82rem;
+        font-weight: 600;
+        padding: 6px 14px;
+        transition: all 0.25s ease;
+        cursor: pointer;
+    }
+
+    .btq-btn-charcoal:hover {
+        background-color: #27272A !important;
+        color: #FFFFFF !important;
+        transform: translateY(-1px);
+    }
+
+    .btq-btn-gold-outline {
+        background-color: var(--btq-surface) !important;
+        color: var(--btq-charcoal) !important;
+        border: 1px solid var(--btq-gold) !important;
+        border-radius: 6px !important;
+        font-size: 0.82rem;
+        font-weight: 600;
+        padding: 6px 14px;
+        transition: all 0.25s ease;
+        cursor: pointer;
+    }
+
+    .btq-btn-gold-outline:hover {
+        background-color: var(--btq-gold-soft) !important;
+        color: var(--btq-charcoal) !important;
+        border-color: var(--btq-gold-border) !important;
+        transform: translateY(-1px);
+    }
+
+    /* Bloque 2: Cinta de KPIs Ejecutivos */
+    .btq-kpi-ribbon-wrap {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btq-kpi-ribbon-wrap::before {
         content: '';
         position: absolute;
         top: 0;
-        left: -150%;
-        width: 80%;
-        height: 100%;
-        background: linear-gradient(90deg, transparent 0%, rgba(212, 175, 55, 0.15) 50%, transparent 100%);
-        transform: skewX(-25deg);
-        animation: kpiShimmerMove 6s infinite ease-in-out;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--btq-gold-gradient);
         pointer-events: none;
-        z-index: 2;
-    }
-    
-    @keyframes kpiShimmerMove {
-        0% { left: -150%; }
-        25% { left: 160%; }
-        100% { left: 160%; }
+        z-index: 3;
     }
 
-    .kpi-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 12px 28px -4px rgba(212, 175, 55, 0.22), 0 4px 14px rgba(0, 0, 0, 0.05);
-        border-color: #D4AF37 !important;
+    .btq-kpi-ribbon {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
     }
 
-    /* Cajas de Iconos Superiores */
-    .kpi-icon-box {
-        width: 46px;
-        height: 46px;
-        border-radius: 14px;
+    .btq-kpi-cell {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 24px 24px 22px;
+        position: relative;
+        text-decoration: none;
+        color: inherit;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        background-color: transparent;
+        border: none;
+        text-align: left;
+        width: 100%;
+    }
+
+    .btq-kpi-cell:not(:last-child) {
+        border-right: 1px solid var(--btq-border);
+    }
+
+    .btq-kpi-cell:hover {
+        background-color: #FAF8F3;
+        transform: translateY(-3px);
+        box-shadow: inset 0 -2px 0 var(--btq-gold-border);
+    }
+
+    .btq-kpi-cell:hover .btq-kpi-link {
+        color: var(--btq-gold);
+        transform: translateX(2px);
+    }
+
+    .btq-kpi-icon-box {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        background: linear-gradient(145deg, #FAF8F3 0%, #EFECE4 100%);
+        border: 1px solid #DFD9CC;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.25rem;
+        color: var(--btq-charcoal);
         flex-shrink: 0;
-        transition: transform 0.25s ease;
+        box-shadow: 0 2px 6px rgba(24, 24, 27, 0.04);
+    }
+
+    /* 4to KPI Protagonista Oscuro */
+    .btq-kpi-cell-protagonist {
+        background: linear-gradient(145deg, #18181B 0%, #27272A 100%) !important;
+        color: var(--btq-ivory) !important;
         position: relative;
-        z-index: 3;
-    }
-    .kpi-card:hover .kpi-icon-box {
-        transform: scale(1.1);
-    }
-    
-    .kpi-icon-gold {
-        background: linear-gradient(135deg, #D4AF37 0%, #F3D079 100%);
-        color: #111827;
-        box-shadow: 0 4px 14px rgba(212, 175, 55, 0.4);
-    }
-    .kpi-icon-dark {
-        background: linear-gradient(135deg, #1F2937 0%, #111827 100%);
-        color: #D4AF37;
-        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-    }
-    .kpi-icon-danger {
-        background: linear-gradient(135deg, #FEE2E2 0%, #FECACA 100%);
-        color: #DC2626;
-        border: 1px solid rgba(220, 38, 38, 0.2);
-    }
-    .kpi-icon-success {
-        background: linear-gradient(135deg, #D1FAE5 0%, #A7F3D0 100%);
-        color: #059669;
-        border: 1px solid rgba(5, 150, 105, 0.2);
+        overflow: hidden;
     }
 
-    /* Badges de Periodo */
-    .kpi-badge-gold {
-        background: var(--sidebar-active-bg);
-        color: var(--brand-primary);
-        border: 1px solid var(--brand-primary);
+    .btq-kpi-cell-protagonist::after {
+        content: '';
+        position: absolute;
+        top: -40px;
+        right: -40px;
+        width: 140px;
+        height: 140px;
+        background: radial-gradient(circle, rgba(229, 193, 88, 0.22) 0%, transparent 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .btq-kpi-cell-protagonist:hover {
+        background: linear-gradient(145deg, #1F1F24 0%, #2F2F35 100%) !important;
+        transform: translateY(-3px);
+        box-shadow: inset 0 -2px 0 var(--btq-gold-light);
+    }
+
+    .btq-kpi-icon-box-gold {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        background: linear-gradient(145deg, rgba(229, 193, 88, 0.22) 0%, rgba(182, 147, 84, 0.1) 100%);
+        border: 1px solid rgba(229, 193, 88, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--btq-gold-light);
+        flex-shrink: 0;
+    }
+
+    .btq-gold-text-grad {
+        background: linear-gradient(135deg, #F3E5AB 0%, #E5C158 50%, #B69354 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .btq-kpi-link {
+        font-size: 0.75rem;
         font-weight: 600;
-        font-size: 0.72rem;
-        letter-spacing: 0.5px;
+        color: var(--btq-muted);
+        transition: all 0.2s ease;
+        white-space: nowrap;
     }
-    .kpi-badge-dark {
-        background: var(--bg-subtle);
-        color: var(--text-primary);
-        border: 1px solid var(--border-default);
+
+    .btq-kpi-value {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-size: 1.9rem;
         font-weight: 700;
-        font-size: 0.72rem;
+        line-height: 1.15;
+        color: var(--btq-charcoal);
+        letter-spacing: -0.02em;
     }
 
-    /* Contenedor de detalles secundarios */
-    .kpi-details-box {
-        background: var(--bg-subtle);
-        border-radius: 10px;
-        padding: 0.45rem 0.65rem;
-        border: 1px solid var(--border-default);
+    /* Bloque 3: Tarjetas de Socios */
+    .btq-partner-panel {
+        display: block;
+        padding: 28px 30px;
+        background: var(--btq-paper) !important;
+        text-decoration: none;
+        color: inherit;
+        cursor: pointer;
+        position: relative;
+        transition: all 0.25s ease;
     }
 
-    /* Cifras Grandes */
-    .kpi-main-number {
-        font-family: var(--font-heading);
-        font-weight: 900;
-        letter-spacing: -0.5px;
+    .btq-partner-top-bar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        pointer-events: none;
+        z-index: 2;
+    }
+
+    .btq-partner-panel:hover {
+        transform: translateY(-3px);
+        border-color: var(--btq-gold-border) !important;
+        box-shadow: var(--btq-shadow-hover) !important;
+    }
+
+    .btq-partner-panel.is-active {
+        border-color: var(--btq-gold-border) !important;
+        box-shadow: var(--btq-shadow-hover) !important;
+    }
+
+    .btq-monogram {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Playfair Display', Georgia, serif;
+        font-weight: 700;
+        font-size: 1rem;
+        letter-spacing: 0.05em;
+        color: #FFFFFF;
+        flex-shrink: 0;
+        box-shadow: 0 4px 10px rgba(24, 24, 27, 0.14);
+        border: 2px solid rgba(255, 255, 255, 0.85);
+    }
+
+    .btq-partner-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+        display: inline-block;
+    }
+
+    .btq-mini-metric {
+        background-color: var(--btq-ivory);
+        border: 1px solid var(--btq-border);
+        border-radius: 6px;
+        padding: 11px 13px;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .btq-metric-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        display: inline-block;
+        flex-shrink: 0;
+    }
+
+    .btq-share-track {
+        height: 10px;
+        border-radius: 999px;
+        background-color: #E6E1D6;
+        overflow: hidden;
+        display: flex;
+        box-shadow: inset 0 1px 2px rgba(24, 24, 27, 0.08);
+    }
+
+    /* Bloque 4: Lista Operativa + Panel Oscuro */
+    .btq-op-row {
+        padding: 20px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        text-decoration: none;
+        color: inherit;
+        cursor: pointer;
+        transition: all 0.25s ease;
+    }
+
+    .btq-op-row:not(:last-child) {
+        border-bottom: 1px solid var(--btq-border);
+    }
+
+    .btq-op-row:hover {
+        background-color: #FAF8F3;
+        transform: translateY(-1px);
+    }
+
+    .btq-op-row:hover .btq-btn-subtle {
+        border-color: var(--btq-gold-border);
+        background-color: var(--btq-charcoal);
+        color: var(--btq-ivory);
+    }
+
+    .btq-op-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        background: linear-gradient(145deg, #FAF8F3 0%, #EFECE4 100%);
+        border: 1px solid var(--btq-border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--btq-charcoal);
+        flex-shrink: 0;
+    }
+
+    .btq-btn-subtle {
+        border: 1px solid var(--btq-border);
+        background-color: var(--btq-surface);
+        color: var(--btq-charcoal);
+        border-radius: 6px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        padding: 6px 14px;
+        white-space: nowrap;
+        transition: all 0.25s ease;
+    }
+
+    .btq-dark-panel {
+        background: linear-gradient(165deg, #1F1F24 0%, #141417 100%) !important;
+        color: var(--btq-ivory) !important;
+        border: 1px solid #2A2A30 !important;
+        border-radius: 8px !important;
+        padding: 28px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: var(--btq-shadow) !important;
+    }
+
+    .btq-dark-panel::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--btq-gold-gradient);
+        pointer-events: none;
+    }
+
+    .btq-quick-link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 13px 16px;
+        border-radius: 6px;
+        border: 1px solid rgba(248, 247, 244, 0.14);
+        background-color: rgba(255, 255, 255, 0.03);
+        color: var(--btq-ivory);
+        text-decoration: none;
+        font-size: 0.88rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.25s ease;
+    }
+
+    .btq-quick-link:hover {
+        border-color: var(--btq-gold-border);
+        background-color: rgba(182, 147, 84, 0.16);
+        color: #FFFFFF;
+        transform: translateY(-2px);
+    }
+
+    .btq-quick-link.is-primary {
+        background: var(--btq-gold-gradient);
+        border-color: var(--btq-gold);
+        color: var(--btq-charcoal);
+    }
+
+    .btq-quick-link.is-primary:hover {
+        filter: brightness(1.04);
+        color: var(--btq-charcoal);
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(182, 147, 84, 0.32);
+    }
+
+    .btq-chart-card {
+        padding: 24px 26px;
+        transition: all 0.25s ease;
+    }
+
+    .btq-chart-card:hover {
+        border-color: var(--btq-gold-border) !important;
+        box-shadow: var(--btq-shadow-hover) !important;
+    }
+
+    .btq-donut-wrap {
+        position: relative;
+        height: 220px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btq-donut-center {
+        position: absolute;
+        text-align: center;
+        pointer-events: none;
+    }
+
+    @media (max-width: 991.98px) {
+        .btq-kpi-ribbon {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        .btq-kpi-cell:nth-child(2) {
+            border-right: none;
+        }
+        .btq-kpi-cell:nth-child(1),
+        .btq-kpi-cell:nth-child(2) {
+            border-bottom: 1px solid var(--btq-border);
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .btq-kpi-ribbon {
+            grid-template-columns: 1fr;
+        }
+        .btq-kpi-cell {
+            border-right: none !important;
+        }
+        .btq-kpi-cell:not(:last-child) {
+            border-bottom: 1px solid var(--btq-border);
+        }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<!-- Cabecera y Barra de Filtros -->
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+<!-- BLOQUE 1: Encabezado Editorial + Barra de Filtros Integrada -->
+<div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-end gap-3 mb-4 pb-3" style="border-bottom: 1px solid var(--btq-border);">
     <div>
-        <h2 class="fw-bold text-brand-black mb-1">Dashboard Operativo</h2>
-        <p class="text-muted mb-2">¡Bienvenido al panel central, {{ current_user.nombre }}!</p>
-        <div class="d-flex align-items-center gap-2">
-            <span class="badge bg-white text-secondary border shadow-sm px-3 py-2 rounded-pill">
-                <i class="fa-solid fa-calendar-check me-2" style="color: var(--brand-primary);"></i>
-                Periodo: <strong class="text-brand-black ms-1">{{ label_periodo }}</strong>
-            </span>
-        </div>
+        <div class="btq-eyebrow mb-1" style="color: var(--btq-gold);">Perfumería SS · Alta Perfumería</div>
+        <h1 class="btq-serif fw-bold mb-1" style="font-size: 2.15rem; color: var(--btq-charcoal); letter-spacing: -0.02em;">Resumen de Boutique</h1>
+        <p class="mb-0 small" style="color: var(--btq-muted);">
+            Periodo activo: <strong style="color: var(--btq-charcoal);">{{ label_periodo }}</strong>
+            {% if socio_activo_obj %}
+                &nbsp;·&nbsp; Filtrado por: <strong style="color: var(--btq-charcoal);">{{ socio_activo_obj.nombre }}</strong>
+                &nbsp;<a href="{{ url_for('admin_bp.dashboard', filtro_tipo=filtro_tipo, fecha_dia=fecha_dia, fecha_semana=fecha_semana, quincena_num=quincena_num, mes=mes, anio=anio, fecha_inicio=fecha_inicio, fecha_fin=fecha_fin) }}" class="text-decoration-none ms-1" style="color: var(--btq-gold); font-weight: 600;">(Ver todos)</a>
+            {% endif %}
+        </p>
     </div>
 
-    <!-- Barra de Filtros Dinámicos -->
-    <div class="d-flex flex-wrap align-items-center gap-2 dashboard-filter-container">
-        <form method="GET" action="{{ url_for('admin_bp.dashboard') }}" class="d-flex flex-wrap align-items-center gap-2 p-2 bg-white rounded-pill shadow-sm border" id="dashboardFilterForm">
-            <!-- Selector de Tipo de Filtro -->
-            <select name="filtro_tipo" id="filtroTipoSelect" class="form-select form-select-sm rounded-pill fw-bold border-0 bg-light" style="width: auto; cursor: pointer;" onchange="updateFilterInputs()">
-                <option value="dia" {% if filtro_tipo == 'dia' %}selected{% endif %}>📅 Por Día</option>
-                <option value="semana" {% if filtro_tipo == 'semana' %}selected{% endif %}>📆 Por Semana</option>
-                <option value="quincena" {% if filtro_tipo == 'quincena' %}selected{% endif %}>🌓 Por Quincena</option>
-                <option value="mes" {% if filtro_tipo == 'mes' %}selected{% endif %}>🗓️ Por Mes</option>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <form method="GET" action="{{ url_for('admin_bp.dashboard') }}" class="btq-filter-bar d-flex flex-wrap align-items-center gap-2" id="dashboardFilterForm">
+            <!-- Selector Global de Socio -->
+            <select name="socio_id" class="form-select form-select-sm btq-filter-control" style="width: auto; cursor: pointer;" onchange="submitDashboardFilter()">
+                <option value="" {% if not socio_id_filtro %}selected{% endif %}>Todos los Socios</option>
+                {% for s in socios %}
+                <option value="{{ s.id }}" {% if socio_id_filtro == s.id %}selected{% endif %}>{{ s.nombre }}</option>
+                {% endfor %}
+            </select>
+
+            <!-- Selector de Tipo de Periodo -->
+            <select name="filtro_tipo" id="filtroTipoSelect" class="form-select form-select-sm btq-filter-control" style="width: auto; cursor: pointer;" onchange="handleTipoChange()">
+                <option value="dia" {% if filtro_tipo == 'dia' %}selected{% endif %}>Hoy / Día</option>
+                <option value="semana" {% if filtro_tipo == 'semana' %}selected{% endif %}>Semana</option>
+                <option value="quincena" {% if filtro_tipo == 'quincena' %}selected{% endif %}>Quincena</option>
+                <option value="mes" {% if filtro_tipo == 'mes' %}selected{% endif %}>Mes</option>
+                <option value="personalizado" {% if filtro_tipo == 'personalizado' %}selected{% endif %}>Personalizado</option>
             </select>
 
             <!-- 1. Campo para DÍA -->
             <div id="inputGroupDia" class="filter-group align-items-center {% if filtro_tipo != 'dia' %}d-none{% else %}d-flex{% endif %}">
-                <input type="date" name="fecha_dia" value="{{ fecha_dia }}" class="form-control form-control-sm rounded-pill fw-bold border-0 bg-light px-3" title="Selecciona la fecha">
+                <input type="date" name="fecha_dia" value="{{ fecha_dia }}" class="form-control form-control-sm btq-filter-control" title="Selecciona la fecha" onchange="submitDashboardFilter()">
             </div>
 
             <!-- 2. Campo para SEMANA -->
             <div id="inputGroupSemana" class="filter-group align-items-center {% if filtro_tipo != 'semana' %}d-none{% else %}d-flex{% endif %}">
-                <input type="date" name="fecha_semana" value="{{ fecha_semana }}" class="form-control form-control-sm rounded-pill fw-bold border-0 bg-light px-3" title="Selecciona cualquier día de la semana deseada">
+                <input type="date" name="fecha_semana" value="{{ fecha_semana }}" class="form-control form-control-sm btq-filter-control" title="Selecciona cualquier día de la semana" onchange="submitDashboardFilter()">
             </div>
 
             <!-- 3. Campos para QUINCENA -->
             <div id="inputGroupQuincena" class="filter-group align-items-center gap-1 {% if filtro_tipo != 'quincena' %}d-none{% else %}d-flex{% endif %}">
-                <select name="quincena_num" class="form-select form-select-sm rounded-pill fw-bold border-0 bg-light" style="width: auto;">
+                <select name="quincena_num" class="form-select form-select-sm btq-filter-control" style="width: auto;" onchange="submitDashboardFilter()">
                     <option value="1" {% if quincena_num == 1 %}selected{% endif %}>1ª Quincena (1-15)</option>
                     <option value="2" {% if quincena_num == 2 %}selected{% endif %}>2ª Quincena (16-fin)</option>
                 </select>
-                <select name="mes_q" class="form-select form-select-sm rounded-pill fw-bold border-0 bg-light" style="width: auto;">
+                <select name="mes_q" class="form-select form-select-sm btq-filter-control" style="width: auto;" onchange="submitDashboardFilter()">
                     <option value="1" {% if mes == 1 %}selected{% endif %}>Enero</option>
                     <option value="2" {% if mes == 2 %}selected{% endif %}>Febrero</option>
                     <option value="3" {% if mes == 3 %}selected{% endif %}>Marzo</option>
@@ -188,7 +573,7 @@
                     <option value="11" {% if mes == 11 %}selected{% endif %}>Noviembre</option>
                     <option value="12" {% if mes == 12 %}selected{% endif %}>Diciembre</option>
                 </select>
-                <select name="anio_q" class="form-select form-select-sm rounded-pill fw-bold border-0 bg-light" style="width: auto;">
+                <select name="anio_q" class="form-select form-select-sm btq-filter-control" style="width: auto;" onchange="submitDashboardFilter()">
                     <option value="2024" {% if anio == 2024 %}selected{% endif %}>2024</option>
                     <option value="2025" {% if anio == 2025 %}selected{% endif %}>2025</option>
                     <option value="2026" {% if anio == 2026 %}selected{% endif %}>2026</option>
@@ -198,7 +583,7 @@
 
             <!-- 4. Campos para MES -->
             <div id="inputGroupMes" class="filter-group align-items-center gap-1 {% if filtro_tipo != 'mes' %}d-none{% else %}d-flex{% endif %}">
-                <select name="mes" class="form-select form-select-sm rounded-pill fw-bold border-0 bg-light" style="width: auto;">
+                <select name="mes" class="form-select form-select-sm btq-filter-control" style="width: auto;" onchange="submitDashboardFilter()">
                     <option value="1" {% if mes == 1 %}selected{% endif %}>Enero</option>
                     <option value="2" {% if mes == 2 %}selected{% endif %}>Febrero</option>
                     <option value="3" {% if mes == 3 %}selected{% endif %}>Marzo</option>
@@ -212,7 +597,7 @@
                     <option value="11" {% if mes == 11 %}selected{% endif %}>Noviembre</option>
                     <option value="12" {% if mes == 12 %}selected{% endif %}>Diciembre</option>
                 </select>
-                <select name="anio" class="form-select form-select-sm rounded-pill fw-bold border-0 bg-light" style="width: auto;">
+                <select name="anio" class="form-select form-select-sm btq-filter-control" style="width: auto;" onchange="submitDashboardFilter()">
                     <option value="2024" {% if anio == 2024 %}selected{% endif %}>2024</option>
                     <option value="2025" {% if anio == 2025 %}selected{% endif %}>2025</option>
                     <option value="2026" {% if anio == 2026 %}selected{% endif %}>2026</option>
@@ -220,272 +605,406 @@
                 </select>
             </div>
 
-            <button type="submit" class="btn btn-sm btn-blue rounded-pill fw-bold px-3">
-                <i class="fa-solid fa-filter me-1"></i>Filtrar
+            <!-- 5. Campos para PERSONALIZADO -->
+            <div id="inputGroupPersonalizado" class="filter-group align-items-center gap-1 {% if filtro_tipo != 'personalizado' %}d-none{% else %}d-flex{% endif %}">
+                <input type="date" name="fecha_inicio" value="{{ fecha_inicio }}" class="form-control form-control-sm btq-filter-control" title="Fecha inicio">
+                <span class="small fw-semibold" style="color: var(--btq-muted);">—</span>
+                <input type="date" name="fecha_fin" value="{{ fecha_fin }}" class="form-control form-control-sm btq-filter-control" title="Fecha fin" onchange="submitDashboardFilter()">
+            </div>
+
+            <button type="submit" class="btn btq-btn-charcoal">
+                Filtrar
+            </button>
+
+            <button type="button" class="btn btq-btn-gold-outline" data-bs-toggle="modal" data-bs-target="#modalBalance">
+                Generar Balance
             </button>
         </form>
-
-        <!-- Botón Balance Financiero -->
-        <button type="button" class="btn btn-outline-secondary rounded-pill fw-bold shadow-sm px-3" data-bs-toggle="modal" data-bs-target="#modalBalance">
-            <i class="fa-solid fa-scale-balanced me-1 text-primary"></i>Generar Balance
-        </button>
     </div>
 </div>
 
 <!-- Modal Generar Balance Financiero -->
 <div class="modal fade" id="modalBalance" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content border-0 shadow-lg rounded-4">
-      <div class="modal-header border-bottom-0 pb-0">
-        <h5 class="fw-bold text-brand-black"><i class="fa-solid fa-file-invoice-dollar me-2" style="color: var(--brand-primary);"></i>Balance Financiero</h5>
+    <div class="modal-content btq-card border-0 shadow-lg">
+      <div class="modal-header border-bottom pb-3" style="border-color: var(--btq-border) !important;">
+        <h5 class="btq-serif fw-bold mb-0" style="color: var(--btq-charcoal);">
+            <i class="fa-solid fa-scale-balanced me-2" style="color: var(--btq-gold);"></i>Balance Financiero
+        </h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <form action="{{ url_for('admin_bp.balance_financiero') }}" method="GET">
-          <div class="modal-body">
-              <p class="text-muted small">Selecciona el rango de fechas para cruzar las ventas e ingresos totales contra el Costo Directo y los Gastos Registrados.</p>
+          <div class="modal-body p-4">
+              <p class="small mb-3" style="color: var(--btq-muted);">Selecciona el rango de fechas para cruzar las ventas e ingresos totales contra el Costo Directo y los Gastos Registrados.</p>
               <div class="mb-3">
-                  <label class="form-label fw-bold text-brand-black small">Fecha de Inicio</label>
-                  <input type="date" name="fecha_inicio" value="{{ inicio_filtro.strftime('%Y-%m-%d') }}" class="form-control" required>
+                  <label class="form-label btq-eyebrow">Fecha de Inicio</label>
+                  <input type="date" name="fecha_inicio" value="{{ inicio_filtro.strftime('%Y-%m-%d') }}" class="form-control btq-filter-control" required>
               </div>
-              <div class="mb-4">
-                  <label class="form-label fw-bold text-brand-black small">Fecha de Fin</label>
-                  <input type="date" name="fecha_fin" value="{{ fin_filtro.strftime('%Y-%m-%d') }}" class="form-control" required>
+              <div class="mb-2">
+                  <label class="form-label btq-eyebrow">Fecha de Fin</label>
+                  <input type="date" name="fecha_fin" value="{{ fin_filtro.strftime('%Y-%m-%d') }}" class="form-control btq-filter-control" required>
               </div>
           </div>
-          <div class="modal-footer border-top-0 pt-0">
-            <button type="button" class="btn btn-light rounded-pill px-4 fw-bold" data-bs-dismiss="modal">Cancelar</button>
-            <button type="submit" class="btn btn-blue rounded-pill px-4 fw-bold"><i class="fa-solid fa-file-pdf me-1"></i> Calcular y Validar</button>
+          <div class="modal-footer border-top pt-3" style="border-color: var(--btq-border) !important;">
+            <button type="button" class="btn btq-btn-subtle" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btq-btn-charcoal"><i class="fa-solid fa-file-pdf me-1"></i> Calcular y Validar</button>
           </div>
       </form>
     </div>
   </div>
 </div>
 
-<!-- FILA 1: Métricas Principales Dinámicas del Periodo (4 Tarjetas con Destello Dorado) -->
-<div class="row g-3 mb-4">
-    <!-- 1. Tarjeta: Ingresos Totales del Periodo (Destello Shimmer Dorado) -->
-    <div class="col-md-3">
-        <div class="kpi-card kpi-card-gold kpi-shimmer h-100 p-4 d-flex flex-column">
-            <div class="d-flex justify-content-between align-items-start mb-3">
-                <div class="kpi-icon-box kpi-icon-gold">
-                    <i class="fa-solid fa-sack-dollar"></i>
+<!-- BLOQUE 2: Cinta de KPIs Ejecutivos con Iconos Premium + 4ta Tarjeta Protagonista Oscura -->
+<div class="btq-card btq-kpi-ribbon-wrap mb-4">
+    <div class="btq-kpi-ribbon">
+        <!-- 1. Ingresos del Periodo -> /sales/historial -->
+        <a href="{{ url_for('sales_bp.historial') }}" class="btq-kpi-cell">
+            <div>
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="btq-kpi-icon-box">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--btq-gold)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        </span>
+                        <span class="btq-eyebrow">Ingresos ({{ tipo_periodo_nombre }})</span>
+                    </div>
+                    <span class="btq-kpi-link">Historial &rarr;</span>
                 </div>
-                <span class="badge kpi-badge-gold rounded-pill px-3 py-1">
-                    <i class="fa-solid fa-sparkles me-1 text-warning"></i>{{ badge_periodo }}
-                </span>
-            </div>
-            
-            <h6 class="text-muted fw-bold mb-1" style="font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.5px;">Ingresos ({{ tipo_periodo_nombre }})</h6>
-            <h2 class="kpi-main-number mb-1 text-dark">${{ (total_ventas)|cop }}</h2>
-            <p class="text-muted small mb-3"><i class="fa-solid fa-receipt me-1 text-primary"></i> <strong>{{ conteo_ventas }}</strong> ventas realizadas</p>
-            
-            <div class="kpi-details-box d-flex justify-content-between text-muted small mb-3">
-                <span title="Efectivo en caja"><i class="fa-solid fa-money-bill-wave text-success me-1"></i><strong>${{ (ventas_efectivo)|cop }}</strong></span>
-                <span title="Canales digitales (Nequi, Bancolombia, etc.)"><i class="fa-solid fa-network-wired text-primary me-1"></i><strong>${{ (ventas_transferencia)|cop }}</strong></span>
-            </div>
-
-            <div class="mt-auto">
-                <a href="{{ url_for('sales_bp.historial') }}" class="btn btn-pink w-100 rounded-pill py-2 fw-bold shadow-sm d-flex align-items-center justify-content-center gap-2">
-                    <i class="fa-solid fa-file-invoice-dollar"></i>
-                    <span>Ver Historial</span>
-                </a>
-            </div>
-        </div>
-    </div>
-
-    <!-- 2. Tarjeta: Unidades Vendidas en el Periodo -->
-    <div class="col-md-3">
-        <div class="kpi-card kpi-card-gold h-100 p-4 d-flex flex-column">
-            <div class="d-flex justify-content-between align-items-start mb-3">
-                <div class="kpi-icon-box kpi-icon-dark">
-                    <i class="fa-solid fa-cubes"></i>
+                <div class="btq-kpi-value mb-2">${{ (total_ventas)|cop }}</div>
+                <div class="small mb-3" style="color: var(--btq-muted);">
+                    <strong style="color: var(--btq-charcoal);">{{ conteo_ventas }}</strong> ventas realizadas &middot; {{ badge_periodo }}
                 </div>
-                <span class="badge kpi-badge-dark rounded-pill px-3 py-1">{{ badge_periodo }}</span>
             </div>
-            
-            <h6 class="text-muted fw-bold mb-1" style="font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.5px;">Mercancía Vendida</h6>
-            <h2 class="kpi-main-number mb-1 text-dark">{{ unidades_vendidas }} <span class="fs-5 fw-bold text-muted">uds.</span></h2>
-            <p class="text-muted small mb-3"><i class="fa-solid fa-tag me-1 text-warning"></i> <strong>{{ referencias_vendidas }}</strong> referencias vendidas</p>
-
-            <div class="kpi-details-box text-muted small mb-3">
-                <i class="fa-solid fa-boxes-stacked text-primary me-1"></i> Total en catálogo: <strong>{{ total_productos }}</strong> referencias
+            <div class="d-flex justify-content-between small pt-2" style="border-top: 1px solid var(--btq-border); color: var(--btq-muted);">
+                <span>Efectivo: <strong style="color: var(--btq-charcoal);">${{ (ventas_efectivo)|cop }}</strong></span>
+                <span>Digital: <strong style="color: var(--btq-charcoal);">${{ (ventas_transferencia)|cop }}</strong></span>
             </div>
+        </a>
 
-            <div class="mt-auto">
-                <a href="/inventory/" class="btn btn-dark-graphite w-100 rounded-pill py-2 fw-bold shadow-sm d-flex align-items-center justify-content-center gap-2">
-                    <i class="fa-solid fa-sliders"></i>
-                    <span>Gestionar Inventario</span>
-                </a>
-            </div>
-        </div>
-    </div>
-
-    <!-- 3. Tarjeta: Gastos Operativos del Periodo -->
-    <div class="col-md-3">
-        <div class="kpi-card h-100 p-4 d-flex flex-column" style="border-color: rgba(239, 68, 68, 0.25);">
-            <div class="d-flex justify-content-between align-items-start mb-3">
-                <div class="kpi-icon-box kpi-icon-danger">
-                    <i class="fa-solid fa-file-invoice-dollar"></i>
+        <!-- 2. Fragancias Vendidas -> /inventory/ -->
+        <a href="{{ url_for('inventory_bp.index') }}" class="btq-kpi-cell">
+            <div>
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="btq-kpi-icon-box">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--btq-charcoal)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4v3h-4z"/><path d="M8 6h8v2a4 4 0 0 1 2 3.5V19a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-7.5A4 4 0 0 1 8 8V6z"/></svg>
+                        </span>
+                        <span class="btq-eyebrow">Fragancias Vendidas</span>
+                    </div>
+                    <span class="btq-kpi-link">Inventario &rarr;</span>
                 </div>
-                <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-3 py-1 fw-bold">{{ badge_periodo }}</span>
-            </div>
-            
-            <h6 class="text-muted fw-bold mb-1" style="font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.5px;">Gastos ({{ tipo_periodo_nombre }})</h6>
-            <h2 class="kpi-main-number mb-1 text-danger">${{ (total_gastos)|cop }}</h2>
-            <p class="text-muted small mb-3"><i class="fa-solid fa-arrow-trend-down me-1 text-danger"></i> <strong>{{ conteo_gastos }}</strong> gastos registrados</p>
-
-            <div class="kpi-details-box d-flex justify-content-between text-muted small mb-3">
-                <span>Diarios: <strong>${{ (gastos_diarios)|cop }}</strong></span>
-                <span>Indirectos: <strong>${{ (costos_indirectos)|cop }}</strong></span>
-            </div>
-
-            <div class="mt-auto">
-                <a href="/gastos/" class="btn btn-outline-danger w-100 rounded-pill py-2 fw-bold d-flex align-items-center justify-content-center gap-2">
-                    <i class="fa-solid fa-hand-holding-dollar"></i>
-                    <span>Ver Gastos</span>
-                </a>
-            </div>
-        </div>
-    </div>
-
-    <!-- 4. Tarjeta: Utilidad Estimada del Periodo (Destello Shimmer Dorado/Verde) -->
-    <div class="col-md-3">
-        <div class="kpi-card {% if utilidad_neta >= 0 %}kpi-card-gold kpi-shimmer{% endif %} h-100 p-4 d-flex flex-column">
-            <div class="d-flex justify-content-between align-items-start mb-3">
-                <div class="kpi-icon-box {% if utilidad_neta >= 0 %}kpi-icon-success{% else %}kpi-icon-danger{% endif %}">
-                    <i class="fa-solid fa-chart-line"></i>
+                <div class="btq-kpi-value mb-2">{{ unidades_vendidas }} <span class="fs-6 fw-normal" style="font-family: 'Plus Jakarta Sans', sans-serif; color: var(--btq-muted);">uds.</span></div>
+                <div class="small mb-3" style="color: var(--btq-muted);">
+                    <strong style="color: var(--btq-charcoal);">{{ referencias_vendidas }}</strong> referencias vendidas
                 </div>
-                <span class="badge {% if utilidad_neta >= 0 %}kpi-badge-gold{% else %}bg-danger bg-opacity-10 text-danger{% endif %} rounded-pill px-3 py-1">
-                    {{ badge_periodo }}
-                </span>
             </div>
-            
-            <h6 class="text-muted fw-bold mb-1" style="font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.5px;">Utilidad Estimada</h6>
-            <h2 class="kpi-main-number mb-1 {% if utilidad_neta >= 0 %}text-success{% else %}text-danger{% endif %}">
-                {% if utilidad_neta >= 0 %}${{ (utilidad_neta)|cop }}{% else %}-${{ (-utilidad_neta)|cop }}{% endif %}
-            </h2>
-            <p class="text-muted small mb-3"><i class="fa-solid fa-calculator me-1 text-success"></i> Ventas - Costos - Gastos</p>
+            <div class="small pt-2" style="border-top: 1px solid var(--btq-border); color: var(--btq-muted);">
+                Catálogo activo: <strong style="color: var(--btq-charcoal);">{{ total_productos }}</strong> referencias
+            </div>
+        </a>
 
-            <div class="kpi-details-box d-flex justify-content-between text-muted small mb-3">
+        <!-- 3. Gastos Operativos -> /gastos/ -->
+        <a href="{{ url_for('gastos_bp.index') }}" class="btq-kpi-cell">
+            <div>
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="btq-kpi-icon-box">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--btq-crimson)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l3-2 3 2 3-2 3 2 3-2 3 2V2l-3 2-3-2-3 2-3-2-3 2-3-2z"/><path d="M8 10h8M8 14h5"/></svg>
+                        </span>
+                        <span class="btq-eyebrow">Gastos Operativos</span>
+                    </div>
+                    <span class="btq-kpi-link">Gastos &rarr;</span>
+                </div>
+                <div class="btq-kpi-value mb-2" style="color: var(--btq-crimson);">${{ (total_gastos)|cop }}</div>
+                <div class="small mb-3" style="color: var(--btq-muted);">
+                    <strong style="color: var(--btq-charcoal);">{{ conteo_gastos }}</strong> registros en el periodo
+                </div>
+            </div>
+            <div class="d-flex justify-content-between small pt-2" style="border-top: 1px solid var(--btq-border); color: var(--btq-muted);">
+                <span>Diarios: <strong style="color: var(--btq-charcoal);">${{ (gastos_diarios)|cop }}</strong></span>
+                <span>Indirectos: <strong style="color: var(--btq-charcoal);">${{ (costos_indirectos)|cop }}</strong></span>
+            </div>
+        </a>
+
+        <!-- 4. Tarjeta Protagonista Oscura: Utilidad Neta Estimada -> Modal Balance Financiero -->
+        <button type="button" class="btq-kpi-cell btq-kpi-cell-protagonist" data-bs-toggle="modal" data-bs-target="#modalBalance">
+            <div style="position: relative; z-index: 2;">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="btq-kpi-icon-box-gold">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                        </span>
+                        <span class="btq-eyebrow" style="color: rgba(248, 247, 244, 0.78);">Utilidad Neta</span>
+                    </div>
+                    <span class="btq-kpi-link" style="color: var(--btq-gold-light);">Detalle &rarr;</span>
+                </div>
+                <div class="btq-kpi-value mb-2 {% if utilidad_neta >= 0 %}btq-gold-text-grad{% endif %}" style="{% if utilidad_neta < 0 %}color: #FCA5A5;{% endif %}">
+                    {% if utilidad_neta >= 0 %}${{ (utilidad_neta)|cop }}{% else %}-${{ (-utilidad_neta)|cop }}{% endif %}
+                </div>
+                <div class="small mb-3" style="color: rgba(248, 247, 244, 0.7);">
+                    Ventas &minus; Costos &minus; Gastos
+                </div>
+            </div>
+            <div class="d-flex justify-content-between small pt-2" style="position: relative; z-index: 2; border-top: 1px solid rgba(248, 247, 244, 0.14); color: rgba(248, 247, 244, 0.7);">
                 <span>Costo Directo (COGS):</span>
-                <strong class="text-dark">${{ (costos_directos)|cop }}</strong>
+                <strong style="color: #FFFFFF;">${{ (costos_directos)|cop }}</strong>
             </div>
+        </button>
+    </div>
+</div>
 
-            <div class="mt-auto">
-                <button type="button" class="btn btn-outline-brand w-100 rounded-pill py-2 fw-bold d-flex align-items-center justify-content-center gap-2" data-bs-toggle="modal" data-bs-target="#modalBalance">
-                    <i class="fa-solid fa-scale-balanced"></i>
-                    <span>Reporte Detallado</span>
-                </button>
+<!-- BLOQUE 3: Protagonista — Liquidación y Cuadre por Socio -->
+{% if resumen_socios %}
+{% set total_ventas_socios = namespace(val=0) %}
+{% for rs in resumen_socios %}
+    {% set total_ventas_socios.val = total_ventas_socios.val + rs.ventas_brutas %}
+{% endfor %}
+
+<div class="mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+        <div>
+            <span class="btq-eyebrow" style="color: var(--btq-gold);">Cuentas Independientes</span>
+            <h4 class="btq-serif fw-bold mb-0" style="color: var(--btq-charcoal);">Liquidación y Cuadre por Socio</h4>
+        </div>
+        <span class="small" style="color: var(--btq-muted);">Haz clic en un socio para filtrar el resumen &middot; Gastos compartidos al 50%</span>
+    </div>
+
+    <div class="row g-3 mb-3">
+        {% for rs in resumen_socios %}
+        {% set partner_color = 'var(--btq-sebastian)' if rs.color_badge == 'purple' else 'var(--btq-santiago)' %}
+        {% set partner_grad = 'var(--btq-sebastian-grad)' if rs.color_badge == 'purple' else 'var(--btq-santiago-grad)' %}
+        {% set is_selected = (socio_id_filtro == rs.id) %}
+        {% set target_url = url_for('admin_bp.dashboard', socio_id=('' if is_selected else rs.id), filtro_tipo=filtro_tipo, fecha_dia=fecha_dia, fecha_semana=fecha_semana, quincena_num=quincena_num, mes=mes, anio=anio, fecha_inicio=fecha_inicio, fecha_fin=fecha_fin) %}
+        <div class="col-12 col-lg-6">
+            <a href="{{ target_url }}" class="btq-card btq-card-glow btq-partner-panel h-100 {% if is_selected %}is-active{% endif %}">
+                <div class="btq-partner-top-bar" style="background: {{ partner_grad }};"></div>
+                <div class="d-flex justify-content-between align-items-start gap-3 mb-4" style="position: relative; z-index: 2;">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="btq-monogram" style="background: {{ partner_grad }};">
+                            {{ rs.nombre[:2]|upper }}
+                        </div>
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <h5 class="btq-serif fw-bold mb-0" style="color: var(--btq-charcoal); font-size: 1.4rem;">{{ rs.nombre }}</h5>
+                                {% if is_selected %}
+                                <span class="badge rounded-pill px-2 py-1" style="background-color: var(--btq-gold-soft); color: var(--btq-charcoal); font-size: 0.68rem;">Filtro activo</span>
+                                {% endif %}
+                            </div>
+                            <span class="small" style="color: var(--btq-muted);">
+                                <strong style="color: var(--btq-charcoal);">{{ rs.unidades_vendidas }}</strong> fragancias vendidas
+                            </span>
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        <span class="btq-eyebrow d-block mb-1">Total a Recibir (Liquidación)</span>
+                        <div class="btq-serif fw-bold" style="font-size: 2.05rem; line-height: 1; color: {% if rs.liquidacion_neta >= 0 %}{{ partner_color }}{% else %}var(--btq-crimson){% endif %};">
+                            ${{ (rs.liquidacion_neta)|cop }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-2" style="position: relative; z-index: 2;">
+                    <div class="col-6 col-sm-3">
+                        <div class="btq-mini-metric">
+                            <span class="d-flex align-items-center gap-1 small mb-1" style="font-size: 0.72rem; color: var(--btq-muted);">
+                                <span class="btq-metric-dot" style="background-color: var(--btq-gold);"></span>
+                                Ventas Brutas
+                            </span>
+                            <strong style="color: var(--btq-charcoal); font-size: 0.92rem;">${{ (rs.ventas_brutas)|cop }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-6 col-sm-3">
+                        <div class="btq-mini-metric">
+                            <span class="d-flex align-items-center gap-1 small mb-1" style="font-size: 0.72rem; color: var(--btq-muted);">
+                                <span class="btq-metric-dot" style="background-color: var(--btq-emerald);"></span>
+                                Ganancia Neta
+                            </span>
+                            <strong style="font-size: 0.92rem; color: {% if rs.ganancia_neta >= 0 %}var(--btq-emerald){% else %}var(--btq-crimson){% endif %};">${{ (rs.ganancia_neta)|cop }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-6 col-sm-3">
+                        <div class="btq-mini-metric">
+                            <span class="d-flex align-items-center gap-1 small mb-1" style="font-size: 0.72rem; color: var(--btq-muted);">
+                                <span class="btq-metric-dot" style="background-color: var(--btq-crimson);"></span>
+                                Gastos
+                            </span>
+                            <strong style="color: var(--btq-crimson); font-size: 0.92rem;">-${{ (rs.total_gastos)|cop }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-6 col-sm-3">
+                        <div class="btq-mini-metric">
+                            <span class="d-flex align-items-center gap-1 small mb-1" style="font-size: 0.72rem; color: var(--btq-muted);">
+                                <span class="btq-metric-dot" style="background-color: {{ partner_color }};"></span>
+                                Inv. Actual
+                            </span>
+                            <strong style="color: {{ partner_color }}; font-size: 0.92rem;">${{ (rs.inv_costo)|cop }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Barra comparativa proporcional de participación en ventas -->
+    <div class="btq-card px-4 py-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <span class="btq-eyebrow">Participación en Ventas del Periodo</span>
+            <div class="d-flex flex-wrap gap-3 small">
+                {% for rs in resumen_socios %}
+                {% set partner_color = 'var(--btq-sebastian)' if rs.color_badge == 'purple' else 'var(--btq-santiago)' %}
+                {% set pct = ((rs.ventas_brutas / total_ventas_socios.val) * 100) if total_ventas_socios.val > 0 else 50 %}
+                <span class="d-inline-flex align-items-center gap-2">
+                    <span class="btq-partner-dot" style="background-color: {{ partner_color }};"></span>
+                    <strong style="color: var(--btq-charcoal);">{{ rs.nombre }}:</strong>
+                    <span style="color: var(--btq-muted);">{{ "%.1f"|format(pct) }}% (${{ (rs.ventas_brutas)|cop }})</span>
+                </span>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="btq-share-track">
+            {% for rs in resumen_socios %}
+            {% set partner_grad = 'var(--btq-sebastian-grad)' if rs.color_badge == 'purple' else 'var(--btq-santiago-grad)' %}
+            {% set pct = ((rs.ventas_brutas / total_ventas_socios.val) * 100) if total_ventas_socios.val > 0 else 50 %}
+            <div style="width: {{ pct }}%; background: {{ partner_grad }}; transition: width 0.35s ease;" title="{{ rs.nombre }}: {{ '%.1f'|format(pct) }}%"></div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- BLOQUE 3B: Analítica Visual (Chart.js) -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-lg-7">
+        <div class="btq-card btq-card-glow btq-chart-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <span class="btq-eyebrow d-block" style="color: var(--btq-gold);">Comparativa Financiera</span>
+                    <h5 class="btq-serif fw-bold mb-0" style="color: var(--btq-charcoal);">Desempeño por Socio</h5>
+                </div>
+                <span class="small" style="color: var(--btq-muted);">{{ badge_periodo }}</span>
+            </div>
+            <div style="height: 220px; position: relative;">
+                <canvas id="chartSociosBar"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <div class="btq-card btq-card-glow btq-chart-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <span class="btq-eyebrow d-block" style="color: var(--btq-gold);">Canales de Recaudo</span>
+                    <h5 class="btq-serif fw-bold mb-0" style="color: var(--btq-charcoal);">Efectivo vs. Digital</h5>
+                </div>
+                <span class="small" style="color: var(--btq-muted);">{{ conteo_ventas }} ventas</span>
+            </div>
+            <div class="btq-donut-wrap">
+                <canvas id="chartCanalesDonut"></canvas>
+                <div class="btq-donut-center">
+                    <span class="btq-eyebrow d-block" style="font-size: 0.62rem;">Total</span>
+                    <strong class="btq-serif" style="font-size: 1.05rem; color: var(--btq-charcoal);">${{ (total_ventas)|cop }}</strong>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
-
-
-<!-- FILA 2: Alertas de Stock, Proveedores y Aprobaciones (3 Tarjetas) -->
+<!-- BLOQUE 4: Bloque Inferior Asimétrico (7 cols Control Operativo / 5 cols Accesos Rápidos) -->
 <div class="row g-3">
-    <!-- 5. Tarjeta: Alertas de Stock -->
-    <div class="col-lg-4 col-md-6">
-        <div class="kpi-card h-100 p-4 d-flex flex-column" style="border-color: rgba(245, 158, 11, 0.3);">
-            <div class="d-flex justify-content-between align-items-start mb-3">
-                <div class="kpi-icon-box" style="background: rgba(245, 158, 11, 0.15); color: #D97706;">
-                    <i class="fa-solid fa-triangle-exclamation"></i>
+    <!-- Izquierda: Centro de Control Operativo (filas clickeables completas) -->
+    <div class="col-12 col-lg-7">
+        <div class="btq-card h-100 overflow-hidden">
+            <div class="px-4 py-3 d-flex justify-content-between align-items-center" style="border-bottom: 1px solid var(--btq-border);">
+                <div>
+                    <span class="btq-eyebrow d-block" style="color: var(--btq-gold);">Operación Diaria</span>
+                    <h5 class="btq-serif fw-bold mb-0" style="color: var(--btq-charcoal);">Centro de Control Operativo</h5>
                 </div>
-                <span class="badge bg-warning bg-opacity-20 text-warning-emphasis fw-bold rounded-pill px-3 py-1">Stock Crítico</span>
-            </div>
-            
-            <h6 class="text-muted fw-bold mb-1" style="font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.5px;">Alertas de Stock</h6>
-            <h2 class="kpi-main-number mb-1 text-warning-emphasis">{{ productos_bajo_stock }} <span class="fs-5 fw-bold text-muted">productos</span></h2>
-            <p class="text-muted small mb-3">Tienen existencias limitadas (10 o menos unidades).</p>
-
-            <div class="kpi-details-box text-muted small mb-3">
-                <i class="fa-solid fa-sliders text-warning me-1"></i> {{ ajustes_periodo }} ajustes de inventario en el periodo
+                <span class="small" style="color: var(--btq-muted);">{{ badge_periodo }}</span>
             </div>
 
-            <div class="mt-auto">
-                <a href="/inventory/" class="btn btn-dark-graphite w-100 rounded-pill py-2 fw-bold d-flex align-items-center justify-content-center gap-2">
-                    <i class="fa-solid fa-eye"></i>
-                    <span>Revisar Urgencias</span>
+            <div>
+                <!-- Fila 1: Abonos a Proveedores -> /proveedores/ -->
+                <a href="{{ url_for('providers_bp.index') }}" class="btq-op-row">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="btq-op-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--btq-santiago)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+                        </div>
+                        <div>
+                            <div class="fw-bold" style="color: var(--btq-charcoal); font-size: 0.95rem;">
+                                Abonos a Proveedores &middot; <span class="btq-serif">${{ (pagos_proveedores_periodo)|cop }}</span>
+                            </div>
+                            <div class="small" style="color: var(--btq-muted);">
+                                <strong>{{ conteo_pagos_prov }}</strong> abonos pagados en el periodo &middot; Cuentas por pagar
+                            </div>
+                        </div>
+                    </div>
+                    <span class="btq-btn-subtle">Abrir</span>
+                </a>
+
+                <!-- Fila 3: Aprobaciones de Precios -> /admin/aprobaciones -->
+                <a href="{{ url_for('admin_bp.aprobaciones') }}" class="btq-op-row">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="btq-op-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--btq-sebastian)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                        </div>
+                        <div>
+                            <div class="fw-bold" style="color: var(--btq-charcoal); font-size: 0.95rem;">
+                                Aprobaciones de Precios &middot; <span>{{ total_aprobaciones_periodo }} solicitudes</span>
+                            </div>
+                            <div class="small" style="color: var(--btq-muted);">
+                                <strong>{{ aprobadas_periodo }}</strong> autorizadas &middot; <strong>{{ pendientes_activas }}</strong> pendientes en tiempo real
+                            </div>
+                        </div>
+                    </div>
+                    <span class="btq-btn-subtle">Historial</span>
                 </a>
             </div>
         </div>
     </div>
 
-    <!-- 6. Tarjeta: Gestión de Proveedores -->
-    <div class="col-lg-4 col-md-6">
-        <div class="kpi-card h-100 p-4 d-flex flex-column">
-            <div class="d-flex justify-content-between align-items-start mb-3">
-                <div class="kpi-icon-box" style="background: rgba(139, 92, 246, 0.14); color: #7C3AED;">
-                    <i class="fa-solid fa-truck-field"></i>
-                </div>
-                <span class="badge kpi-badge-dark rounded-pill px-3 py-1">{{ badge_periodo }}</span>
-            </div>
-            
-            <h6 class="text-muted fw-bold mb-1" style="font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.5px;">Abonos a Proveedores</h6>
-            <h2 class="kpi-main-number mb-1 text-dark">${{ (pagos_proveedores_periodo)|cop }}</h2>
-            <p class="text-muted small mb-3">
-                <i class="fa-solid fa-receipt me-1 text-purple" style="color: #7C3AED;"></i> <strong>{{ conteo_pagos_prov }}</strong> abonos pagados en el periodo
-            </p>
-
-            <div class="kpi-details-box text-muted small mb-3">
-                <i class="fa-solid fa-folder-open me-1 text-purple" style="color: #7C3AED;"></i> Cuentas por pagar, compras y abonos
+    <!-- Derecha: Accesos Rápidos de Boutique -->
+    <div class="col-12 col-lg-5">
+        <div class="btq-dark-panel h-100 d-flex flex-column justify-content-between">
+            <div class="mb-3">
+                <span class="btq-eyebrow d-block mb-1" style="color: var(--btq-gold);">Atajos de Caja &amp; Gestión</span>
+                <h5 class="btq-serif fw-bold mb-1" style="color: var(--btq-ivory);">Accesos Rápidos de Boutique</h5>
+                <p class="small mb-0" style="color: rgba(248, 247, 244, 0.65);">Operaciones esenciales de punto de venta y cierre.</p>
             </div>
 
-            <div class="mt-auto">
-                <a href="/proveedores" class="btn btn-dark-graphite w-100 rounded-pill py-2 fw-bold d-flex align-items-center justify-content-center gap-2">
-                    <i class="fa-solid fa-folder-open"></i>
-                    <span>Abrir Proveedores</span>
+            <div class="d-flex flex-column gap-2 my-2">
+                <a href="{{ url_for('sales_bp.procesar_venta') }}" class="btq-quick-link is-primary">
+                    <span><i class="fa-solid fa-plus me-2"></i>Nueva Venta POS</span>
+                    <i class="fa-solid fa-arrow-right small"></i>
                 </a>
-            </div>
-        </div>
-    </div>
-
-    <!-- 7. Tarjeta: Historial de Aprobaciones de Precios -->
-    <div class="col-lg-4 col-md-6">
-        <div class="kpi-card h-100 p-4 d-flex flex-column">
-            <div class="d-flex justify-content-between align-items-start mb-3">
-                <div class="kpi-icon-box" style="background: rgba(236, 72, 153, 0.14); color: #DB2777;">
-                    <i class="fa-solid fa-stamp"></i>
-                </div>
-                <span class="badge kpi-badge-dark rounded-pill px-3 py-1">{{ badge_periodo }}</span>
-            </div>
-            
-            <h6 class="text-muted fw-bold mb-1" style="font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.5px;">Aprobaciones de Precios</h6>
-            <h2 class="kpi-main-number mb-1 text-dark">{{ total_aprobaciones_periodo }} <span class="fs-5 fw-bold text-muted">solicitudes</span></h2>
-            <p class="text-muted small mb-3">
-                <i class="fa-solid fa-circle-check text-success me-1"></i> <strong>{{ aprobadas_periodo }}</strong> autorizadas en el periodo
-            </p>
-
-            <div class="kpi-details-box text-muted small mb-3">
-                <span class="badge bg-warning text-dark me-1">{{ pendientes_activas }}</span> pendientes en tiempo real
-            </div>
-
-            <div class="mt-auto">
-                <a href="{{ url_for('admin_bp.aprobaciones') }}" class="btn btn-dark-graphite w-100 rounded-pill py-2 fw-bold d-flex align-items-center justify-content-center gap-2">
-                    <i class="fa-solid fa-clock-rotate-left"></i>
-                    <span>Ver Historial</span>
+                <a href="{{ url_for('sales_bp.catalogo') }}" class="btq-quick-link">
+                    <span><i class="fa-solid fa-spray-can-sparkles me-2" style="color: var(--btq-gold);"></i>Catálogo de Fragancias</span>
+                    <i class="fa-solid fa-arrow-right small" style="color: var(--btq-gold);"></i>
+                </a>
+                <a href="{{ url_for('gastos_bp.index') }}" class="btq-quick-link">
+                    <span><i class="fa-solid fa-receipt me-2" style="color: var(--btq-gold);"></i>Registrar Gasto</span>
+                    <i class="fa-solid fa-arrow-right small" style="color: var(--btq-gold);"></i>
+                </a>
+                <a href="{{ url_for('arqueo_bp.nuevo') }}" class="btq-quick-link">
+                    <span><i class="fa-solid fa-vault me-2" style="color: var(--btq-gold);"></i>Cierre / Arqueo de Caja</span>
+                    <i class="fa-solid fa-arrow-right small" style="color: var(--btq-gold);"></i>
                 </a>
             </div>
         </div>
     </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script>
 function updateFilterInputs() {
     const select = document.getElementById('filtroTipoSelect');
     const tipo = select ? select.value : 'mes';
-    
-    const groupDia = document.getElementById('inputGroupDia');
-    const groupSemana = document.getElementById('inputGroupSemana');
-    const groupQuincena = document.getElementById('inputGroupQuincena');
-    const groupMes = document.getElementById('inputGroupMes');
 
     const groups = {
-        'dia': groupDia,
-        'semana': groupSemana,
-        'quincena': groupQuincena,
-        'mes': groupMes
+        'dia': document.getElementById('inputGroupDia'),
+        'semana': document.getElementById('inputGroupSemana'),
+        'quincena': document.getElementById('inputGroupQuincena'),
+        'mes': document.getElementById('inputGroupMes'),
+        'personalizado': document.getElementById('inputGroupPersonalizado')
     };
 
     for (const [key, el] of Object.entries(groups)) {
@@ -506,23 +1025,148 @@ function updateFilterInputs() {
     }
 }
 
-// Sincronizar quincena selects antes de enviar
-document.getElementById('dashboardFilterForm')?.addEventListener('submit', function(e) {
-    const tipo = document.getElementById('filtroTipoSelect').value;
+function syncQuincenaParams() {
+    const tipo = document.getElementById('filtroTipoSelect')?.value;
     if (tipo === 'quincena') {
         const mesQ = document.querySelector('select[name="mes_q"]');
         const anioQ = document.querySelector('select[name="anio_q"]');
         if (mesQ && anioQ) {
-            // Asignar parámetros con nombre 'mes' y 'anio' para el backend
             mesQ.name = 'mes';
             anioQ.name = 'anio';
         }
     }
+}
+
+function submitDashboardFilter() {
+    const form = document.getElementById('dashboardFilterForm');
+    if (!form) return;
+    syncQuincenaParams();
+    form.submit();
+}
+
+function handleTipoChange() {
+    updateFilterInputs();
+    const tipo = document.getElementById('filtroTipoSelect')?.value;
+    if (tipo && tipo !== 'personalizado') {
+        submitDashboardFilter();
+    }
+}
+
+document.getElementById('dashboardFilterForm')?.addEventListener('submit', function() {
+    syncQuincenaParams();
 });
 
-// Inicializar al cargar la página
+function formatCOP(val) {
+    return '$' + Math.round(Number(val || 0)).toLocaleString('es-CO');
+}
+
 document.addEventListener('DOMContentLoaded', function() {
     updateFilterInputs();
+
+    if (typeof Chart === 'undefined') return;
+
+    Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+    Chart.defaults.color = '#6B6860';
+
+    const sociosData = [
+        {% for rs in resumen_socios %}
+        {
+            nombre: {{ rs.nombre|tojson }},
+            ventas: {{ rs.ventas_brutas|float }},
+            ganancia: {{ rs.ganancia_neta|float }},
+            gastos: {{ rs.total_gastos|float }},
+            color: {{ ('#6B2D38' if rs.color_badge == 'purple' else '#1E3A5F')|tojson }}
+        }{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    const barCanvas = document.getElementById('chartSociosBar');
+    if (barCanvas && sociosData.length > 0) {
+        new Chart(barCanvas, {
+            type: 'bar',
+            data: {
+                labels: ['Ventas Brutas', 'Ganancia Neta', 'Gastos'],
+                datasets: sociosData.map(s => ({
+                    label: s.nombre,
+                    data: [s.ventas, s.ganancia, s.gastos],
+                    backgroundColor: s.color,
+                    borderRadius: 5,
+                    barPercentage: 0.68,
+                    categoryPercentage: 0.72
+                }))
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        align: 'end',
+                        labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true, pointStyle: 'rectRounded' }
+                    },
+                    tooltip: {
+                        backgroundColor: '#18181B',
+                        titleColor: '#F8F7F4',
+                        bodyColor: '#F3E5AB',
+                        padding: 10,
+                        callbacks: {
+                            label: ctx => ` ${ctx.dataset.label}: ${formatCOP(ctx.raw)}`
+                        }
+                    }
+                },
+                scales: {
+                    x: { grid: { display: false } },
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(226, 221, 210, 0.5)' },
+                        ticks: { callback: val => formatCOP(val) }
+                    }
+                }
+            }
+        });
+    }
+
+    const donutCanvas = document.getElementById('chartCanalesDonut');
+    if (donutCanvas) {
+        const efectivoVal = {{ ventas_efectivo|float }};
+        const digitalVal = {{ ventas_transferencia|float }};
+        const sinDatos = (efectivoVal + digitalVal) === 0;
+
+        new Chart(donutCanvas, {
+            type: 'doughnut',
+            data: {
+                labels: sinDatos ? ['Sin ventas'] : ['Efectivo', 'Digital / Transferencia'],
+                datasets: [{
+                    data: sinDatos ? [1] : [efectivoVal, digitalVal],
+                    backgroundColor: sinDatos ? ['#E6E2D8'] : ['#1F4E3D', '#B69354'],
+                    borderColor: '#FFFFFF',
+                    borderWidth: 2,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '68%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true, pointStyle: 'circle', padding: 14 }
+                    },
+                    tooltip: {
+                        enabled: !sinDatos,
+                        backgroundColor: '#18181B',
+                        titleColor: '#F8F7F4',
+                        bodyColor: '#F3E5AB',
+                        padding: 10,
+                        callbacks: {
+                            label: ctx => ` ${ctx.label}: ${formatCOP(ctx.raw)}`
+                        }
+                    }
+                }
+            }
+        });
+    }
 });
 </script>
 {% endblock %}

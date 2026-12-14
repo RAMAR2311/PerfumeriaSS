@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, abort, request, redirect, url_for, flash
 from flask_login import login_required, current_user
-from models import db, Product, ProductVariant, Sale, User, Maneo, Cliente, SaleDetail, SalePayment, StockAdjustment, Expense, ArqueoCaja, ProviderPayment, FacturaBodega, AbonoBodega, PriceApproval, obtener_hora_bogota
+from models import db, Product, ProductVariant, Sale, User, Maneo, Cliente, SaleDetail, SalePayment, StockAdjustment, Expense, ArqueoCaja, ProviderPayment, FacturaBodega, AbonoBodega, PriceApproval, Socio, obtener_hora_bogota
 from sqlalchemy.sql import func
 from werkzeug.security import generate_password_hash
 from decorators import admin_required
@@ -133,6 +133,10 @@ def dashboard():
     }
 
     # Determinar el tipo de filtro
+    socio_id_filtro = request.args.get('socio_id', type=int)
+    socios = Socio.query.filter_by(activo=True).order_by(Socio.id).all()
+    socio_activo_obj = Socio.query.get(socio_id_filtro) if socio_id_filtro else None
+
     filtro_tipo = request.args.get('filtro_tipo')
     if not filtro_tipo:
         if 'fecha_dia' in request.args:
@@ -141,11 +145,15 @@ def dashboard():
             filtro_tipo = 'semana'
         elif 'quincena_num' in request.args:
             filtro_tipo = 'quincena'
+        elif 'fecha_inicio' in request.args or 'fecha_fin' in request.args:
+            filtro_tipo = 'personalizado'
         else:
             filtro_tipo = 'mes'
 
     fecha_dia_str = request.args.get('fecha_dia', hoy.strftime('%Y-%m-%d'))
     fecha_semana_str = request.args.get('fecha_semana', hoy.strftime('%Y-%m-%d'))
+    fecha_inicio_str = request.args.get('fecha_inicio', hoy.strftime('%Y-%m-01'))
+    fecha_fin_str = request.args.get('fecha_fin', hoy.strftime('%Y-%m-%d'))
 
     try:
         mes = int(request.args.get('mes', hoy.month))
@@ -210,6 +218,26 @@ def dashboard():
             badge_periodo = f"2ª Q. {meses_nombres.get(mes)[:3]}"
         tipo_periodo_nombre = "Quincena"
 
+    elif filtro_tipo == 'personalizado':
+        try:
+            dt_ini = datetime.strptime(fecha_inicio_str, '%Y-%m-%d')
+        except ValueError:
+            dt_ini = hoy.replace(day=1)
+            fecha_inicio_str = dt_ini.strftime('%Y-%m-%d')
+        try:
+            dt_fin = datetime.strptime(fecha_fin_str, '%Y-%m-%d')
+        except ValueError:
+            dt_fin = hoy
+            fecha_fin_str = dt_fin.strftime('%Y-%m-%d')
+        if dt_fin < dt_ini:
+            dt_ini, dt_fin = dt_fin, dt_ini
+            fecha_inicio_str, fecha_fin_str = dt_ini.strftime('%Y-%m-%d'), dt_fin.strftime('%Y-%m-%d')
+        inicio_filtro = datetime(dt_ini.year, dt_ini.month, dt_ini.day, 0, 0, 0)
+        fin_filtro = datetime(dt_fin.year, dt_fin.month, dt_fin.day, 23, 59, 59, 999999)
+        label_periodo = f"Del {dt_ini.strftime('%d/%m/%Y')} al {dt_fin.strftime('%d/%m/%Y')}"
+        badge_periodo = f"{dt_ini.strftime('%d/%m')} - {dt_fin.strftime('%d/%m')}"
+        tipo_periodo_nombre = "Personalizado"
+
     else: # mes
         filtro_tipo = 'mes'
         ultimo_dia_mes = calendar.monthrange(anio, mes)[1]
@@ -219,9 +247,22 @@ def dashboard():
         badge_periodo = f"{meses_nombres.get(mes)} {anio}"
         tipo_periodo_nombre = "Mes"
 
-    # 1. Ventas e Ingresos del Periodo
-    ventas_en_rango = Sale.query.filter(Sale.fecha_venta >= inicio_filtro, Sale.fecha_venta <= fin_filtro).all()
-    total_ventas = sum((v.monto_total or 0) for v in ventas_en_rango)
+    # 1. Ventas e Ingresos del Periodo (respetando filtro de socio si está activo)
+    detalles_todos_rango = SaleDetail.query.join(Sale).filter(
+        Sale.fecha_venta >= inicio_filtro,
+        Sale.fecha_venta <= fin_filtro
+    ).all()
+
+    if socio_id_filtro:
+        detalles_en_rango = [d for d in detalles_todos_rango if d.socio_id == socio_id_filtro]
+        sale_ids_socio = set(d.sale_id for d in detalles_en_rango)
+        ventas_en_rango = [v for v in Sale.query.filter(Sale.id.in_(sale_ids_socio)).all()] if sale_ids_socio else []
+        total_ventas = sum((Decimal(str(d.precio_venta_final or 0)) * (d.cantidad_vendida or 0) for d in detalles_en_rango), Decimal('0.00'))
+    else:
+        detalles_en_rango = detalles_todos_rango
+        ventas_en_rango = Sale.query.filter(Sale.fecha_venta >= inicio_filtro, Sale.fecha_venta <= fin_filtro).all()
+        total_ventas = sum((v.monto_total or 0) for v in ventas_en_rango)
+
     conteo_ventas = len(ventas_en_rango)
 
     # Desglose financiero por método de pago (híbrido: sale_payments con fallback a venta.metodo_pago)
@@ -269,40 +310,125 @@ def dashboard():
     ticket_promedio = (float(total_ventas) / conteo_ventas) if conteo_ventas > 0 else 0.0
 
     # 2. Unidades y Mercancía Vendida en el Periodo
-    detalles_en_rango = SaleDetail.query.join(Sale).filter(
-        Sale.fecha_venta >= inicio_filtro,
-        Sale.fecha_venta <= fin_filtro
-    ).all()
     unidades_vendidas = sum(d.cantidad_vendida for d in detalles_en_rango)
     referencias_vendidas = len(set(d.product_id for d in detalles_en_rango if d.product_id))
-    total_productos = Product.query.filter(Product.activo.is_(True)).count()
+    prod_q = Product.query.filter(Product.activo.is_(True))
+    if socio_id_filtro:
+        prod_q = prod_q.filter(Product.socio_id == socio_id_filtro)
+    total_productos = prod_q.count()
+
+    # Valor de inventario actual (global o filtrado por socio)
+    productos_activos_filtro = prod_q.all()
+    valor_inventario_costo = 0.0
+    valor_inventario_venta = 0.0
+    for p in productos_activos_filtro:
+        if p.variantes:
+            for v in p.variantes:
+                st = v.cantidad_stock or 0
+                valor_inventario_costo += float(v.precio_costo if v.precio_costo is not None else (p.precio_costo or 0)) * st
+                valor_inventario_venta += float(v.precio_sugerido if v.precio_sugerido is not None else (p.precio_sugerido or 0)) * st
+        else:
+            st = p.cantidad_stock or 0
+            valor_inventario_costo += float(p.precio_costo or 0) * st
+            valor_inventario_venta += float(p.precio_sugerido or 0) * st
 
     # 3. Gastos Operativos del Periodo
-    gastos_en_rango = Expense.query.filter(
+    gastos_todos_rango = Expense.query.filter(
         Expense.fecha_gasto >= inicio_filtro,
         Expense.fecha_gasto <= fin_filtro
     ).all()
-    total_gastos = sum((g.monto or 0) for g in gastos_en_rango)
-    conteo_gastos = len(gastos_en_rango)
-    gastos_diarios = sum((g.monto or 0) for g in gastos_en_rango if g.tipo_gasto == 'Gasto Diario')
-    costos_indirectos = sum((g.monto or 0) for g in gastos_en_rango if g.tipo_gasto == 'Costo Indirecto')
+    num_socios = max(len(socios), 1)
+    if socio_id_filtro:
+        gastos_propios_sel = sum((Decimal(str(g.monto or 0)) for g in gastos_todos_rango if g.socio_id == socio_id_filtro), Decimal('0.00'))
+        gastos_compartidos_sel = sum((Decimal(str(g.monto or 0)) for g in gastos_todos_rango if g.socio_id is None), Decimal('0.00')) / Decimal(num_socios)
+        gastos_en_rango = [g for g in gastos_todos_rango if g.socio_id == socio_id_filtro or g.socio_id is None]
+        total_gastos = gastos_propios_sel + gastos_compartidos_sel
+        conteo_gastos = len(gastos_en_rango)
+        gastos_diarios = sum((Decimal(str(g.monto or 0)) / (Decimal(num_socios) if g.socio_id is None else Decimal('1')) for g in gastos_en_rango if g.tipo_gasto == 'Gasto Diario'), Decimal('0.00'))
+        costos_indirectos = sum((Decimal(str(g.monto or 0)) / (Decimal(num_socios) if g.socio_id is None else Decimal('1')) for g in gastos_en_rango if g.tipo_gasto == 'Costo Indirecto'), Decimal('0.00'))
+    else:
+        gastos_en_rango = gastos_todos_rango
+        total_gastos = sum((g.monto or 0) for g in gastos_en_rango)
+        conteo_gastos = len(gastos_en_rango)
+        gastos_diarios = sum((g.monto or 0) for g in gastos_en_rango if g.tipo_gasto == 'Gasto Diario')
+        costos_indirectos = sum((g.monto or 0) for g in gastos_en_rango if g.tipo_gasto == 'Costo Indirecto')
 
-    # 4. Utilidad / Ganancia Estimada del Periodo (COGS)
+    # 4. Utilidad / Ganancia Real del Periodo (COGS congelado en costo_unitario)
     costos_directos = Decimal('0.00')
     for d in detalles_en_rango:
-        if d.nombre_manual:
+        if d.costo_unitario is not None and float(d.costo_unitario) > 0:
+            costos_directos += Decimal(str(d.costo_unitario)) * d.cantidad_vendida
+        elif d.nombre_manual:
             costos_directos += Decimal(str(d.precio_costo_manual or 0)) * d.cantidad_vendida
-        elif d.variant_id:
-            v = d.variante
-            p = d.producto
-            if v and p:
-                costo_u = v.precio_costo if v.precio_costo is not None else (p.precio_costo or 0)
-                costos_directos += Decimal(str(costo_u)) * d.cantidad_vendida
-        elif d.product_id:
-            p = d.producto
-            if p:
-                costos_directos += Decimal(str(p.precio_costo or 0)) * d.cantidad_vendida
+        elif d.variant_id and d.variante and d.producto:
+            costo_u = d.variante.precio_costo if d.variante.precio_costo is not None else (d.producto.precio_costo or 0)
+            costos_directos += Decimal(str(costo_u)) * d.cantidad_vendida
+        elif d.product_id and d.producto:
+            costos_directos += Decimal(str(d.producto.precio_costo or 0)) * d.cantidad_vendida
     utilidad_neta = float(total_ventas) - float(costos_directos) - float(total_gastos)
+
+    # 4B. Resumen Comparativo y Liquidación por Socio (Santiago vs. Sebastián)
+    gastos_compartidos_total = sum((float(g.monto or 0) for g in gastos_todos_rango if g.socio_id is None), 0.0)
+    gasto_compartido_por_socio = gastos_compartidos_total / num_socios
+    todos_productos_activos = Product.query.filter(Product.activo.is_(True)).all()
+
+    resumen_socios = []
+    for s in socios:
+        det_s = [d for d in detalles_todos_rango if d.socio_id == s.id]
+        uds_s = sum(d.cantidad_vendida for d in det_s)
+        ventas_s = sum(float(d.precio_venta_final or 0) * (d.cantidad_vendida or 0) for d in det_s)
+        costo_s = 0.0
+        for d in det_s:
+            if d.costo_unitario is not None and float(d.costo_unitario) > 0:
+                costo_s += float(d.costo_unitario) * d.cantidad_vendida
+            elif d.nombre_manual:
+                costo_s += float(d.precio_costo_manual or 0) * d.cantidad_vendida
+            elif d.variante and d.producto:
+                cu = d.variante.precio_costo if d.variante.precio_costo is not None else (d.producto.precio_costo or 0)
+                costo_s += float(cu) * d.cantidad_vendida
+            elif d.producto:
+                costo_s += float(d.producto.precio_costo or 0) * d.cantidad_vendida
+
+        gastos_propios_s = sum(float(g.monto or 0) for g in gastos_todos_rango if g.socio_id == s.id)
+        total_gastos_s = gastos_propios_s + gasto_compartido_por_socio
+        ganancia_bruta_s = ventas_s - costo_s
+        ganancia_neta_s = ganancia_bruta_s - total_gastos_s
+        liquidacion_s = ventas_s - total_gastos_s
+
+        prods_s = [p for p in todos_productos_activos if p.socio_id == s.id]
+        inv_costo_s = 0.0
+        inv_venta_s = 0.0
+        inv_uds_s = 0
+        for p in prods_s:
+            if p.variantes:
+                for v in p.variantes:
+                    st = v.cantidad_stock or 0
+                    inv_uds_s += st
+                    inv_costo_s += float(v.precio_costo if v.precio_costo is not None else (p.precio_costo or 0)) * st
+                    inv_venta_s += float(v.precio_sugerido if v.precio_sugerido is not None else (p.precio_sugerido or 0)) * st
+            else:
+                st = p.cantidad_stock or 0
+                inv_uds_s += st
+                inv_costo_s += float(p.precio_costo or 0) * st
+                inv_venta_s += float(p.precio_sugerido or 0) * st
+
+        resumen_socios.append({
+            'id': s.id,
+            'nombre': s.nombre,
+            'color_badge': s.color_badge,
+            'unidades_vendidas': uds_s,
+            'ventas_brutas': ventas_s,
+            'costo_vendido': costo_s,
+            'ganancia_bruta': ganancia_bruta_s,
+            'gastos_propios': gastos_propios_s,
+            'gastos_compartidos': gasto_compartido_por_socio,
+            'total_gastos': total_gastos_s,
+            'ganancia_neta': ganancia_neta_s,
+            'liquidacion_neta': liquidacion_s,
+            'inv_unidades': inv_uds_s,
+            'inv_costo': inv_costo_s,
+            'inv_venta': inv_venta_s,
+        })
 
     # 5. Maneos (Préstamos) del Periodo y Estado Global
     maneos_en_rango = Maneo.query.filter(
@@ -342,9 +468,17 @@ def dashboard():
                            filtro_tipo=filtro_tipo,
                            fecha_dia=fecha_dia_str,
                            fecha_semana=fecha_semana_str,
+                           fecha_inicio=fecha_inicio_str,
+                           fecha_fin=fecha_fin_str,
                            quincena_num=quincena_num,
                            mes=mes,
                            anio=anio,
+                           socios=socios,
+                           socio_id_filtro=socio_id_filtro,
+                           socio_activo_obj=socio_activo_obj,
+                           resumen_socios=resumen_socios,
+                           valor_inventario_costo=valor_inventario_costo,
+                           valor_inventario_venta=valor_inventario_venta,
                            label_periodo=label_periodo,
                            badge_periodo=badge_periodo,
                            tipo_periodo_nombre=tipo_periodo_nombre,

@@ -413,8 +413,63 @@
                 Método de Pago: {{ venta.metodo_pago|upper }}
             {% endif %}
         </p>
+        {% if not es_venta_mixta and grupos_socios %}
+        <p style="margin-top: 4px; font-weight: 700;">
+            Cuenta / Socio: {{ grupos_socios[0].socio_nombre|upper }}
+        </p>
+        {% elif es_venta_mixta %}
+        <p style="margin-top: 4px; font-weight: 700;">
+            Comprobante Mixto (Desglose por Socio)
+        </p>
+        {% endif %}
     </div>
 
+    {% if es_venta_mixta %}
+        {% for grupo in grupos_socios %}
+        <div style="margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px dashed var(--border-default);">
+            <div style="font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; padding: 3px 6px; background: #f4f4f6; border-radius: 4px;">
+                Sección: {{ grupo.socio_nombre }}
+            </div>
+            <table class="table-items" style="margin-bottom: 4px;">
+                <thead>
+                    <tr>
+                        <th class="col-qty">CANT</th>
+                        <th class="col-prod">FRAGANCIA / PRESENTACIÓN</th>
+                        <th class="col-sub">IMPORTE</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for detalle in grupo.detalles %}
+                    <tr>
+                        <td class="col-qty">{{ detalle.cantidad_vendida }}</td>
+                        <td class="col-prod">
+                            {% if detalle.nombre_manual %}
+                                {{ detalle.nombre_manual[:40] }}{% if detalle.nombre_manual|length > 40 %}...{% endif %}
+                            {% else %}
+                                {{ detalle.producto.nombre[:40] }}{% if detalle.producto.nombre|length > 40 %}...{% endif %}
+                                {% if detalle.variante %}
+                                    <br><small class="mono-num" style="font-size: 0.75rem; color: var(--text-secondary);">{{ detalle.variante.nombre_variante }}</small>
+                                {% endif %}
+                            {% endif %}
+                        </td>
+                        <td class="col-sub">
+                            {% if detalle.precio_venta_final == 0 %}
+                                OBSEQUIO
+                            {% else %}
+                                ${{ (detalle.precio_venta_final * detalle.cantidad_vendida)|cop }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div style="display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; padding-top: 2px;">
+                <span>Subtotal {{ grupo.socio_nombre }}:</span>
+                <span class="mono-num">${{ (grupo.subtotal)|cop }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
     <table class="table-items">
         <thead>
             <tr>
@@ -448,6 +503,7 @@
             {% endfor %}
         </tbody>
     </table>
+    {% endif %}
 
     <div class="totals">
         <div class="total-row">

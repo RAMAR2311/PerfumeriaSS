@@ -1,11 +1,12 @@
 from app import create_app
-from models import db
+from models import db, seed_initial_socios
 
 def main():
     app = create_app()
     with app.app_context():
-        # 1. Asegurar creación de tablas si faltara alguna (ej. providers)
+        # 1. Asegurar creación de tablas si faltara alguna (ej. socios, providers)
         db.create_all()
+        seed_initial_socios()
 
         # 2. Columnas añadidas a los modelos (compatible con PostgreSQL y SQLite)
         is_sqlite = db.engine.url.drivername.startswith('sqlite')
@@ -29,6 +30,10 @@ def main():
             ("clientes", "local_numero", "VARCHAR(50)"),
             ("clientes", "notas", "TEXT"),
             ("price_approvals", "sale_id", "INTEGER"),
+            ("products", "socio_id", "INTEGER"),
+            ("sale_details", "socio_id", "INTEGER"),
+            ("sale_details", "costo_unitario", "NUMERIC(10, 2) DEFAULT 0.00"),
+            ("expenses", "socio_id", "INTEGER"),
         ]
 
         for tabla, col, tipo in columnas_pg:
@@ -100,6 +105,22 @@ def main():
         except Exception as e:
             db.session.rollback()
             print(f"[Aviso vinculación aprobaciones] -> {e}")
+
+        # 6. Actualizar restricción única de SKU en products a (sku, socio_id) en PostgreSQL
+        if not is_sqlite:
+            for stmt in [
+                "ALTER TABLE products DROP CONSTRAINT IF EXISTS products_sku_key;",
+                "DROP INDEX IF EXISTS ix_products_sku;",
+                "CREATE INDEX IF NOT EXISTS ix_products_sku ON products (sku);",
+                "ALTER TABLE products ADD CONSTRAINT uq_products_sku_socio UNIQUE (sku, socio_id);",
+                "ALTER TABLE products ALTER COLUMN socio_id SET NOT NULL;",
+                "ALTER TABLE sale_details ALTER COLUMN socio_id SET NOT NULL;",
+            ]:
+                try:
+                    db.session.execute(db.text(stmt))
+                    db.session.commit()
+                except Exception:
+                    db.session.rollback()
 
         print("[OK] Base de datos actualizada y todas las columnas sincronizadas correctamente.")
 

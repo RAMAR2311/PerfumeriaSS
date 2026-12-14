@@ -319,6 +319,17 @@
                         <input type="date" name="fecha_gasto" id="inputFechaGasto" class="form-control bg-light border-0 fw-semibold" value="{{ hoy }}" required>
                     </div>
                 </div>
+                <div class="col-md-12 mt-2">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <label class="small fw-bold text-muted text-uppercase mb-0"><i class="fa-solid fa-users me-1"></i>Asignar Gasto a:</label>
+                        <select name="socio_id" id="inputSocioGasto" class="form-select form-select-sm bg-light border-0 fw-semibold" style="width: auto; min-width: 220px;">
+                            <option value="" selected>Compartido (50% Santiago / 50% Sebastián)</option>
+                            {% for s in socios %}
+                            <option value="{{ s.id }}">Solo {{ s.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -553,6 +564,11 @@
                     </td>
                     <td class="fw-bold text-dark">
                         <span class="badge bg-light text-dark border px-2 py-1">{{ gasto.categoria }}</span>
+                        {% if gasto.socio %}
+                            <span class="badge rounded-pill px-2 py-1 ms-1" style="background-color: {% if gasto.socio.color_badge == 'purple' %}#6f42c1{% else %}#0d6efd{% endif %}; color: #fff; font-size: 0.7rem;">{{ gasto.socio.nombre }}</span>
+                        {% else %}
+                            <span class="badge bg-secondary bg-opacity-25 text-dark border rounded-pill px-2 py-1 ms-1" style="font-size: 0.7rem;">Compartido 50/50</span>
+                        {% endif %}
                     </td>
                     <td class="text-muted"><small class="td-desc">{{ gasto.descripcion or '—' }}</small></td>
                     <td class="text-center">

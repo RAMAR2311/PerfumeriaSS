@@ -4,7 +4,7 @@ from decimal import Decimal
 import pytz
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
 from flask_login import login_required, current_user
-from models import db, Sale, SalePayment, ArqueoCaja, Expense, User
+from models import db, Sale, SalePayment, ArqueoCaja, Expense, User, SaleDetail, Socio
 from decorators import admin_required
 
 arqueo_bp = Blueprint('arqueo_bp', __name__)
@@ -91,13 +91,45 @@ def calcular_conciliacion_dia(fecha_seleccionada):
         if g.tipo_gasto == 'Gasto Diario' and metodo_g == 'efectivo':
             gastos_efectivo_caja += Decimal(str(g.monto or 0))
 
+    # Liquidación diaria por socio (Santiago vs. Sebastián)
+    socios = Socio.query.filter_by(activo=True).order_by(Socio.id).all()
+    num_socios = max(len(socios), 1)
+    detalles_dia = SaleDetail.query.join(Sale).filter(
+        Sale.fecha_venta >= inicio_dia,
+        Sale.fecha_venta < fin_dia
+    ).all()
+    gastos_compartidos_dia = sum((float(g.monto or 0) for g in gastos_query if g.socio_id is None), 0.0)
+    gasto_comp_socio = gastos_compartidos_dia / num_socios
+
+    liquidacion_socios = []
+    for s in socios:
+        det_s = [d for d in detalles_dia if d.socio_id == s.id]
+        uds_s = sum(d.cantidad_vendida for d in det_s)
+        ventas_s = sum(float(d.precio_venta_final or 0) * (d.cantidad_vendida or 0) for d in det_s)
+        costo_s = sum(float(d.costo_unitario or 0) * (d.cantidad_vendida or 0) for d in det_s)
+        gastos_propios_s = sum(float(g.monto or 0) for g in gastos_query if g.socio_id == s.id)
+        total_gastos_s = gastos_propios_s + gasto_comp_socio
+        liquidacion_socios.append({
+            'id': s.id,
+            'nombre': s.nombre,
+            'color_badge': s.color_badge,
+            'unidades': uds_s,
+            'ventas_brutas': ventas_s,
+            'ganancia_neta': (ventas_s - costo_s) - total_gastos_s,
+            'gastos_propios': gastos_propios_s,
+            'gastos_compartidos': gasto_comp_socio,
+            'total_gastos': total_gastos_s,
+            'liquidacion_neta': ventas_s - total_gastos_s
+        })
+
     return {
         'ventas': ventas,
         'gastos': gastos_query,
         'total_efectivo': total_efectivo,
         'total_digital': total_digital,
         'desglose_digital': desglose_digital,
-        'gastos_efectivo_caja': gastos_efectivo_caja
+        'gastos_efectivo_caja': gastos_efectivo_caja,
+        'liquidacion_socios': liquidacion_socios
     }
 
 @arqueo_bp.route('/nuevo', methods=['GET', 'POST'])
@@ -216,7 +248,8 @@ def nuevo():
         total_neto=total_neto_val,
         observaciones=observaciones_val,
         caja_cerrada=caja_cerrada,
-        arqueo=arqueo_existente
+        arqueo=arqueo_existente,
+        liquidacion_socios=datos_calc['liquidacion_socios']
     )
 
 @arqueo_bp.route('/eliminar/<int:id>', methods=['POST'])

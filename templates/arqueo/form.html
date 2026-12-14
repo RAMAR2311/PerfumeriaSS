@@ -237,6 +237,31 @@
         <!-- COLUMNA IZQUIERDA (70%): Auditoría Operativa, Desgloses y Tirilla -->
         <div class="col-lg-8">
             
+            {% if liquidacion_socios %}
+            <!-- Resumen de Liquidación del Día por Socio -->
+            <div class="row g-3 mb-4">
+                {% for ls in liquidacion_socios %}
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm p-3 h-100" style="border-left: 4px solid {% if ls.color_badge == 'purple' %}#6f42c1{% else %}#0d6efd{% endif %} !important; border-radius: 14px;">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge rounded-pill px-3 py-1 fw-bold" style="background-color: {% if ls.color_badge == 'purple' %}#6f42c1{% else %}#0d6efd{% endif %}; color: #fff;">
+                                {{ ls.nombre }} ({{ ls.unidades }} uds.)
+                            </span>
+                            <strong class="{% if ls.liquidacion_neta >= 0 %}text-success{% else %}text-danger{% endif %} fs-5">
+                                ${{ ls.liquidacion_neta|cop }}
+                            </strong>
+                        </div>
+                        <div class="d-flex justify-content-between small text-muted">
+                            <span>Ventas: <strong>${{ ls.ventas_brutas|cop }}</strong></span>
+                            <span>Gastos (Prop.+50%): <strong class="text-danger">-${{ ls.total_gastos|cop }}</strong></span>
+                            <span>Utilidad: <strong class="text-success">${{ ls.ganancia_neta|cop }}</strong></span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
             <!-- 3 KPI Cards Superiores -->
             <div class="row g-3 mb-4">
                 <div class="col-md-4">

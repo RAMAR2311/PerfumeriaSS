@@ -9,6 +9,34 @@ def obtener_hora_bogota():
     """Inyecta el uso de red horario en Colombia a nivel de sistema operativo."""
     return datetime.now(pytz.timezone('America/Bogota')).replace(tzinfo=None)
 
+class Socio(db.Model):
+    """Catálogo de socios dueños de inventario y ventas (Santiago, Sebastián, etc.)."""
+    __tablename__ = 'socios'
+
+    id = db.Column(db.Integer, primary_key=True)
+    nombre = db.Column(db.String(100), unique=True, nullable=False)
+    slug = db.Column(db.String(50), unique=True, nullable=False, index=True)
+    color_badge = db.Column(db.String(30), nullable=False, default='primary')
+    activo = db.Column(db.Boolean, default=True, server_default='1', nullable=False)
+    fecha_creacion = db.Column(db.DateTime, default=obtener_hora_bogota)
+
+    def __init__(self, **kwargs):
+        super(Socio, self).__init__(**kwargs)
+
+def seed_initial_socios():
+    """Crea los socios iniciales Santiago y Sebastián si aún no existen."""
+    socios_iniciales = [
+        {'nombre': 'Santiago', 'slug': 'santiago', 'color_badge': 'primary'},
+        {'nombre': 'Sebastián', 'slug': 'sebastian', 'color_badge': 'purple'},
+    ]
+    creado = False
+    for data in socios_iniciales:
+        if not Socio.query.filter_by(slug=data['slug']).first():
+            db.session.add(Socio(**data))
+            creado = True
+    if creado:
+        db.session.commit()
+
 class User(UserMixin, db.Model):
     __tablename__ = 'users'
     
@@ -33,10 +61,14 @@ class User(UserMixin, db.Model):
 
 class Product(db.Model):
     __tablename__ = 'products'
+    __table_args__ = (
+        db.UniqueConstraint('sku', 'socio_id', name='uq_products_sku_socio'),
+    )
     
     id = db.Column(db.Integer, primary_key=True)
+    socio_id = db.Column(db.Integer, db.ForeignKey('socios.id'), nullable=False, index=True)
     nombre = db.Column(db.String(150), nullable=False)
-    sku = db.Column(db.String(50), unique=True, nullable=False, index=True)
+    sku = db.Column(db.String(50), nullable=False, index=True)
     tipo_inventario = db.Column(db.String(50), nullable=False, server_default='tienda') # 'tienda' o 'bodega'
     cantidad_stock = db.Column(db.Integer, nullable=False, default=0)
     precio_costo = db.Column(db.Numeric(10, 2), nullable=False, default=0.00) # El Costo de Bodega
@@ -48,6 +80,7 @@ class Product(db.Model):
     fecha_creacion = db.Column(db.DateTime, default=obtener_hora_bogota)
     
     
+    socio = db.relationship('Socio', backref='productos', lazy=True)
     detalles_venta = db.relationship('SaleDetail', backref='producto', lazy=True)
     ajustes_stock = db.relationship('StockAdjustment', backref='producto_rel', lazy=True)
     variantes = db.relationship('ProductVariant', backref='producto', lazy=True, cascade="all, delete-orphan")
@@ -166,18 +199,31 @@ class SaleDetail(db.Model):
     
     id = db.Column(db.Integer, primary_key=True)
     sale_id = db.Column(db.Integer, db.ForeignKey('sales.id'), nullable=False)
+    socio_id = db.Column(db.Integer, db.ForeignKey('socios.id'), nullable=False, index=True)
     product_id = db.Column(db.Integer, db.ForeignKey('products.id'), nullable=True)
     variant_id = db.Column(db.Integer, db.ForeignKey('product_variants.id'), nullable=True)
     cantidad_vendida = db.Column(db.Integer, nullable=False)
     precio_venta_final = db.Column(db.Numeric(10, 2), nullable=False)
+    costo_unitario = db.Column(db.Numeric(10, 2), nullable=False, default=0.00)
     # Campos para productos manuales (prestados de otros locales)
     nombre_manual = db.Column(db.String(200), nullable=True)
     precio_costo_manual = db.Column(db.Numeric(10, 2), nullable=True)
 
+    socio = db.relationship('Socio', backref='detalles_venta', lazy=True)
     variante = db.relationship('ProductVariant', backref='ventas_rel', lazy=True)
 
     def __init__(self, **kwargs):
         super(SaleDetail, self).__init__(**kwargs)
+
+    @property
+    def subtotal(self):
+        return float(self.precio_venta_final or 0) * (self.cantidad_vendida or 0)
+
+    @property
+    def ganancia_neta(self):
+        precio = float(self.precio_venta_final or 0)
+        costo = float(self.costo_unitario or 0)
+        return (precio - costo) * (self.cantidad_vendida or 0)
 
 class StockAdjustment(db.Model):
     __tablename__ = 'stock_adjustments'
@@ -291,6 +337,7 @@ class Expense(db.Model):
     
     id = db.Column(db.Integer, primary_key=True)
     usuario_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    socio_id = db.Column(db.Integer, db.ForeignKey('socios.id'), nullable=True, index=True)
     tipo_gasto = db.Column(db.String(50), nullable=False) # 'Gasto Diario' o 'Costo Indirecto'
     categoria = db.Column(db.String(100), nullable=False)
     descripcion = db.Column(db.String(255), nullable=True)
@@ -299,6 +346,7 @@ class Expense(db.Model):
     fecha_gasto = db.Column(db.DateTime, default=obtener_hora_bogota)
 
     usuario = db.relationship('User', backref='gastos', lazy=True)
+    socio = db.relationship('Socio', backref='gastos', lazy=True)
 
     def __init__(self, **kwargs):
         super(Expense, self).__init__(**kwargs)

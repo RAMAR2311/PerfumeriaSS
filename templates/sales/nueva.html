@@ -283,6 +283,15 @@
                 </div>
 
                 <div class="mb-3">
+                    <label class="form-label fw-bold">Dueño / Socio <span class="text-danger">*</span></label>
+                    <select id="manual_socio_id" class="form-select bg-light border-0 fw-semibold" required>
+                        <option value="" selected disabled>Selecciona a qué socio pertenece...</option>
+                        {% for s in socios %}
+                        <option value="{{ s.id }}" data-nombre="{{ s.nombre }}" data-color="{{ s.color_badge }}">{{ s.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
                     <label class="form-label fw-bold">Nombre del Producto</label>
                     <input type="text" id="manual_nombre" class="form-control bg-light border-0" placeholder="Ej: Funda iPhone 15 Pro Max - Local Alex" required>
                 </div>
@@ -784,9 +793,16 @@
                             variantesHtml = `<div class="mt-1 small">${chips}${mas}</div>`;
                         }
 
+                        const socioBadgeStyle = p.socio_color === 'purple'
+                            ? 'background-color: #6f42c1; color: #fff;'
+                            : (p.socio_color === 'primary' ? 'background-color: #0d6efd; color: #fff;' : 'background-color: #6c757d; color: #fff;');
+                        const socioBadge = p.socio_nombre
+                            ? `<span class="badge rounded-pill px-2 ms-1" style="${socioBadgeStyle} font-size: 0.7rem;">${escapeHtml(p.socio_nombre)}</span>`
+                            : '';
+
                         itemDiv.innerHTML = `
                             <div style="flex: 1; min-width: 0;" class="me-3">
-                                <div class="fw-bold text-brand-black text-truncate">${highlightQuery(p.nombre, query)}</div>
+                                <div class="fw-bold text-brand-black text-truncate">${highlightQuery(p.nombre, query)} ${socioBadge}</div>
                                 <div class="small text-muted d-flex align-items-center gap-2 mt-1">
                                     <span><i class="fa-solid fa-barcode me-1"></i>${highlightQuery(p.sku, query)}</span>
                                     ${stockBadge}
@@ -1006,11 +1022,18 @@
     // --- PRODUCTO MANUAL (PRESTADO VECINO) ---
     // ==========================================
     document.getElementById('btn_agregar_manual').addEventListener('click', function() {
+        const socioSelect = document.getElementById('manual_socio_id');
+        const socioId = socioSelect ? parseInt(socioSelect.value) : null;
+        const selectedOpt = socioSelect && socioSelect.selectedIndex >= 0 ? socioSelect.options[socioSelect.selectedIndex] : null;
+        const socioNombre = selectedOpt ? (selectedOpt.getAttribute('data-nombre') || selectedOpt.text) : '';
+        const socioColor = selectedOpt ? (selectedOpt.getAttribute('data-color') || 'secondary') : 'secondary';
+
         const nombre = document.getElementById('manual_nombre').value.trim();
         const costo = parseFloat(document.getElementById('manual_costo').value) || 0;
         const precioVenta = parseFloat(document.getElementById('manual_precio_venta').value) || 0;
         const cantidad = parseInt(document.getElementById('manual_cantidad').value) || 1;
 
+        if (!socioId) return posToast('Debes seleccionar un socio (Santiago o Sebastián) para el producto manual.', 'warning');
         if (!nombre) return posToast('Debes ingresar un nombre para el producto.', 'warning');
         if (precioVenta <= 0) return posToast('El precio de venta debe ser mayor a $0.', 'warning');
         if (costo < 0) return posToast('El costo no puede ser negativo.', 'warning');
@@ -1019,6 +1042,9 @@
             id: null,
             sku: 'MANUAL',
             nombre: nombre,
+            socio_id: socioId,
+            socio_nombre: socioNombre,
+            socio_color: socioColor,
             cantidad: cantidad,
             precio_final: precioVenta,
             precio_limite: 0,
@@ -1032,10 +1058,11 @@
         });
 
         renderizarCarrito();
-        posToast(`Producto externo agregado: ${nombre}`, 'success');
+        posToast(`Producto externo agregado (${socioNombre}): ${nombre}`, 'success');
 
         const modal = bootstrap.Modal.getInstance(document.getElementById('modalProductoManual'));
         if (modal) modal.hide();
+        if (socioSelect) socioSelect.value = '';
         document.getElementById('manual_nombre').value = '';
         document.getElementById('manual_costo').value = '';
         document.getElementById('manual_precio_venta').value = '';
@@ -1414,10 +1441,18 @@
                 if (varObj) stockDisp = varObj.stock;
             }
 
+            const socioColorStyle = item.socio_color === 'purple'
+                ? 'background-color: #6f42c1; color: #fff;'
+                : (item.socio_color === 'primary' ? 'background-color: #0d6efd; color: #fff;' : 'background-color: #6c757d; color: #fff;');
+            const socioCartBadge = item.socio_nombre
+                ? `<span class="badge rounded-pill px-2" style="${socioColorStyle} font-size: 0.68rem;">${item.socio_nombre}</span>`
+                : '';
+
             tr.innerHTML = `
                 <td>
                     <div class="fw-bold text-brand-black">${item.nombre}</div>
                     <div class="d-flex align-items-center gap-2 mt-1 flex-wrap">
+                        ${socioCartBadge}
                         ${skuLabel}
                         ${item.es_obsequio ? '<span class="badge bg-success bg-opacity-10 text-success ms-1"><i class="fa-solid fa-gift me-1"></i>Obsequio</span>' : ''}
                         ${item.aprobado ? '<span class="badge bg-success text-white rounded-pill px-2 py-1 shadow-sm" style="font-size: 0.7rem;" title="Precio rebajado autorizado por Administrador"><i class="fa-solid fa-shield-check me-1"></i>Autorizado Admin</span>' : ''}
@@ -1582,6 +1617,7 @@
                     base.es_manual = true;
                     base.nombre_manual = item.nombre;
                     base.precio_costo = item.precio_costo;
+                    base.socio_id = item.socio_id;
                 }
                 return base;
             }),
