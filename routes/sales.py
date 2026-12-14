@@ -611,7 +611,14 @@ def historial():
     fecha_fin = request.args.get('fecha_fin', hoy_bogota)
     
     # Optimización: eager loading (evita N+1 con joinedload)
-    query = Sale.query.options(joinedload(Sale.vendedor))
+    query = Sale.query.options(
+        joinedload(Sale.vendedor),
+        joinedload(Sale.cliente),
+        joinedload(Sale.detalles).joinedload(SaleDetail.producto),
+        joinedload(Sale.detalles).joinedload(SaleDetail.socio),
+        joinedload(Sale.detalles).joinedload(SaleDetail.socio_vendedor),
+        joinedload(Sale.pagos)
+    )
     
     # Motor de búsqueda por Rango Restricto
     if fecha_inicio:
