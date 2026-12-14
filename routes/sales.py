@@ -636,10 +636,8 @@ def historial():
     # Sistema híbrido: usa SalePayment si existe, caso contrario cae al metodo_pago legacy
     total_efectivo = Decimal('0')
     total_nequi = Decimal('0')
-    total_bancolombia = Decimal('0')
-    total_daviplata = Decimal('0')
-    total_bolt = Decimal('0')
-    total_transferencia_legacy = Decimal('0')
+    total_tarjeta = Decimal('0')
+    total_otros_digital = Decimal('0')
     total_mixto = 0  # Contador de ventas con pago mixto
 
     for v in ventas:
@@ -650,39 +648,26 @@ def historial():
                     total_efectivo += pago.monto
                 elif metodo == 'nequi':
                     total_nequi += pago.monto
-                elif metodo == 'bancolombia':
-                    total_bancolombia += pago.monto
-                elif metodo == 'daviplata':
-                    total_daviplata += pago.monto
-                elif metodo in ['bolt', 'bold']:
-                    total_bolt += pago.monto
-                elif metodo == 'transferencia':
-                    total_transferencia_legacy += pago.monto
+                elif metodo in ['tarjeta', 'bolt', 'bold', 'datafono']:
+                    total_tarjeta += pago.monto
                 else:
-                    # En caso de otro método digital no mapeado
-                    total_transferencia_legacy += pago.monto
+                    total_otros_digital += pago.monto
             if len(v.pagos) > 1:
                 total_mixto += 1
-        else:  # Retrocompatibilidad con ventas antiguas sin SalePayment
+        elif not v.es_credito:  # Retrocompatibilidad con ventas antiguas de contado sin SalePayment
             metodo_v = (v.metodo_pago or '').lower().strip()
             if metodo_v == 'efectivo':
                 total_efectivo += v.monto_total
             elif metodo_v == 'nequi':
                 total_nequi += v.monto_total
-            elif metodo_v == 'bancolombia':
-                total_bancolombia += v.monto_total
-            elif metodo_v == 'daviplata':
-                total_daviplata += v.monto_total
-            elif metodo_v in ['bolt', 'bold']:
-                total_bolt += v.monto_total
-            elif metodo_v == 'transferencia':
-                total_transferencia_legacy += v.monto_total
+            elif metodo_v in ['tarjeta', 'bolt', 'bold', 'datafono']:
+                total_tarjeta += v.monto_total
             else:
-                total_transferencia_legacy += v.monto_total
+                total_otros_digital += v.monto_total
 
     # Métricas consolidadas de alto impacto
-    total_general = total_efectivo + total_nequi + total_bancolombia + total_daviplata + total_bolt + total_transferencia_legacy
-    total_digital = total_nequi + total_bancolombia + total_daviplata + total_bolt + total_transferencia_legacy
+    total_general = total_efectivo + total_nequi + total_tarjeta + total_otros_digital
+    total_digital = total_nequi + total_tarjeta + total_otros_digital
     total_operaciones = len(ventas)
     ticket_promedio = (total_general / Decimal(total_operaciones)) if total_operaciones > 0 else Decimal('0')
 
@@ -695,10 +680,8 @@ def historial():
                            ticket_promedio=ticket_promedio,
                            total_efectivo=total_efectivo,
                            total_nequi=total_nequi,
-                           total_bancolombia=total_bancolombia,
-                           total_daviplata=total_daviplata,
-                           total_bolt=total_bolt,
-                           total_transferencia_legacy=total_transferencia_legacy,
+                           total_tarjeta=total_tarjeta,
+                           total_otros_digital=total_otros_digital,
                            total_mixto=total_mixto,
                            fecha_inicio=fecha_inicio,
                            fecha_fin=fecha_fin)
@@ -840,7 +823,7 @@ def editar_pago(sale_id):
         
         if tipo_pago == 'unico':
             metodo = request.form.get('metodo_pago_unico', 'efectivo').lower().strip()
-            if metodo not in ['efectivo', 'nequi', 'bancolombia', 'daviplata', 'bolt']:
+            if metodo not in ['efectivo', 'nequi', 'tarjeta', 'bancolombia', 'daviplata', 'bolt', 'bold']:
                 metodo = 'efectivo'
             
             # Limpiar pagos previos
@@ -855,7 +838,7 @@ def editar_pago(sale_id):
             venta.metodo_pago = metodo
             
         elif tipo_pago == 'mixto':
-            metodos_posibles = ['efectivo', 'nequi', 'bancolombia', 'daviplata', 'bolt']
+            metodos_posibles = ['efectivo', 'nequi', 'tarjeta', 'bancolombia', 'daviplata', 'bolt']
             nuevos_pagos = []
             suma_montos = Decimal('0.00')
             

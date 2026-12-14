@@ -674,9 +674,10 @@
                     <strong style="color: var(--btq-charcoal);">{{ conteo_ventas }}</strong> ventas realizadas &middot; {{ badge_periodo }}
                 </div>
             </div>
-            <div class="d-flex justify-content-between small pt-2" style="border-top: 1px solid var(--btq-border); color: var(--btq-muted);">
+            <div class="d-flex flex-wrap justify-content-between gap-2 small pt-2" style="border-top: 1px solid var(--btq-border); color: var(--btq-muted);">
                 <span>Efectivo: <strong style="color: var(--btq-charcoal);">${{ (ventas_efectivo)|cop }}</strong></span>
-                <span>Digital: <strong style="color: var(--btq-charcoal);">${{ (ventas_transferencia)|cop }}</strong></span>
+                <span>Nequi: <strong style="color: var(--btq-charcoal);">${{ (ventas_nequi)|cop }}</strong></span>
+                <span>Tarjeta: <strong style="color: var(--btq-charcoal);">${{ (ventas_tarjeta)|cop }}</strong></span>
             </div>
             {% if cartera_por_cobrar and cartera_por_cobrar > 0 %}
             <div class="small mt-1" style="color: var(--btq-crimson); font-weight: 600;">
@@ -961,7 +962,7 @@
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <div>
                     <span class="btq-eyebrow d-block" style="color: var(--btq-gold);">Canales de Recaudo</span>
-                    <h5 class="btq-serif fw-bold mb-0" style="color: var(--btq-charcoal);">Efectivo vs. Digital</h5>
+                    <h5 class="btq-serif fw-bold mb-0" style="color: var(--btq-charcoal);">Efectivo, Nequi y Tarjeta</h5>
                 </div>
                 <span class="small" style="color: var(--btq-muted);">{{ conteo_ventas }} ventas</span>
             </div>
@@ -1196,16 +1197,17 @@ document.addEventListener('DOMContentLoaded', function() {
     const donutCanvas = document.getElementById('chartCanalesDonut');
     if (donutCanvas) {
         const efectivoVal = {{ ventas_efectivo|float }};
-        const digitalVal = {{ ventas_transferencia|float }};
-        const sinDatos = (efectivoVal + digitalVal) === 0;
+        const nequiVal = {{ ventas_nequi|float }};
+        const tarjetaVal = {{ ventas_tarjeta|float }};
+        const sinDatos = (efectivoVal + nequiVal + tarjetaVal) === 0;
 
         new Chart(donutCanvas, {
             type: 'doughnut',
             data: {
-                labels: sinDatos ? ['Sin ventas'] : ['Efectivo', 'Digital / Transferencia'],
+                labels: sinDatos ? ['Sin recaudo'] : ['Efectivo', 'Nequi', 'Tarjeta'],
                 datasets: [{
-                    data: sinDatos ? [1] : [efectivoVal, digitalVal],
-                    backgroundColor: sinDatos ? ['#E6E2D8'] : ['#1F4E3D', '#B69354'],
+                    data: sinDatos ? [1] : [efectivoVal, nequiVal, tarjetaVal],
+                    backgroundColor: sinDatos ? ['#E6E2D8'] : ['#1F4E3D', '#6B2D38', '#B69354'],
                     borderColor: '#FFFFFF',
                     borderWidth: 2,
                     hoverOffset: 4

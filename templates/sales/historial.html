@@ -188,7 +188,7 @@
 <!-- ========================================================================= -->
 <div class="row g-3 mb-4">
     <!-- NEQUI -->
-    <div class="col-12 col-sm-6 {% if total_transferencia_legacy > 0 %}col-md-20p{% else %}col-md-3{% endif %}">
+    <div class="col-12 col-sm-6 {% if total_otros_digital > 0 %}col-md-4{% else %}col-md-6{% endif %}">
         <div class="card card-custom h-100 p-3 border-0 shadow-sm metric-subcard" style="border-left: 5px solid #6f42c1 !important;">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
@@ -212,98 +212,48 @@
         </div>
     </div>
 
-    <!-- BANCOLOMBIA -->
-    <div class="col-12 col-sm-6 {% if total_transferencia_legacy > 0 %}col-md-20p{% else %}col-md-3{% endif %}">
-        <div class="card card-custom h-100 p-3 border-0 shadow-sm metric-subcard" style="border-left: 5px solid #fd7e14 !important;">
+    <!-- TARJETA -->
+    <div class="col-12 col-sm-6 {% if total_otros_digital > 0 %}col-md-4{% else %}col-md-6{% endif %}">
+        <div class="card card-custom h-100 p-3 border-0 shadow-sm metric-subcard" style="border-left: 5px solid #B69354 !important;">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
                     <div class="d-flex align-items-center gap-1 mb-1">
-                        <span class="badge rounded-circle p-1" style="background-color: #fd7e14;"></span>
-                        <span class="text-muted fw-bold text-uppercase" style="font-size: 0.75rem;">Bancolombia</span>
+                        <span class="badge rounded-circle p-1" style="background-color: #B69354;"></span>
+                        <span class="text-muted fw-bold text-uppercase" style="font-size: 0.75rem;">Tarjeta</span>
                     </div>
-                    <h4 class="fw-bolder m-0 font-orbitron" style="color: #fd7e14;">${{ (total_bancolombia)|cop }}</h4>
+                    <h4 class="fw-bolder m-0 font-orbitron" style="color: #9A7B3E;">${{ (total_tarjeta)|cop }}</h4>
                 </div>
-                <div class="p-2 rounded-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; background-color: rgba(253, 126, 20, 0.14); color: #fd7e14;">
-                    <i class="fa-solid fa-building-columns fs-5"></i>
+                <div class="p-2 rounded-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; background-color: rgba(182, 147, 84, 0.15); color: #B69354;">
+                    <i class="fa-regular fa-credit-card fs-5"></i>
                 </div>
             </div>
-            {% set pct_bancolombia = ((total_bancolombia / total_digital * 100)|round(1)) if total_digital > 0 else 0 %}
+            {% set pct_tarjeta = ((total_tarjeta / total_digital * 100)|round(1)) if total_digital > 0 else 0 %}
             <div class="progress mt-2" style="height: 4px; background-color: var(--bg-subtle);">
-                <div class="progress-bar" role="progressbar" style="width: {{ pct_bancolombia }}%; background-color: #fd7e14;"></div>
+                <div class="progress-bar" role="progressbar" style="width: {{ pct_tarjeta }}%; background-color: #B69354;"></div>
             </div>
             <div class="d-flex justify-content-between mt-1 text-muted" style="font-size: 0.7rem;">
-                <span>Digital: {{ pct_bancolombia }}%</span>
+                <span>Digital: {{ pct_tarjeta }}%</span>
             </div>
         </div>
     </div>
 
-    <!-- DAVIPLATA -->
-    <div class="col-12 col-sm-6 {% if total_transferencia_legacy > 0 %}col-md-20p{% else %}col-md-3{% endif %}">
-        <div class="card card-custom h-100 p-3 border-0 shadow-sm metric-subcard" style="border-left: 5px solid #dc3545 !important;">
-            <div class="d-flex justify-content-between align-items-center">
-                <div>
-                    <div class="d-flex align-items-center gap-1 mb-1">
-                        <span class="badge rounded-circle p-1" style="background-color: #dc3545;"></span>
-                        <span class="text-muted fw-bold text-uppercase" style="font-size: 0.75rem;">Daviplata</span>
-                    </div>
-                    <h4 class="fw-bolder m-0 font-orbitron" style="color: #dc3545;">${{ (total_daviplata)|cop }}</h4>
-                </div>
-                <div class="p-2 rounded-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; background-color: rgba(220, 53, 69, 0.14); color: #dc3545;">
-                    <i class="fa-solid fa-mobile-screen fs-5"></i>
-                </div>
-            </div>
-            {% set pct_daviplata = ((total_daviplata / total_digital * 100)|round(1)) if total_digital > 0 else 0 %}
-            <div class="progress mt-2" style="height: 4px; background-color: var(--bg-subtle);">
-                <div class="progress-bar" role="progressbar" style="width: {{ pct_daviplata }}%; background-color: #dc3545;"></div>
-            </div>
-            <div class="d-flex justify-content-between mt-1 text-muted" style="font-size: 0.7rem;">
-                <span>Digital: {{ pct_daviplata }}%</span>
-            </div>
-        </div>
-    </div>
-
-    <!-- BOLT -->
-    <div class="col-12 col-sm-6 {% if total_transferencia_legacy > 0 %}col-md-20p{% else %}col-md-3{% endif %}">
-        <div class="card card-custom h-100 p-3 border-0 shadow-sm metric-subcard" style="border-left: 5px solid #0052FF !important;">
-            <div class="d-flex justify-content-between align-items-center">
-                <div>
-                    <div class="d-flex align-items-center gap-1 mb-1">
-                        <span class="badge rounded-circle p-1" style="background-color: #0052FF;"></span>
-                        <span class="text-muted fw-bold text-uppercase" style="font-size: 0.75rem;">Bolt (Datáfono)</span>
-                    </div>
-                    <h4 class="fw-bolder m-0 font-orbitron" style="color: #0052FF;">${{ (total_bolt)|cop }}</h4>
-                </div>
-                <div class="p-2 rounded-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; background-color: rgba(59, 130, 246, 0.14); color: #3B82F6;">
-                    <i class="fa-solid fa-bolt fs-5"></i>
-                </div>
-            </div>
-            {% set pct_bolt = ((total_bolt / total_digital * 100)|round(1)) if total_digital > 0 else 0 %}
-            <div class="progress mt-2" style="height: 4px; background-color: var(--bg-subtle);">
-                <div class="progress-bar" role="progressbar" style="width: {{ pct_bolt }}%; background-color: #0052FF;"></div>
-            </div>
-            <div class="d-flex justify-content-between mt-1 text-muted" style="font-size: 0.7rem;">
-                <span>Digital: {{ pct_bolt }}%</span>
-            </div>
-        </div>
-    </div>
-
-    {% if total_transferencia_legacy > 0 %}
-    <!-- TRANSFERENCIAS HISTÓRICAS -->
-    <div class="col-12 col-sm-6 col-md-20p">
+    {% if total_otros_digital > 0 %}
+    <!-- OTROS DIGITALES HISTÓRICOS -->
+    <div class="col-12 col-sm-6 col-md-4">
         <div class="card card-custom h-100 p-3 border-0 shadow-sm metric-subcard" style="border-left: 5px solid var(--brand-pink) !important;">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
                     <div class="d-flex align-items-center gap-1 mb-1">
                         <span class="badge rounded-circle p-1" style="background-color: var(--brand-pink);"></span>
-                        <span class="text-muted fw-bold text-uppercase" style="font-size: 0.75rem;">Transf. Antiguas</span>
+                        <span class="text-muted fw-bold text-uppercase" style="font-size: 0.75rem;">Otros Digitales</span>
                     </div>
-                    <h4 class="fw-bolder m-0 font-orbitron" style="color: var(--brand-pink);">${{ (total_transferencia_legacy)|cop }}</h4>
+                    <h4 class="fw-bolder m-0 font-orbitron" style="color: var(--brand-pink);">${{ (total_otros_digital)|cop }}</h4>
                 </div>
                 <div class="p-2 rounded-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; background-color: var(--sidebar-active-bg); color: var(--brand-primary);">
                     <i class="fa-solid fa-clock-rotate-left fs-5"></i>
                 </div>
             </div>
-            {% set pct_legacy = ((total_transferencia_legacy / total_digital * 100)|round(1)) if total_digital > 0 else 0 %}
+            {% set pct_legacy = ((total_otros_digital / total_digital * 100)|round(1)) if total_digital > 0 else 0 %}
             <div class="progress mt-2" style="height: 4px; background-color: var(--bg-subtle);">
                 <div class="progress-bar" role="progressbar" style="width: {{ pct_legacy }}%; background-color: var(--brand-pink);"></div>
             </div>
@@ -397,10 +347,10 @@
                             {% set metodo = venta.pagos[0].metodo_pago|lower %}
                             {% if metodo == 'efectivo' %}
                                 <span class="badge bg-light text-success border border-success border-opacity-25 rounded-pill px-3 py-2"><i class="fa-solid fa-money-bills me-1"></i> Efectivo</span>
-                            {% elif metodo in ['bolt', 'bold'] %}
-                                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle rounded-pill px-3 py-2"><i class="fa-solid fa-bolt me-1"></i> Bolt</span>
+                            {% elif metodo in ['tarjeta', 'bolt', 'bold', 'datafono'] %}
+                                <span class="badge bg-light border rounded-pill px-3 py-2" style="color: #9A7B3E; border-color: #B69354 !important;"><i class="fa-regular fa-credit-card me-1"></i> Tarjeta</span>
                             {% else %}
-                                <span class="badge bg-light text-primary border border-primary border-opacity-25 rounded-pill px-3 py-2"><i class="fa-solid fa-building-columns me-1"></i> {{ metodo|capitalize }}</span>
+                                <span class="badge bg-light text-primary border border-primary border-opacity-25 rounded-pill px-3 py-2"><i class="fa-solid fa-mobile-screen-button me-1"></i> {{ metodo|capitalize }}</span>
                             {% endif %}
                         {% else %}
                             {% set metodo_legacy = venta.metodo_pago|lower %}
@@ -408,10 +358,10 @@
                                 <span class="badge bg-light text-success border border-success border-opacity-25 rounded-pill px-3 py-2"><i class="fa-solid fa-money-bills me-1"></i> Efectivo</span>
                             {% elif metodo_legacy == 'mixto' %}
                                 <span class="badge bg-light text-dark border border-warning border-opacity-50 rounded-pill px-3 py-2"><i class="fa-solid fa-arrows-split-up-and-left me-1" style="color: #fd7e14;"></i> Pago Mixto</span>
-                            {% elif metodo_legacy in ['bolt', 'bold'] %}
-                                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle rounded-pill px-3 py-2"><i class="fa-solid fa-bolt me-1"></i> Bolt</span>
+                            {% elif metodo_legacy in ['tarjeta', 'bolt', 'bold', 'datafono'] %}
+                                <span class="badge bg-light border rounded-pill px-3 py-2" style="color: #9A7B3E; border-color: #B69354 !important;"><i class="fa-regular fa-credit-card me-1"></i> Tarjeta</span>
                             {% else %}
-                                <span class="badge bg-light text-primary border border-primary border-opacity-25 rounded-pill px-3 py-2"><i class="fa-solid fa-building-columns me-1"></i> {{ venta.metodo_pago|capitalize }}</span>
+                                <span class="badge bg-light text-primary border border-primary border-opacity-25 rounded-pill px-3 py-2"><i class="fa-solid fa-mobile-screen-button me-1"></i> {{ venta.metodo_pago|capitalize }}</span>
                             {% endif %}
                         {% endif %}
                     </td>
@@ -509,9 +459,7 @@
                                                     <select class="form-select form-select-lg border shadow-sm" name="metodo_pago_unico" id="metodo_unico_{{ venta.id }}">
                                                         <option value="efectivo" {% if current_metodo == 'efectivo' %}selected{% endif %}>💵 Efectivo</option>
                                                         <option value="nequi" {% if current_metodo == 'nequi' %}selected{% endif %}>📱 Nequi</option>
-                                                        <option value="bancolombia" {% if current_metodo == 'bancolombia' %}selected{% endif %}>🏦 Bancolombia</option>
-                                                        <option value="daviplata" {% if current_metodo == 'daviplata' %}selected{% endif %}>📱 Daviplata</option>
-                                                        <option value="bolt" {% if current_metodo in ['bolt', 'bold'] %}selected{% endif %}>⚡ Bolt (Datáfono)</option>
+                                                        <option value="tarjeta" {% if current_metodo in ['tarjeta', 'bolt', 'bold', 'datafono'] %}selected{% endif %}>💳 Tarjeta</option>
                                                     </select>
                                                     <div class="form-text small mt-2 text-muted">
                                                         <i class="fa-solid fa-circle-info text-primary me-1"></i>El 100% del total (${{ (venta.monto_total)|cop }}) se asignará al método seleccionado.
@@ -524,23 +472,17 @@
                                                     
                                                     {% set p_efectivo = namespace(val=0) %}
                                                     {% set p_nequi = namespace(val=0) %}
-                                                    {% set p_banco = namespace(val=0) %}
-                                                    {% set p_davi = namespace(val=0) %}
-                                                    {% set p_bolt = namespace(val=0) %}
+                                                    {% set p_tarjeta = namespace(val=0) %}
                                                     {% if venta.pagos %}
                                                         {% for p in venta.pagos %}
                                                             {% if p.metodo_pago == 'efectivo' %}{% set p_efectivo.val = p.monto|int %}{% endif %}
                                                             {% if p.metodo_pago == 'nequi' %}{% set p_nequi.val = p.monto|int %}{% endif %}
-                                                            {% if p.metodo_pago == 'bancolombia' %}{% set p_banco.val = p.monto|int %}{% endif %}
-                                                            {% if p.metodo_pago == 'daviplata' %}{% set p_davi.val = p.monto|int %}{% endif %}
-                                                            {% if p.metodo_pago in ['bolt', 'bold'] %}{% set p_bolt.val = p.monto|int %}{% endif %}
+                                                            {% if p.metodo_pago in ['tarjeta', 'bolt', 'bold', 'datafono'] %}{% set p_tarjeta.val = p_tarjeta.val + p.monto|int %}{% endif %}
                                                         {% endfor %}
                                                     {% else %}
                                                         {% if venta.metodo_pago == 'efectivo' %}{% set p_efectivo.val = venta.monto_total|int %}{% endif %}
                                                         {% if venta.metodo_pago == 'nequi' %}{% set p_nequi.val = venta.monto_total|int %}{% endif %}
-                                                        {% if venta.metodo_pago == 'bancolombia' %}{% set p_banco.val = venta.monto_total|int %}{% endif %}
-                                                        {% if venta.metodo_pago == 'daviplata' %}{% set p_davi.val = venta.monto_total|int %}{% endif %}
-                                                        {% if venta.metodo_pago in ['bolt', 'bold'] %}{% set p_bolt.val = venta.monto_total|int %}{% endif %}
+                                                        {% if venta.metodo_pago in ['tarjeta', 'bolt', 'bold', 'datafono'] %}{% set p_tarjeta.val = venta.monto_total|int %}{% endif %}
                                                     {% endif %}
 
                                                     <div class="d-flex flex-column gap-2">
@@ -568,40 +510,16 @@
                                                             <button type="button" class="btn btn-outline-secondary btn-sm" onclick="asignarRestante({{ venta.id }}, 'monto_nequi', {{ venta.monto_total }})">Todo</button>
                                                         </div>
 
-                                                        <!-- Bancolombia -->
+                                                        <!-- Tarjeta -->
                                                         <div class="input-group">
                                                             <span class="input-group-text bg-light text-dark fw-bold" style="width: 140px;">
-                                                                🏦 Bancolombia
+                                                                💳 Tarjeta
                                                             </span>
                                                             <input type="text" class="form-control text-end fw-bold input-monto-{{ venta.id }}" 
-                                                                   name="monto_bancolombia" id="monto_bancolombia_{{ venta.id }}" 
-                                                                   value="{{ '{:,}'.format(p_banco.val) if p_banco.val > 0 else '' }}" 
+                                                                   name="monto_tarjeta" id="monto_tarjeta_{{ venta.id }}" 
+                                                                   value="{{ '{:,}'.format(p_tarjeta.val) if p_tarjeta.val > 0 else '' }}" 
                                                                    placeholder="0" oninput="formatInputCOP(this); recalcularSuma({{ venta.id }}, {{ venta.monto_total }});">
-                                                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="asignarRestante({{ venta.id }}, 'monto_bancolombia', {{ venta.monto_total }})">Todo</button>
-                                                        </div>
-
-                                                        <!-- Daviplata -->
-                                                        <div class="input-group">
-                                                            <span class="input-group-text bg-light text-dark fw-bold" style="width: 140px;">
-                                                                📱 Daviplata
-                                                            </span>
-                                                            <input type="text" class="form-control text-end fw-bold input-monto-{{ venta.id }}" 
-                                                                   name="monto_daviplata" id="monto_daviplata_{{ venta.id }}" 
-                                                                   value="{{ '{:,}'.format(p_davi.val) if p_davi.val > 0 else '' }}" 
-                                                                   placeholder="0" oninput="formatInputCOP(this); recalcularSuma({{ venta.id }}, {{ venta.monto_total }});">
-                                                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="asignarRestante({{ venta.id }}, 'monto_daviplata', {{ venta.monto_total }})">Todo</button>
-                                                        </div>
-
-                                                        <!-- Bolt -->
-                                                        <div class="input-group">
-                                                            <span class="input-group-text bg-light text-dark fw-bold" style="width: 140px;">
-                                                                ⚡ Bolt
-                                                            </span>
-                                                            <input type="text" class="form-control text-end fw-bold input-monto-{{ venta.id }}" 
-                                                                   name="monto_bolt" id="monto_bolt_{{ venta.id }}" 
-                                                                   value="{{ '{:,}'.format(p_bolt.val) if p_bolt.val > 0 else '' }}" 
-                                                                   placeholder="0" oninput="formatInputCOP(this); recalcularSuma({{ venta.id }}, {{ venta.monto_total }});">
-                                                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="asignarRestante({{ venta.id }}, 'monto_bolt', {{ venta.monto_total }})">Todo</button>
+                                                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="asignarRestante({{ venta.id }}, 'monto_tarjeta', {{ venta.monto_total }})">Todo</button>
                                                         </div>
                                                     </div>
 
@@ -815,11 +733,9 @@
     function recalcularSuma(saleId, montoTotal) {
         const ef = parseMonto(document.getElementById(`monto_efectivo_${saleId}`)?.value);
         const nq = parseMonto(document.getElementById(`monto_nequi_${saleId}`)?.value);
-        const bc = parseMonto(document.getElementById(`monto_bancolombia_${saleId}`)?.value);
-        const dv = parseMonto(document.getElementById(`monto_daviplata_${saleId}`)?.value);
-        const bl = parseMonto(document.getElementById(`monto_bolt_${saleId}`)?.value);
+        const tj = parseMonto(document.getElementById(`monto_tarjeta_${saleId}`)?.value);
         
-        const suma = ef + nq + bc + dv + bl;
+        const suma = ef + nq + tj;
         const total = Math.round(montoTotal);
         const diff = total - suma;
 
@@ -850,7 +766,7 @@
     }
 
     function asignarRestante(saleId, fieldName, montoTotal) {
-        const fields = ['monto_efectivo', 'monto_nequi', 'monto_bancolombia', 'monto_daviplata', 'monto_bolt'];
+        const fields = ['monto_efectivo', 'monto_nequi', 'monto_tarjeta'];
         let sumaOtros = 0;
         fields.forEach(f => {
             if (f !== fieldName) {
@@ -873,11 +789,9 @@
 
         const ef = parseMonto(document.getElementById(`monto_efectivo_${saleId}`)?.value);
         const nq = parseMonto(document.getElementById(`monto_nequi_${saleId}`)?.value);
-        const bc = parseMonto(document.getElementById(`monto_bancolombia_${saleId}`)?.value);
-        const dv = parseMonto(document.getElementById(`monto_daviplata_${saleId}`)?.value);
-        const bl = parseMonto(document.getElementById(`monto_bolt_${saleId}`)?.value);
+        const tj = parseMonto(document.getElementById(`monto_tarjeta_${saleId}`)?.value);
         
-        const suma = ef + nq + bc + dv + bl;
+        const suma = ef + nq + tj;
         const total = Math.round(montoTotal);
         if (suma !== total) {
             alert(`⚠️ La suma de los métodos de pago ($${formatCOP(suma)}) debe coincidir exactamente con el total de la factura ($${formatCOP(total)}).`);

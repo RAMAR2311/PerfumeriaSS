@@ -265,12 +265,10 @@ def dashboard():
 
     conteo_ventas = len(ventas_en_rango)
 
-    # Desglose financiero por método de pago (híbrido: sale_payments con fallback a venta.metodo_pago)
+    # Desglose financiero por método de pago (Efectivo, Nequi, Tarjeta)
     ventas_efectivo = Decimal('0.00')
     ventas_nequi = Decimal('0.00')
-    ventas_bancolombia = Decimal('0.00')
-    ventas_daviplata = Decimal('0.00')
-    ventas_bolt = Decimal('0.00')
+    ventas_tarjeta = Decimal('0.00')
     ventas_otros_digital = Decimal('0.00')
 
     for v in ventas_en_rango:
@@ -282,31 +280,26 @@ def dashboard():
                     ventas_efectivo += monto_p
                 elif m == 'nequi':
                     ventas_nequi += monto_p
-                elif m == 'bancolombia':
-                    ventas_bancolombia += monto_p
-                elif m == 'daviplata':
-                    ventas_daviplata += monto_p
-                elif m in ['bolt', 'bold']:
-                    ventas_bolt += monto_p
+                elif m in ['tarjeta', 'bolt', 'bold', 'datafono']:
+                    ventas_tarjeta += monto_p
                 else:
                     ventas_otros_digital += monto_p
-        else:
+        elif not v.es_credito:
             monto_v = Decimal(str(v.monto_total or 0))
             m = (v.metodo_pago or '').lower().strip()
             if m == 'efectivo':
                 ventas_efectivo += monto_v
             elif m == 'nequi':
                 ventas_nequi += monto_v
-            elif m == 'bancolombia':
-                ventas_bancolombia += monto_v
-            elif m == 'daviplata':
-                ventas_daviplata += monto_v
-            elif m in ['bolt', 'bold']:
-                ventas_bolt += monto_v
+            elif m in ['tarjeta', 'bolt', 'bold', 'datafono']:
+                ventas_tarjeta += monto_v
             else:
                 ventas_otros_digital += monto_v
 
-    ventas_transferencia = ventas_nequi + ventas_bancolombia + ventas_daviplata + ventas_bolt + ventas_otros_digital
+    ventas_transferencia = ventas_nequi + ventas_tarjeta + ventas_otros_digital
+    ventas_bancolombia = Decimal('0.00')
+    ventas_daviplata = Decimal('0.00')
+    ventas_bolt = ventas_tarjeta
     ticket_promedio = (float(total_ventas) / conteo_ventas) if conteo_ventas > 0 else 0.0
 
     # 2. Unidades y Mercancía Vendida en el Periodo
@@ -525,6 +518,7 @@ def dashboard():
                            ventas_efectivo=ventas_efectivo,
                            ventas_transferencia=ventas_transferencia,
                            ventas_nequi=ventas_nequi,
+                           ventas_tarjeta=ventas_tarjeta,
                            ventas_bancolombia=ventas_bancolombia,
                            ventas_daviplata=ventas_daviplata,
                            ventas_bolt=ventas_bolt,

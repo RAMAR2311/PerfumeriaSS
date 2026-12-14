@@ -16,12 +16,8 @@ def clasificar_metodo_digital(metodo_raw):
     m = (metodo_raw or '').lower().strip()
     if 'nequi' in m:
         return 'nequi'
-    elif 'bancolombia' in m or 'transferencia' in m:
-        return 'bancolombia'
-    elif 'daviplata' in m:
-        return 'daviplata'
     elif 'datafono' in m or 'tarjeta' in m or 'bolt' in m or 'bold' in m or 'redeban' in m:
-        return 'datafono'
+        return 'tarjeta'
     elif 'credito' in m or 'crédito' in m:
         return 'credito'
     else:
@@ -50,9 +46,7 @@ def calcular_conciliacion_dia(fecha_seleccionada):
 
     desglose_digital = {
         'nequi': Decimal('0'),
-        'bancolombia': Decimal('0'),
-        'daviplata': Decimal('0'),
-        'datafono': Decimal('0'),
+        'tarjeta': Decimal('0'),
         'credito': Decimal('0'),
         'otros': Decimal('0')
     }
