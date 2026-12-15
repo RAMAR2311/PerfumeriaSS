@@ -321,6 +321,12 @@ def procesar_venta():
                     observacion='Abono inicial en POS',
                     usuario_id=current_user.id
                 ))
+        elif monto_total <= Decimal('0.00'):
+            # Venta 100% obsequio / regalo ($0): descuenta stock y queda registrada sin exigir pago > $0
+            nueva_venta.metodo_pago = 'obsequio'
+            nueva_venta.monto_abonado = Decimal('0.00')
+            nueva_venta.saldo_pendiente = Decimal('0.00')
+            nueva_venta.estado_pago = 'pagado'
         else:
             nueva_venta.monto_abonado = monto_total
             nueva_venta.saldo_pendiente = Decimal('0.00')
@@ -662,6 +668,8 @@ def historial():
                 total_nequi += v.monto_total
             elif metodo_v in ['tarjeta', 'bolt', 'bold', 'datafono']:
                 total_tarjeta += v.monto_total
+            elif metodo_v == 'obsequio':
+                pass
             else:
                 total_otros_digital += v.monto_total
 

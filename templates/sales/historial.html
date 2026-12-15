@@ -310,7 +310,13 @@
                                         <span class="badge rounded-2 px-2 py-1" style="background-color: {{ badge_bg }}; color: #fff; font-size: 0.68rem;">
                                             Dueño: {{ socio_dueno }}
                                         </span>
+                                        {% if (d.precio_venta_final|float) == 0 %}
+                                        <span class="badge bg-success bg-opacity-10 text-success border border-success-subtle rounded-pill px-2 py-1" style="font-size: 0.68rem;">
+                                            <i class="fa-solid fa-gift me-1"></i>Regalo
+                                        </span>
+                                        {% else %}
                                         <span class="fw-bold small text-dark">${{ ((d.precio_venta_final|float) * d.cantidad_vendida)|cop }}</span>
+                                        {% endif %}
                                     </div>
                                 </div>
                                 {% if d.es_venta_cruzada %}
@@ -354,7 +360,9 @@
                             {% endif %}
                         {% else %}
                             {% set metodo_legacy = venta.metodo_pago|lower %}
-                            {% if metodo_legacy == 'efectivo' %}
+                            {% if metodo_legacy == 'obsequio' or venta.monto_total == 0 %}
+                                <span class="badge bg-success bg-opacity-10 text-success border border-success-subtle rounded-pill px-3 py-2"><i class="fa-solid fa-gift me-1"></i> Regalo / Obsequio</span>
+                            {% elif metodo_legacy == 'efectivo' %}
                                 <span class="badge bg-light text-success border border-success border-opacity-25 rounded-pill px-3 py-2"><i class="fa-solid fa-money-bills me-1"></i> Efectivo</span>
                             {% elif metodo_legacy == 'mixto' %}
                                 <span class="badge bg-light text-dark border border-warning border-opacity-50 rounded-pill px-3 py-2"><i class="fa-solid fa-arrows-split-up-and-left me-1" style="color: #fd7e14;"></i> Pago Mixto</span>

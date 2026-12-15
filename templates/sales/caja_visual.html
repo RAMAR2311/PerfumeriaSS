@@ -486,6 +486,29 @@
                 <small class="text-muted d-block mt-1" style="font-size: 0.72rem;">Si un socio vende perfume del otro, divide utilidad 50/50 y notifica al dueño.</small>
             </div>
 
+            <!-- Comprador / Cliente (Obligatorio, autocompletado 2+ letras) -->
+            <div class="mb-3 position-relative">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label class="form-label fw-bold text-brand-black small text-uppercase m-0">
+                        <i class="fa-solid fa-user me-1 text-warning"></i>Comprador / Cliente <span class="text-danger">*</span>
+                    </label>
+                    <button type="button" class="btn btn-sm btn-outline-dark rounded-pill px-2 py-0 fw-bold" style="font-size: 0.72rem;" data-bs-toggle="modal" data-bs-target="#modalNuevoClienteVC">
+                        + Nuevo
+                    </button>
+                </div>
+                <input type="hidden" id="vc_pos_cliente_id" value="">
+                <div id="vc_pos_cliente_input_wrap" class="position-relative">
+                    <input type="text" id="vc_pos_cliente_search" class="form-control form-control-sm border-0 shadow-sm bg-light" autocomplete="off" placeholder="Escribe 2+ letras (nombre, tel o cédula)...">
+                    <div id="vc_pos_cliente_results" class="list-group shadow-lg position-absolute w-100 mt-1" style="display: none; z-index: 1055; max-height: 220px; overflow-y: auto; border-radius: 10px;"></div>
+                </div>
+                <div id="vc_pos_cliente_selected_box" class="mt-1 px-2 py-1 rounded-3 bg-light border d-flex align-items-center justify-content-between" style="display: none !important; border-color: #C8A96E !important;">
+                    <div class="small fw-semibold text-dark text-truncate" id="vc_pos_cliente_selected_label"></div>
+                    <button type="button" class="btn btn-sm btn-link text-danger p-0 ms-2 text-decoration-none fw-bold" onclick="limpiarCompradorVC()" title="Quitar comprador">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
             <!-- Toggle: Pago Único vs Pago Dividido -->
             <div class="mb-3">
                 <div class="d-flex align-items-center justify-content-between mb-2">
@@ -1519,6 +1542,96 @@
         });
     });
 
+    function seleccionarCompradorVC(c) {
+        const hiddenId = document.getElementById('vc_pos_cliente_id');
+        const searchInput = document.getElementById('vc_pos_cliente_search');
+        const resultsEl = document.getElementById('vc_pos_cliente_results');
+        const selectedBox = document.getElementById('vc_pos_cliente_selected_box');
+        const selectedLabel = document.getElementById('vc_pos_cliente_selected_label');
+        const creditoSelect = document.getElementById('vc_cliente_id');
+
+        if (hiddenId) hiddenId.value = c.id;
+        if (searchInput) searchInput.value = '';
+        if (resultsEl) resultsEl.style.display = 'none';
+        if (selectedLabel) {
+            const extra = [c.telefono, c.documento].filter(Boolean).join(' · ');
+            selectedLabel.innerHTML = `<i class="fa-solid fa-user-check text-success me-1"></i> ${c.nombre}${extra ? ' <span class="text-muted">(' + extra + ')</span>' : ''}`;
+        }
+        if (selectedBox) selectedBox.style.setProperty('display', 'flex', 'important');
+        if (creditoSelect) {
+            let opt = Array.from(creditoSelect.options).find(o => String(o.value) === String(c.id));
+            if (!opt) {
+                opt = document.createElement('option');
+                opt.value = c.id;
+                opt.text = c.telefono ? `${c.nombre} (${c.telefono})` : c.nombre;
+                opt.setAttribute('data-search', `${c.nombre} ${c.telefono || ''}`.toLowerCase());
+                creditoSelect.appendChild(opt);
+            }
+            creditoSelect.value = c.id;
+        }
+    }
+
+    function limpiarCompradorVC() {
+        const hiddenId = document.getElementById('vc_pos_cliente_id');
+        const selectedBox = document.getElementById('vc_pos_cliente_selected_box');
+        const searchInput = document.getElementById('vc_pos_cliente_search');
+        if (hiddenId) hiddenId.value = '';
+        if (selectedBox) selectedBox.style.setProperty('display', 'none', 'important');
+        if (searchInput) { searchInput.value = ''; searchInput.focus(); }
+    }
+
+    let vcPosClienteTimeout = null;
+    document.getElementById('vc_pos_cliente_search')?.addEventListener('input', function() {
+        const q = this.value.trim();
+        const resultsEl = document.getElementById('vc_pos_cliente_results');
+        if (!resultsEl) return;
+        clearTimeout(vcPosClienteTimeout);
+        if (q.length < 2) {
+            resultsEl.style.display = 'none';
+            resultsEl.innerHTML = '';
+            return;
+        }
+        vcPosClienteTimeout = setTimeout(async () => {
+            try {
+                const resp = await fetch(`/sales/api/clientes?q=${encodeURIComponent(q)}`);
+                const list = await resp.json();
+                if (!Array.isArray(list) || list.length === 0) {
+                    resultsEl.innerHTML = `<button type="button" class="list-group-item list-group-item-action small text-muted py-2" data-bs-toggle="modal" data-bs-target="#modalNuevoClienteVC"><i class="fa-solid fa-user-plus text-warning me-1"></i> Sin coincidencias. Clic para crear "${q}"</button>`;
+                    resultsEl.style.display = 'block';
+                    return;
+                }
+                resultsEl.innerHTML = list.map(c => {
+                    const meta = [c.telefono, c.documento].filter(Boolean).join(' · ');
+                    return `<button type="button" class="list-group-item list-group-item-action py-2 text-start vc-cli-opt" data-id="${c.id}" data-nombre="${(c.nombre || '').replace(/"/g, '&quot;')}" data-tel="${(c.telefono || '').replace(/"/g, '&quot;')}" data-doc="${(c.documento || '').replace(/"/g, '&quot;')}">
+                        <div class="fw-bold small text-dark">${c.nombre}</div>
+                        ${meta ? `<small class="text-muted">${meta}</small>` : ''}
+                    </button>`;
+                }).join('');
+                resultsEl.style.display = 'block';
+                resultsEl.querySelectorAll('.vc-cli-opt').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        seleccionarCompradorVC({
+                            id: btn.dataset.id,
+                            nombre: btn.dataset.nombre,
+                            telefono: btn.dataset.tel,
+                            documento: btn.dataset.doc
+                        });
+                    });
+                });
+            } catch (e) {
+                resultsEl.style.display = 'none';
+            }
+        }, 180);
+    });
+
+    document.addEventListener('click', function(e) {
+        const wrap = document.getElementById('vc_pos_cliente_input_wrap');
+        const resultsEl = document.getElementById('vc_pos_cliente_results');
+        if (wrap && resultsEl && !wrap.contains(e.target)) {
+            resultsEl.style.display = 'none';
+        }
+    });
+
     // Escuchar cambio en los radios de método de pago único
     document.querySelectorAll('input[name="metodo_pago"]').forEach(radio => {
         radio.addEventListener('change', handleMetodoPagoChange);
@@ -1736,6 +1849,17 @@
             let clienteIdCredito = null;
             let abonoInicialCredito = 0;
             let metodoAbonoCredito = 'efectivo';
+            const posClienteId = document.getElementById('vc_pos_cliente_id')?.value || '';
+
+            if (!esCredito && !posClienteId) {
+                showToast('Debes seleccionar o registrar los datos del comprador antes de facturar.', 'warning');
+                const inpCli = document.getElementById('vc_pos_cliente_search');
+                if (inpCli) {
+                    inpCli.focus();
+                    inpCli.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                return;
+            }
 
             if (esCredito) {
                 clienteIdCredito = document.getElementById('vc_cliente_id')?.value;
@@ -1790,7 +1914,7 @@
                 pagos: pagosPayload,
                 socio_vendedor_id: document.getElementById('vc_socio_vendedor_id')?.value || '',
                 es_credito: esCredito,
-                cliente_id: clienteIdCredito,
+                cliente_id: esCredito ? clienteIdCredito : posClienteId,
                 abono_inicial: abonoInicialCredito,
                 metodo_abono: metodoAbonoCredito,
                 fecha_venta: document.getElementById('fecha_venta_input') ? document.getElementById('fecha_venta_input').value : null,
@@ -1872,6 +1996,7 @@
             opt.setAttribute('data-search', `${data.nombre} ${data.telefono || ''}`.toLowerCase());
             sel.appendChild(opt);
             sel.value = data.id;
+            seleccionarCompradorVC(data);
             document.getElementById('vc_nuevo_cliente_nombre').value = '';
             document.getElementById('vc_nuevo_cliente_telefono').value = '';
             const modal = bootstrap.Modal.getInstance(document.getElementById('modalNuevoClienteVC'));
