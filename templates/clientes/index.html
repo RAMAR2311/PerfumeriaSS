@@ -249,9 +249,14 @@
                         {% endif %}
                     </td>
                     <td class="text-end pe-4 text-nowrap">
-                        <a href="{{ url_for('clientes_bp.perfil', id=c.id) }}" class="btn btn-sm fw-semibold px-3" style="background-color: var(--btq-charcoal); color: var(--btq-ivory); border-radius: 6px;">
-                            Ver Historial
-                        </a>
+                        <div class="d-inline-flex gap-2">
+                            <a href="{{ url_for('clientes_bp.editar', id=c.id) }}" class="btn btn-sm btn-outline-dark fw-semibold px-2" style="border-radius: 6px;" title="Editar cliente">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <a href="{{ url_for('clientes_bp.perfil', id=c.id) }}" class="btn btn-sm fw-semibold px-3" style="background-color: var(--btq-charcoal); color: var(--btq-ivory); border-radius: 6px;">
+                                Ver Historial
+                            </a>
+                        </div>
                     </td>
                 </tr>
                 {% else %}

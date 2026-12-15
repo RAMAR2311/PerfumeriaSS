@@ -330,7 +330,7 @@ def editar(id):
         try:
             db.session.commit()
             flash(f'Datos del cliente "{nombre}" actualizados correctamente.', 'success')
-            return redirect(url_for('clientes_bp.estado_cuenta', id=cliente.id))
+            return redirect(url_for('clientes_bp.perfil', id=cliente.id))
         except Exception as e:
             db.session.rollback()
             flash(f'Error al actualizar el cliente: {str(e)}', 'danger')

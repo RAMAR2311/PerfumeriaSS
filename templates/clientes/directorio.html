@@ -193,10 +193,15 @@
                                 Sin compras
                             {% endif %}
                         </td>
-                        <td class="pe-4 text-end">
-                            <a href="{{ url_for('clientes_bp.perfil', id=c.id) }}" class="btn btn-sm btn-outline-dark rounded-3 fw-semibold">
-                                <i class="fa-regular fa-eye me-1"></i> Ver Compras
-                            </a>
+                        <td class="pe-4 text-end text-nowrap">
+                            <div class="d-inline-flex gap-2">
+                                <a href="{{ url_for('clientes_bp.editar', id=c.id) }}" class="btn btn-sm btn-outline-dark rounded-3 fw-semibold" title="Editar cliente">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </a>
+                                <a href="{{ url_for('clientes_bp.perfil', id=c.id) }}" class="btn btn-sm btn-outline-dark rounded-3 fw-semibold">
+                                    <i class="fa-regular fa-eye me-1"></i> Ver Compras
+                                </a>
+                            </div>
                         </td>
                     </tr>
                     {% else %}
