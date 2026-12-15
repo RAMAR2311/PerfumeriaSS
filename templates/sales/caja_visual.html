@@ -1977,18 +1977,25 @@
     // Fallback directo por si el DOM ya estaba listo
     handleMetodoPagoChange();
 
-    document.getElementById('btn_guardar_cliente_vc')?.addEventListener('click', async function() {
+    document.addEventListener('click', async function(e) {
+        const btnGuardar = e.target.closest('#btn_guardar_cliente_vc');
+        if (!btnGuardar) return;
         const nombre = document.getElementById('vc_nuevo_cliente_nombre').value.trim();
         const telefono = document.getElementById('vc_nuevo_cliente_telefono').value.trim();
+        const documento = (document.getElementById('vc_nuevo_cliente_documento')?.value || '').trim();
         if (!nombre) return showToast('El nombre del cliente es obligatorio.', 'warning');
+        btnGuardar.disabled = true;
         try {
             const resp = await fetch('/sales/api/clientes', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf_token },
-                body: JSON.stringify({ nombre, telefono })
+                body: JSON.stringify({ nombre, telefono, documento })
             });
             const data = await resp.json();
-            if (!resp.ok) return showToast(data.error || 'Error al crear cliente.', 'danger');
+            if (!resp.ok) {
+                btnGuardar.disabled = false;
+                return showToast(data.error || 'Error al crear cliente.', 'danger');
+            }
             const sel = document.getElementById('vc_cliente_id');
             const opt = document.createElement('option');
             opt.value = data.id;
@@ -1999,11 +2006,15 @@
             seleccionarCompradorVC(data);
             document.getElementById('vc_nuevo_cliente_nombre').value = '';
             document.getElementById('vc_nuevo_cliente_telefono').value = '';
-            const modal = bootstrap.Modal.getInstance(document.getElementById('modalNuevoClienteVC'));
+            if (document.getElementById('vc_nuevo_cliente_documento')) document.getElementById('vc_nuevo_cliente_documento').value = '';
+            const modalEl = document.getElementById('modalNuevoClienteVC');
+            const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
             if (modal) modal.hide();
             showToast(`Cliente "${data.nombre}" creado y seleccionado.`, 'success');
         } catch (err) {
             showToast('Error de conexión al crear cliente.', 'danger');
+        } finally {
+            btnGuardar.disabled = false;
         }
     });
 </script>
@@ -2021,9 +2032,13 @@
                     <label class="form-label fw-bold">Nombre Completo <span class="text-danger">*</span></label>
                     <input type="text" id="vc_nuevo_cliente_nombre" class="form-control bg-light border-0" placeholder="Ej: Laura Gómez" required>
                 </div>
-                <div class="mb-0">
+                <div class="mb-3">
                     <label class="form-label fw-bold">Teléfono / WhatsApp</label>
                     <input type="text" id="vc_nuevo_cliente_telefono" class="form-control bg-light border-0" placeholder="Ej: 3001234567">
+                </div>
+                <div class="mb-0">
+                    <label class="form-label fw-bold">Documento / Cédula (Opcional)</label>
+                    <input type="text" id="vc_nuevo_cliente_documento" class="form-control bg-light border-0" placeholder="Ej: 1098765432">
                 </div>
             </div>
             <div class="modal-footer border-0 bg-light">
