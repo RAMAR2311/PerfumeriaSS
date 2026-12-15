@@ -948,11 +948,11 @@
                         <span>Personal & Equipo</span>
                     </a>
 
-                    <a class="sidebar-nav-item {% if request.path.startswith('/clientes') %}active{% endif %}" href="/clientes/">
-                        <div class="sidebar-icon-box icon-box-gold">
-                            <i class="fa-solid fa-address-book"></i>
+                    <a class="sidebar-nav-item {% if request.path == '/clientes/directorio' %}active{% endif %}" href="/clientes/directorio">
+                        <div class="sidebar-icon-box icon-box-sky">
+                            <i class="fa-solid fa-users"></i>
                         </div>
-                        <span>Clientes / Cartera</span>
+                        <span>Directorio Clientes</span>
                     </a>
 
                     <a class="sidebar-nav-item {% if request.path.startswith('/proveedores') %}active{% endif %}" href="/proveedores">
@@ -962,11 +962,11 @@
                         <span>Proveedores</span>
                     </a>
 
-                    <a class="sidebar-nav-item {% if request.path.startswith('/clientes') %}active{% endif %}" href="/clientes/">
+                    <a class="sidebar-nav-item {% if request.path.startswith('/clientes') and request.path != '/clientes/directorio' %}active{% endif %}" href="/clientes/">
                         <div class="sidebar-icon-box icon-box-gold">
                             <i class="fa-solid fa-address-book"></i>
                         </div>
-                        <span>Clientes / Cartera</span>
+                        <span>Cartera / Créditos</span>
                     </a>
 
                     <a class="sidebar-nav-item {% if request.path.startswith('/gastos') %}active{% endif %}" href="/gastos">
@@ -1021,11 +1021,18 @@
                         <span>Ventas del Día</span>
                     </a>
 
-                    <a class="sidebar-nav-item {% if request.path.startswith('/clientes') %}active{% endif %}" href="/clientes/">
+                    <a class="sidebar-nav-item {% if request.path == '/clientes/directorio' %}active{% endif %}" href="/clientes/directorio">
+                        <div class="sidebar-icon-box icon-box-sky">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                        <span>Directorio Clientes</span>
+                    </a>
+
+                    <a class="sidebar-nav-item {% if request.path.startswith('/clientes') and request.path != '/clientes/directorio' %}active{% endif %}" href="/clientes/">
                         <div class="sidebar-icon-box icon-box-gold">
                             <i class="fa-solid fa-address-book"></i>
                         </div>
-                        <span>Clientes / Cartera</span>
+                        <span>Cartera / Créditos</span>
                     </a>
 
                     <a class="sidebar-nav-item {% if request.path.startswith('/gastos') %}active{% endif %}" href="/gastos">

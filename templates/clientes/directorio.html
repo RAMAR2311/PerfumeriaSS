@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --btq-bg: #F1EFEA;
+        --btq-ivory: #F8F7F4;
+        --btq-surface: #FFFFFF;
+        --btq-border: #E6E2D8;
+        --btq-gold-border: #C8A96E;
+        --btq-charcoal: #18181B;
+        --btq-muted: #6B6860;
+        --btq-gold: #B69354;
+        --btq-gold-light: #E5C158;
+        --btq-gold-gradient: linear-gradient(90deg, #D4AF37, #F3E5AB, #B69354);
+        --btq-emerald: #1F4E3D;
+        --btq-shadow: 0 12px 30px -12px rgba(24, 24, 27, 0.1), 0 4px 12px -4px rgba(182, 147, 84, 0.1);
+    }
+
+    body, .content-wrapper, main {
+        background-color: var(--btq-bg) !important;
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .btq-serif { font-family: 'Playfair Display', Georgia, serif; }
+    .btq-eyebrow {
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--btq-muted);
+    }
+
+    .btq-card {
+        background: linear-gradient(180deg, #FFFFFF 0%, #FAF8F3 100%) !important;
+        border: 1px solid var(--btq-border) !important;
+        border-radius: 10px !important;
+        box-shadow: var(--btq-shadow) !important;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btq-card-dark {
+        background: linear-gradient(145deg, #18181B 0%, #27272A 100%) !important;
+        border: 1px solid rgba(182, 147, 84, 0.35) !important;
+        border-radius: 10px !important;
+        box-shadow: 0 16px 34px -14px rgba(24, 24, 27, 0.45) !important;
+        color: var(--btq-ivory);
+    }
+
+    .btq-gold-top::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 3px;
+        background: var(--btq-gold-gradient);
+    }
+
+    .btq-btn-primary {
+        background-color: var(--btq-charcoal);
+        color: var(--btq-ivory);
+        border: 1px solid var(--btq-gold);
+        border-radius: 8px;
+        font-weight: 600;
+        padding: 0.55rem 1.15rem;
+        transition: all 0.2s ease;
+    }
+    .btq-btn-primary:hover {
+        background-color: #27272A;
+        color: #FFFFFF;
+        transform: translateY(-1px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-3 px-md-4">
+
+    <!-- Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+        <div>
+            <span class="btq-eyebrow"><i class="fa-solid fa-users me-1 text-warning"></i> Base de Compradores</span>
+            <h1 class="btq-serif fw-bold mb-1" style="font-size: 2rem; color: var(--btq-charcoal);">Directorio de Compradores</h1>
+            <p class="text-muted small mb-0">Registro de clientes atendidos en boutique (independiente de la cartera de crédito).</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('clientes_bp.index') }}" class="btn btn-outline-dark rounded-3 fw-semibold">
+                <i class="fa-solid fa-file-invoice-dollar me-1"></i> Ir a Cartera / Créditos
+            </a>
+            <a href="{{ url_for('clientes_bp.nuevo') }}" class="btn btq-btn-primary">
+                <i class="fa-solid fa-user-plus me-1"></i> Nuevo Comprador
+            </a>
+        </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4">
+            <div class="btq-card btq-gold-top p-3 p-md-4 h-100">
+                <span class="btq-eyebrow d-block mb-2">Total Compradores</span>
+                <div class="btq-serif fw-bold" style="font-size: 2rem; color: var(--btq-charcoal);">{{ total_compradores }}</div>
+                <small class="text-muted">Registrados en el directorio</small>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="btq-card p-3 p-md-4 h-100">
+                <span class="btq-eyebrow d-block mb-2">Con Compras en Tienda</span>
+                <div class="btq-serif fw-bold" style="font-size: 2rem; color: var(--btq-emerald);">{{ compradores_con_compras }}</div>
+                <small class="text-muted">Han realizado al menos 1 compra</small>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="btq-card-dark p-3 p-md-4 h-100">
+                <span class="btq-eyebrow d-block mb-2" style="color: var(--btq-gold-light);">Total Facturado a Clientes</span>
+                <div class="btq-serif fw-bold" style="font-size: 2rem; color: var(--btq-gold-light);">${{ total_facturado|cop }}</div>
+                <small style="color: #A1A1AA;">Acumulado de ventas identificadas</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Buscador -->
+    <div class="btq-card p-3 mb-4">
+        <form method="GET" action="{{ url_for('clientes_bp.directorio') }}" class="row g-2 align-items-center">
+            <div class="col-12 col-md-9">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                    <input type="text" name="q" value="{{ q }}" class="form-control border-start-0" placeholder="Buscar comprador por nombre, teléfono, documento o correo...">
+                </div>
+            </div>
+            <div class="col-12 col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btq-btn-primary w-100">Buscar</button>
+                {% if q %}
+                <a href="{{ url_for('clientes_bp.directorio') }}" class="btn btn-outline-secondary">Limpiar</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <!-- Tabla de Compradores -->
+    <div class="btq-card p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead style="background-color: var(--btq-ivory);">
+                    <tr>
+                        <th class="ps-4 py-3 btq-eyebrow">Comprador</th>
+                        <th class="py-3 btq-eyebrow">Teléfono / WhatsApp</th>
+                        <th class="py-3 btq-eyebrow">Documento</th>
+                        <th class="py-3 btq-eyebrow text-center">Compras</th>
+                        <th class="py-3 btq-eyebrow text-end">Total Comprado</th>
+                        <th class="py-3 btq-eyebrow text-center">Última Visita</th>
+                        <th class="pe-4 py-3 btq-eyebrow text-end">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in resumen_clientes %}
+                    {% set c = item.cliente %}
+                    <tr>
+                        <td class="ps-4 py-3">
+                            <div class="fw-bold text-dark">{{ c.nombre }}</div>
+                            {% if c.email %}
+                            <small class="text-muted">{{ c.email }}</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if c.telefono %}
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="text-dark fw-medium">{{ c.telefono }}</span>
+                                <a href="https://wa.me/57{{ c.telefono|replace(' ', '')|replace('-', '') }}" target="_blank" class="btn btn-sm btn-outline-success rounded-circle" title="Escribir por WhatsApp" style="width: 28px; height: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center;">
+                                    <i class="fa-brands fa-whatsapp"></i>
+                                </a>
+                            </div>
+                            {% else %}
+                            <span class="text-muted small">—</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="text-muted small">{{ c.documento_o_nit or '—' }}</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge bg-light text-dark border rounded-pill px-3 py-1 fw-bold">{{ item.num_compras }}</span>
+                        </td>
+                        <td class="text-end fw-bold text-dark">
+                            ${{ item.total_comprado|cop }}
+                        </td>
+                        <td class="text-center small text-muted">
+                            {% if item.ultima_compra %}
+                                {{ item.ultima_compra.strftime('%d/%m/%Y') }}
+                            {% else %}
+                                Sin compras
+                            {% endif %}
+                        </td>
+                        <td class="pe-4 text-end">
+                            <a href="{{ url_for('clientes_bp.perfil', id=c.id) }}" class="btn btn-sm btn-outline-dark rounded-3 fw-semibold">
+                                <i class="fa-regular fa-eye me-1"></i> Ver Compras
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <i class="fa-solid fa-users fa-2x mb-2 d-block opacity-50"></i>
+                            No hay compradores registrados{% if q %} para "{{ q }}"{% endif %}.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

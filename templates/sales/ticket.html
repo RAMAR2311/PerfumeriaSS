@@ -405,7 +405,7 @@
                 Método de Pago: {{ venta.metodo_pago|upper }}
             {% endif %}
         </p>
-        {% if venta.es_credito and venta.cliente %}
+        {% if venta.cliente %}
         <div style="margin-top: 6px; padding: 6px 8px; background: #f8f7f4; border: 1px dashed #c8a96e; border-radius: 4px; font-size: 0.78rem;">
             <div><strong>Cliente:</strong> {{ venta.cliente.nombre }}</div>
             {% if venta.cliente.telefono %}

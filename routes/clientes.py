@@ -25,12 +25,17 @@ def index():
         )
 
     todos_los_clientes = Cliente.query.filter(Cliente.activo.is_(True)).all()
-    # Calcular KPIs globales del módulo (Cartera POS)
-    total_clientes = len(todos_los_clientes)
-    cartera_total_cobrar = sum(c.saldo_credito_pendiente for c in todos_los_clientes)
-    clientes_con_deuda_count = sum(1 for c in todos_los_clientes if c.saldo_credito_pendiente > 0)
+    # Cartera / Créditos: solo clientes que tienen o han tenido ventas a crédito
+    clientes_cartera = [c for c in todos_los_clientes if any(v.es_credito for v in c.ventas)]
 
-    lista_clientes = query.filter(Cliente.activo.is_(True)).order_by(Cliente.nombre_o_razon_social.asc()).all()
+    total_clientes = len(clientes_cartera)
+    cartera_total_cobrar = sum(c.saldo_credito_pendiente for c in clientes_cartera)
+    clientes_con_deuda_count = sum(1 for c in clientes_cartera if c.saldo_credito_pendiente > 0)
+
+    lista_clientes = [
+        c for c in query.filter(Cliente.activo.is_(True)).order_by(Cliente.nombre_o_razon_social.asc()).all()
+        if any(v.es_credito for v in c.ventas)
+    ]
 
     if filtro == 'con_deuda':
         lista_clientes = [c for c in lista_clientes if c.saldo_credito_pendiente > 0]
@@ -45,6 +50,54 @@ def index():
         clientes_con_deuda_count=clientes_con_deuda_count,
         q=q,
         filtro=filtro
+    )
+
+
+@clientes_bp.route('/directorio', methods=['GET'])
+@login_required
+def directorio():
+    """Directorio general de compradores (independiente de la cartera de crédito)."""
+    q = request.args.get('q', '').strip()
+    query = Cliente.query.filter(Cliente.activo.is_(True))
+    if q:
+        from sqlalchemy import or_
+        query = query.filter(
+            or_(
+                Cliente.nombre_o_razon_social.ilike(f'%{q}%'),
+                Cliente.telefono.ilike(f'%{q}%'),
+                Cliente.documento_o_nit.ilike(f'%{q}%'),
+                Cliente.email.ilike(f'%{q}%')
+            )
+        )
+
+    compradores = query.order_by(Cliente.nombre_o_razon_social.asc()).all()
+    todos = Cliente.query.filter(Cliente.activo.is_(True)).all()
+    total_compradores = len(todos)
+    compradores_con_compras = sum(1 for c in todos if len(c.ventas) > 0)
+    total_facturado = sum(
+        sum(float(v.monto_total or 0) for v in c.ventas)
+        for c in todos
+    )
+
+    resumen_clientes = []
+    for c in compradores:
+        num_compras = len(c.ventas)
+        total_c = sum(float(v.monto_total or 0) for v in c.ventas)
+        ultima = c.ventas[0].fecha_venta if c.ventas else None
+        resumen_clientes.append({
+            'cliente': c,
+            'num_compras': num_compras,
+            'total_comprado': total_c,
+            'ultima_compra': ultima
+        })
+
+    return render_template(
+        'clientes/directorio.html',
+        resumen_clientes=resumen_clientes,
+        total_compradores=total_compradores,
+        compradores_con_compras=compradores_con_compras,
+        total_facturado=total_facturado,
+        q=q
     )
 
 @clientes_bp.route('/nuevo', methods=['GET', 'POST'])

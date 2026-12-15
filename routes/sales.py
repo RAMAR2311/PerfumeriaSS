@@ -1021,6 +1021,7 @@ def api_clientes():
             'id': nuevo.id,
             'nombre': nuevo.nombre_o_razon_social,
             'telefono': nuevo.telefono or '',
+            'documento': nuevo.documento_o_nit or '',
             'saldo_pendiente': 0.0
         }), 201
 
@@ -1039,6 +1040,7 @@ def api_clientes():
         'id': c.id,
         'nombre': c.nombre_o_razon_social,
         'telefono': c.telefono or '',
+        'documento': c.documento_o_nit or '',
         'saldo_pendiente': c.saldo_credito_pendiente
     } for c in clientes])
 
