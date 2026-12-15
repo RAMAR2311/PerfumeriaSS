@@ -1523,17 +1523,43 @@
     <script>
         function formatCOP(val) {
             if (!val && val !== 0) return '';
-            return Math.round(val).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            return Math.round(val).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+
+        function parseCOP(val) {
+            if (val === null || val === undefined) return 0;
+            const clean = val.toString().replace(/\D/g, '');
+            return clean ? parseInt(clean, 10) : 0;
         }
 
         function formatInputCOP(input) {
             let raw = input.value.replace(/\D/g, '');
             if (raw) {
-                input.value = parseInt(raw, 10).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+                input.value = parseInt(raw, 10).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
             } else {
                 input.value = '';
             }
         }
+
+        function initCopInputs(root = document) {
+            root.querySelectorAll('.cop-input').forEach(inp => {
+                if (inp.dataset.copInit) return;
+                inp.dataset.copInit = '1';
+                if (inp.value !== '') formatInputCOP(inp);
+                inp.addEventListener('input', () => formatInputCOP(inp));
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => initCopInputs());
+        document.addEventListener('shown.bs.modal', (e) => initCopInputs(e.target));
+        document.addEventListener('submit', (e) => {
+            const form = e.target;
+            if (!form || !form.querySelectorAll) return;
+            form.querySelectorAll('.cop-input').forEach(inp => {
+                const raw = inp.value.replace(/\D/g, '');
+                inp.value = raw;
+            });
+        });
     </script>
     {% block extra_js %}{% endblock %}
 </body>

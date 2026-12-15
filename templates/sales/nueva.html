@@ -185,7 +185,7 @@
                     <div class="row g-2 mb-2">
                         <div class="col-6">
                             <label class="form-label fw-bold small text-muted mb-1">Abono Inicial ($)</label>
-                            <input type="number" id="credito_abono_inicial" class="form-control form-control-sm border-0 shadow-sm fw-bold" value="0" min="0" step="100">
+                            <input type="text" inputmode="numeric" id="credito_abono_inicial" class="form-control form-control-sm border-0 shadow-sm fw-bold cop-input" value="0">
                         </div>
                         <div class="col-6">
                             <label class="form-label fw-bold small text-muted mb-1">Método Abono</label>
@@ -221,7 +221,7 @@
                     </div>
                     <div class="input-group input-group-sm mb-2">
                         <span class="input-group-text bg-white border-0 fw-bold">$</span>
-                        <input type="number" id="efectivo_recibido" class="form-control border-0 shadow-sm text-end fw-bold fs-6" placeholder="0" step="100" min="0">
+                        <input type="text" inputmode="numeric" id="efectivo_recibido" class="form-control border-0 shadow-sm text-end fw-bold fs-6 cop-input" placeholder="0">
                     </div>
                     <!-- Botones rápidos de billetes (COP) -->
                     <div class="d-flex gap-1 mb-2">
@@ -383,7 +383,7 @@
                         <label class="form-label fw-bold"><i class="fa-solid fa-arrow-down text-danger me-1"></i>Costo de Compra</label>
                         <div class="input-group">
                             <span class="input-group-text bg-light border-0">$</span>
-                            <input type="number" step="1" min="0" id="manual_costo" class="form-control bg-light border-0" placeholder="Lo que se le paga al vecino" required>
+                            <input type="text" inputmode="numeric" id="manual_costo" class="form-control bg-light border-0 cop-input" placeholder="Lo que se le paga al vecino" required>
                         </div>
                         <small class="form-text text-muted">Precio al que te lo vende el otro local</small>
                     </div>
@@ -391,7 +391,7 @@
                         <label class="form-label fw-bold"><i class="fa-solid fa-arrow-up text-success me-1"></i>Precio de Venta</label>
                         <div class="input-group">
                             <span class="input-group-text bg-light border-0 text-success fw-bold">$</span>
-                            <input type="number" step="1" min="0" id="manual_precio_venta" class="form-control bg-light border-0" placeholder="Lo que se cobra al cliente" required>
+                            <input type="text" inputmode="numeric" id="manual_precio_venta" class="form-control bg-light border-0 cop-input" placeholder="Lo que se cobra al cliente" required>
                         </div>
                         <small class="form-text text-muted">Precio al que se le vende al cliente final</small>
                     </div>
@@ -1142,8 +1142,8 @@
         const socioColor = selectedOpt ? (selectedOpt.getAttribute('data-color') || 'secondary') : 'secondary';
 
         const nombre = document.getElementById('manual_nombre').value.trim();
-        const costo = parseFloat(document.getElementById('manual_costo').value) || 0;
-        const precioVenta = parseFloat(document.getElementById('manual_precio_venta').value) || 0;
+        const costo = parseCOP(document.getElementById('manual_costo').value);
+        const precioVenta = parseCOP(document.getElementById('manual_precio_venta').value);
         const cantidad = parseInt(document.getElementById('manual_cantidad').value) || 1;
 
         if (!socioId) return posToast('Debes seleccionar un socio (Santiago o Sebastián) para el producto manual.', 'warning');
@@ -1298,9 +1298,8 @@
                 </select>
                 <div class="input-group input-group-sm" style="flex: 1;">
                     <span class="input-group-text bg-light border-0">$</span>
-                    <input type="number" class="form-control border-0 shadow-sm text-end" placeholder="Monto" value="${pago.monto > 0 ? Math.round(pago.monto) : ''}" 
-                           oninput="actualizarPagoParcial(${index}, 'monto', this.value)" 
-                           step="1" min="0">
+                    <input type="text" inputmode="numeric" class="form-control border-0 shadow-sm text-end" placeholder="Monto" value="${pago.monto > 0 ? formatCOP(pago.monto) : ''}" 
+                           oninput="formatInputCOP(this); actualizarPagoParcial(${index}, 'monto', parseCOP(this.value))">
                 </div>
                 <button type="button" class="btn btn-sm text-danger px-2" onclick="eliminarPagoParcial(${index})" title="Quitar este pago">
                     <i class="fa-solid fa-xmark"></i>
@@ -1336,7 +1335,7 @@
         
         const granTotal = obtenerGranTotal();
         const recibidoInput = document.getElementById('efectivo_recibido');
-        const recibido = parseFloat(recibidoInput.value) || 0;
+        const recibido = parseCOP(recibidoInput.value);
         const vueltasEl = document.getElementById('monto_vueltas');
         const labelEl = document.querySelector('#vueltas_display span:first-child');
         
@@ -1361,7 +1360,7 @@
         const granTotal = obtenerGranTotal();
         const input = document.getElementById('efectivo_recibido');
         if (input) {
-            input.value = Math.round(granTotal);
+            input.value = formatCOP(Math.round(granTotal));
             actualizarCalculadoraCambio();
         }
     }
@@ -1369,8 +1368,8 @@
     function sumarBillete(monto) {
         const input = document.getElementById('efectivo_recibido');
         if (input) {
-            const actual = parseFloat(input.value) || 0;
-            input.value = Math.round(actual + monto);
+            const actual = parseCOP(input.value);
+            input.value = formatCOP(Math.round(actual + monto));
             actualizarCalculadoraCambio();
         }
     }
@@ -1387,7 +1386,7 @@
         if (!totalEl || !abonoEl || !saldoEl || !abonoInput) return;
 
         const granTotal = obtenerGranTotal();
-        const abono = Math.max(0, parseFloat(abonoInput.value) || 0);
+        const abono = Math.max(0, parseCOP(abonoInput.value));
         const saldo = Math.max(0, granTotal - abono);
 
         totalEl.innerText = formatoCOP(granTotal);
@@ -1764,12 +1763,12 @@
                     ${item.es_manual ? `
                     <div class="input-group input-group-sm">
                         <span class="input-group-text bg-light border-end-0">$</span>
-                        <input type="number" step="1" class="form-control text-end border-start-0 pe-2" value="${Math.round(item.precio_final)}" onchange="actualizarItem(${index}, 'precio_final', this.value)" ${precioInputState}>
+                        <input type="text" inputmode="numeric" class="form-control text-end border-start-0 pe-2" value="${formatCOP(item.precio_final)}" oninput="formatInputCOP(this)" onchange="actualizarItem(${index}, 'precio_final', parseCOP(this.value))" ${precioInputState}>
                     </div>
                     ` : `
                     <div class="input-group input-group-sm">
                         <span class="input-group-text bg-light border-end-0">$</span>
-                        <input type="number" step="1" class="form-control text-end pe-2 fw-bold ${item.aprobado ? 'border-success text-success bg-success bg-opacity-10' : 'border-start-0'}" value="${Math.round(item.precio_final)}" onchange="actualizarItem(${index}, 'precio_final', this.value)" ${precioInputState}>
+                        <input type="text" inputmode="numeric" class="form-control text-end pe-2 fw-bold ${item.aprobado ? 'border-success text-success bg-success bg-opacity-10' : 'border-start-0'}" value="${formatCOP(item.precio_final)}" oninput="formatInputCOP(this)" onchange="actualizarItem(${index}, 'precio_final', parseCOP(this.value))" ${precioInputState}>
                         <button class="btn btn-outline-secondary dropdown-toggle dropdown-toggle-split" type="button" data-bs-toggle="dropdown" aria-expanded="false" ${precioInputState}>
                             <span class="visually-hidden">Opciones</span>
                         </button>
@@ -1891,7 +1890,7 @@
                 posToast('Debes seleccionar o crear un cliente para la venta a crédito.', 'warning');
                 return;
             }
-            abonoInicialCredito = parseFloat(document.getElementById('credito_abono_inicial')?.value) || 0;
+            abonoInicialCredito = parseCOP(document.getElementById('credito_abono_inicial')?.value);
             if (abonoInicialCredito < 0) {
                 posToast('El abono inicial no puede ser negativo.', 'warning');
                 return;

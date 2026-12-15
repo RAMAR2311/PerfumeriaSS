@@ -219,7 +219,7 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label btq-eyebrow">Monto del Abono ($) <span class="text-danger">*</span></label>
-                        <input type="number" name="monto" class="form-control fw-bold" step="100" min="1" max="{{ v.saldo_pendiente|float }}" value="{{ "%.0f"|format(v.saldo_pendiente|float) }}" required>
+                        <input type="text" inputmode="numeric" name="monto" class="form-control fw-bold cop-input" value="{{ "%.0f"|format(v.saldo_pendiente|float) }}" required>
                     </div>
                     <div class="mb-3">
                         <label class="form-label btq-eyebrow">Método de Pago</label>

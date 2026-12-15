@@ -552,12 +552,11 @@
                             </label>
                             <div class="input-group input-group-sm">
                                 <span class="input-group-text bg-light text-muted border">$</span>
-                                <input type="number" 
-                                       step="any" 
-                                       min="0" 
+                                <input type="text"
+                                       inputmode="numeric"
                                        id="input_base_inicial" 
                                        name="base_inicial" 
-                                       class="form-control text-end fw-bold fs-6" 
+                                       class="form-control text-end fw-bold fs-6 cop-input" 
                                        placeholder="0" 
                                        value="{{ "{:.0f}".format(base_inicial) }}" 
                                        required 
@@ -573,10 +572,11 @@
                             </label>
                             <div class="input-group input-group-sm">
                                 <span class="input-group-text bg-light text-danger border">-$</span>
-                                <input type="number" 
+                                <input type="text"
+                                       inputmode="numeric"
                                        id="input_gastos_dia" 
                                        name="gastos_del_dia" 
-                                       class="form-control text-end fw-bold text-danger bg-light" 
+                                       class="form-control text-end fw-bold text-danger bg-light cop-input" 
                                        value="{{ "{:.0f}".format(total_gastos) }}" 
                                        readonly>
                             </div>
@@ -590,12 +590,11 @@
                             </label>
                             <div class="input-group shadow-sm">
                                 <span class="input-group-text bg-white text-success fw-bold fs-4">$</span>
-                                <input type="number" 
-                                       step="any" 
-                                       min="0" 
+                                <input type="text"
+                                       inputmode="numeric"
                                        id="input_efectivo_fisico" 
                                        name="efectivo_fisico" 
-                                       class="form-control form-control-lg text-end fw-bolder text-success fs-3 bg-white" 
+                                       class="form-control form-control-lg text-end fw-bolder text-success fs-3 bg-white cop-input" 
                                        placeholder="0" 
                                        style="height: 58px;" 
                                        value="{{ "{:.0f}".format(efectivo_fisico) if efectivo_fisico is not none else '' }}" 
@@ -672,10 +671,10 @@
         }
 
         function calcularDiferenciaEnVivo() {
-            const base = parseFloat(inputBase.value) || 0;
-            const gastos = parseFloat(inputGastos.value) || 0;
-            const fisicoRaw = inputFisico.value;
-            const fisico = parseFloat(fisicoRaw);
+            const base = parseCOP(inputBase.value);
+            const gastos = parseCOP(inputGastos.value);
+            const fisicoRaw = inputFisico.value.replace(/\D/g, '');
+            const fisico = fisicoRaw ? parseInt(fisicoRaw, 10) : NaN;
 
             // Fórmula: Efectivo Esperado = Base + Efectivo Sistema - Gastos en Efectivo
             const esperado = (base + sysEfectivo) - gastos;

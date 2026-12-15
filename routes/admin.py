@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, abort, request, redirect, url_for, flash
 from flask_login import login_required, current_user
-from models import db, Product, ProductVariant, Sale, User, Maneo, Cliente, SaleDetail, SalePayment, StockAdjustment, Expense, ArqueoCaja, ProviderPayment, FacturaBodega, AbonoBodega, PriceApproval, Socio, obtener_hora_bogota
+from models import db, Product, ProductVariant, Sale, User, Maneo, Cliente, SaleDetail, SalePayment, CreditPayment, StockAdjustment, Expense, ArqueoCaja, ProviderPayment, FacturaBodega, AbonoBodega, PriceApproval, Socio, obtener_hora_bogota
 from sqlalchemy.sql import func
 from werkzeug.security import generate_password_hash
 from decorators import admin_required
@@ -295,6 +295,32 @@ def dashboard():
                 ventas_tarjeta += monto_v
             else:
                 ventas_otros_digital += monto_v
+
+    # Sumar abonos posteriores de cartera recibidos en este rango de fechas
+    abonos_q = CreditPayment.query.filter(
+        CreditPayment.fecha_pago >= inicio_filtro,
+        CreditPayment.fecha_pago <= fin_filtro,
+        CreditPayment.observacion != 'Abono inicial en POS'
+    )
+    if socio_id_filtro:
+        abonos_q = abonos_q.join(Sale).join(SaleDetail).filter(SaleDetail.socio_id == socio_id_filtro).distinct()
+    for ab in abonos_q.all():
+        monto_ab = Decimal(str(ab.monto or 0))
+        if socio_id_filtro and ab.venta and float(ab.venta.monto_total or 0) > 0:
+            prop_s = sum(
+                Decimal(str(d.precio_venta_final or 0)) * (d.cantidad_vendida or 0)
+                for d in ab.venta.detalles if d.socio_id == socio_id_filtro
+            ) / Decimal(str(ab.venta.monto_total))
+            monto_ab = monto_ab * prop_s
+        m = (ab.metodo_pago or '').lower().strip()
+        if m == 'efectivo':
+            ventas_efectivo += monto_ab
+        elif m == 'nequi':
+            ventas_nequi += monto_ab
+        elif m in ['tarjeta', 'bolt', 'bold', 'datafono']:
+            ventas_tarjeta += monto_ab
+        else:
+            ventas_otros_digital += monto_ab
 
     ventas_transferencia = ventas_nequi + ventas_tarjeta + ventas_otros_digital
     ventas_bancolombia = Decimal('0.00')

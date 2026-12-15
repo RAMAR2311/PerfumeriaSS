@@ -115,15 +115,15 @@
                     </div>
                     <div class="col-md-3">
                         <label class="form-label btq-eyebrow">Costo Compra ($)</label>
-                        <input type="number" step="1" class="form-control btq-input" name="precio_costo" value="{{ "%.0f"|format(producto.precio_costo|float) if producto else '0' }}" min="0">
+                        <input type="text" inputmode="numeric" class="form-control btq-input cop-input" name="precio_costo" value="{{ "%.0f"|format(producto.precio_costo|float) if producto else '0' }}">
                     </div>
                     <div class="col-md-3">
                         <label class="form-label btq-eyebrow">Precio Mínimo / Maneo ($)</label>
-                        <input type="number" step="1" class="form-control btq-input" name="precio_minimo" value="{{ "%.0f"|format(producto.precio_minimo|float) if producto else '0' }}" min="0">
+                        <input type="text" inputmode="numeric" class="form-control btq-input cop-input" name="precio_minimo" value="{{ "%.0f"|format(producto.precio_minimo|float) if producto else '0' }}">
                     </div>
                     <div class="col-md-3">
                         <label class="form-label btq-eyebrow">Precio Sugerido ($)</label>
-                        <input type="number" step="1" class="form-control btq-input" name="precio_sugerido" value="{{ "%.0f"|format(producto.precio_sugerido|float) if producto else '0' }}" min="0">
+                        <input type="text" inputmode="numeric" class="form-control btq-input cop-input" name="precio_sugerido" value="{{ "%.0f"|format(producto.precio_sugerido|float) if producto else '0' }}">
                     </div>
 
                     <div class="col-md-6">

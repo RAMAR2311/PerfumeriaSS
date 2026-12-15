@@ -553,7 +553,7 @@
                         <div class="row g-2 mb-2">
                             <div class="col-6">
                                 <label class="form-label text-muted small fw-bold mb-1">Abono Inicial ($)</label>
-                                <input type="number" id="vc_abono_inicial" class="form-control form-control-sm fw-bold" value="0" min="0" step="1000">
+                                <input type="text" inputmode="numeric" id="vc_abono_inicial" class="form-control form-control-sm fw-bold cop-input" value="0">
                             </div>
                             <div class="col-6">
                                 <label class="form-label text-muted small fw-bold mb-1">Método Abono</label>
@@ -582,7 +582,7 @@
                         <label class="form-label text-muted small fw-bold text-uppercase mb-1">Monto Recibido</label>
                         <div class="input-group input-group-sm mb-2">
                             <span class="input-group-text bg-white fw-bold text-secondary">$</span>
-                            <input type="number" id="cashReceived" class="form-control fw-bold fs-6" placeholder="0" min="0" step="1000">
+                            <input type="text" inputmode="numeric" id="cashReceived" class="form-control fw-bold fs-6 cop-input" placeholder="0">
                         </div>
 
                         <!-- Botones de billetes rápidos colombianos -->
@@ -1416,7 +1416,7 @@
                     <!-- Input de Precio Editable -->
                     <div class="input-group input-group-sm ms-2" style="max-width: 135px;">
                         <span class="input-group-text bg-light text-muted border px-2">$</span>
-                        <input type="number" class="form-control text-end fw-bold border bg-light px-2 text-brand-black" value="${Math.round(item.precio_final)}" onchange="updateCartItemPrice(${index}, this.value)" ${precioInputState}>
+                        <input type="text" inputmode="numeric" class="form-control text-end fw-bold border bg-light px-2 text-brand-black" value="${formatCOP(item.precio_final)}" oninput="formatInputCOP(this)" onchange="updateCartItemPrice(${index}, parseCOP(this.value))" ${precioInputState}>
                     </div>
                 </div>
             `;
@@ -1523,7 +1523,7 @@
         const inp = document.getElementById('vc_abono_inicial');
         if (!totEl || !abEl || !salEl || !inp) return;
         const total = obtenerGranTotal();
-        const abono = Math.max(0, parseFloat(inp.value) || 0);
+        const abono = Math.max(0, parseCOP(inp.value));
         const saldo = Math.max(0, total - abono);
         totEl.innerText = formatoCOP(total);
         abEl.innerText = formatoCOP(abono);
@@ -1641,7 +1641,7 @@
         const total = obtenerGranTotal();
         const inputRecibido = document.getElementById('cashReceived');
         if (inputRecibido) {
-            inputRecibido.value = Math.round(total);
+            inputRecibido.value = formatCOP(Math.round(total));
             calcularCambio();
         }
     }
@@ -1649,8 +1649,8 @@
     function sumarEfectivo(monto) {
         const input = document.getElementById('cashReceived');
         if (!input) return;
-        let actual = parseFloat(input.value) || 0;
-        input.value = Math.round(actual + monto);
+        let actual = parseCOP(input.value);
+        input.value = formatCOP(Math.round(actual + monto));
         calcularCambio();
     }
 
@@ -1663,7 +1663,7 @@
         const cambioEl = document.getElementById('cashChange');
         if (!inputRecibido || !cambioEl) return;
 
-        const recibido = parseFloat(inputRecibido.value) || 0;
+        const recibido = parseCOP(inputRecibido.value);
 
         if (recibido <= 0 && total <= 0) {
             cambioEl.innerText = '$0';
@@ -1789,7 +1789,7 @@
                 </select>
                 <div class="input-group input-group-sm shadow-sm" style="flex: 1.5;">
                     <span class="input-group-text bg-white border text-muted">$</span>
-                    <input type="number" class="form-control border fw-bold text-end" value="${pago.monto || ''}" placeholder="0" onchange="actualizarPagoParcial(${index}, 'monto', this.value)" onkeyup="actualizarPagoParcial(${index}, 'monto', this.value)">
+                    <input type="text" inputmode="numeric" class="form-control border fw-bold text-end" value="${pago.monto ? formatCOP(pago.monto) : ''}" placeholder="0" oninput="formatInputCOP(this); actualizarPagoParcial(${index}, 'monto', parseCOP(this.value))">
                 </div>
                 <button type="button" class="btn btn-sm text-danger border-0 bg-transparent p-1" title="Quitar pago" onclick="eliminarPagoParcial(${index})">
                     <i class="fa-solid fa-circle-xmark fs-5"></i>
@@ -1867,7 +1867,7 @@
                     showToast('Debes seleccionar o crear un cliente para la venta a crédito.', 'warning');
                     return;
                 }
-                abonoInicialCredito = parseFloat(document.getElementById('vc_abono_inicial')?.value) || 0;
+                abonoInicialCredito = parseCOP(document.getElementById('vc_abono_inicial')?.value);
                 if (abonoInicialCredito < 0) {
                     showToast('El abono inicial no puede ser negativo.', 'warning');
                     return;

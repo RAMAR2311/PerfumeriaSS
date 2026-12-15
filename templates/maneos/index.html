@@ -97,7 +97,7 @@
                                                     </p>
                                                     <div class="mb-3">
                                                         <label class="form-label fw-bold small text-muted">Precio Unitario de Venta ($)</label>
-                                                        <input type="number" step="1" min="{{ [maneo.producto.precio_costo|float, (maneo.producto.precio_minimo|float) - 100000]|max|int }}" class="form-control" name="precio_unidad" value="{{ "%.0f"|format(maneo.valor_fijo) if maneo.valor_fijo is not none else "%.0f"|format((maneo.variante.precio_minimo if maneo.variante and maneo.variante.precio_minimo is not none else maneo.producto.precio_minimo)|float) }}" required>
+                                                        <input type="text" inputmode="numeric" class="form-control cop-input" name="precio_unidad" value="{{ "%.0f"|format(maneo.valor_fijo) if maneo.valor_fijo is not none else "%.0f"|format((maneo.variante.precio_minimo if maneo.variante and maneo.variante.precio_minimo is not none else maneo.producto.precio_minimo)|float) }}" required>
                                                         <small class="text-muted d-block mt-1">Precio Maneo: ${{ "{:,.0f}".format(maneo.producto.precio_minimo) }} · Piso máx. (-$100k / Costo): ${{ "{:,.0f}".format([maneo.producto.precio_costo|float, (maneo.producto.precio_minimo|float) - 100000]|max) }}</small>
                                                     </div>
                                                     <div class="mb-3">
@@ -220,7 +220,7 @@
                         <div class="col-7">
                             <label class="form-label fw-bold text-muted small">Precio Maneo ($) *</label>
                             <input type="hidden" name="product_id" id="maneoProductId">
-                            <input type="number" name="valor_fijo" id="maneoValorFijo" class="form-control fw-bold" step="100" min="0" required placeholder="Se precarga automático">
+                            <input type="text" inputmode="numeric" name="valor_fijo" id="maneoValorFijo" class="form-control fw-bold cop-input" required placeholder="Se precarga automático">
                             <small class="text-muted d-block mt-1" id="maneoPrecioHint"></small>
                         </div>
                     </div>
@@ -308,7 +308,7 @@
                                 const costoP = Math.round(p.precio_costo || 0);
                                 const pisoP = Math.max(costoP, minP - 100000);
                                 vfEl.value = minP;
-                                vfEl.min = pisoP;
+                                if (typeof formatInputCOP === 'function') formatInputCOP(vfEl);
                                 if (hintEl) hintEl.textContent = `Mínimo/Maneo: $${minP.toLocaleString('es-CO')} · Piso: $${pisoP.toLocaleString('es-CO')}`;
                             }
                             maneoAutocompleteResults.style.display = 'none';
@@ -356,7 +356,7 @@
                     const costoP = Math.round(data.precio_costo || 0);
                     const pisoP = Math.max(costoP, minP - 100000);
                     vfEl.value = minP;
-                    vfEl.min = pisoP;
+                    if (typeof formatInputCOP === 'function') formatInputCOP(vfEl);
                     if (hintEl) hintEl.textContent = `Mínimo/Maneo: $${minP.toLocaleString('es-CO')} · Piso: $${pisoP.toLocaleString('es-CO')}`;
                 }
                 

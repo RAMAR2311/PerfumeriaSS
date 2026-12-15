@@ -227,7 +227,8 @@ def registrar_abono(id, sale_id):
         return redirect(url_for('clientes_bp.perfil', id=cliente.id))
 
     try:
-        monto = Decimal(str(request.form.get('monto') or '0'))
+        raw_monto = (request.form.get('monto') or '0').replace('.', '').replace(',', '').replace('$', '').strip()
+        monto = Decimal(raw_monto or '0')
     except Exception:
         monto = Decimal('0')
 
