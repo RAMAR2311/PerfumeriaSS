@@ -1125,23 +1125,72 @@
         const item = carrito[index];
         if (!item) return;
 
-        // Si es obsequio o admin, se autoriza directamente
-        if (item.es_obsequio || IS_ADMIN) {
+        const pisoPermitido = Math.max(Number(item.precio_costo || 0), Number(item.precio_minimo || 0) - 100000);
+
+        if (item.es_obsequio) {
             item.precio_final = val;
-        } else if (item.precio_minimo && val < item.precio_minimo) {
-            // Si ya tiene una aprobación autorizada que cubra este precio
+        } else if (val < pisoPermitido) {
             if (item.aprobado && item.precio_aprobado !== undefined && val >= item.precio_aprobado) {
                 item.precio_final = val;
-            } else {
-                // Abrir modal de solicitud de aprobación remota al administrador
+            } else if (!IS_ADMIN) {
                 abrirModalAprobacion(index, item, val);
                 return;
+            } else {
+                showToast(`Mínimo permitido: ${formatoCOP(pisoPermitido)} (máx. -$100.000 sobre mínimo / nunca menor al costo).`, 'danger');
+                item.precio_final = val;
             }
         } else {
-            // Precio dentro del rango autorizado
             item.precio_final = val;
         }
         renderCart();
+    }
+
+    function recalcularTotalesVC() {
+        const totalAmountEl = document.getElementById('total_amount');
+        const totalItemsEl = document.getElementById('total_items');
+        let granTotal = 0;
+        let totalItems = 0;
+
+        carrito.forEach(item => {
+            const cant = Number(item.cantidad) || 0;
+            const precio = Number(item.precio_final) || 0;
+            granTotal += cant * precio;
+            totalItems += cant;
+        });
+
+        if (totalAmountEl) totalAmountEl.innerText = formatoCOP(granTotal);
+        if (totalItemsEl) totalItemsEl.innerText = `${totalItems} items`;
+
+        const mTotal = document.getElementById('mobile_total_amount');
+        const mItems = document.getElementById('mobile_total_items');
+        if (mTotal) mTotal.innerText = formatoCOP(granTotal);
+        if (mItems) mItems.innerText = `${totalItems} items`;
+
+        if (document.getElementById('togglePagoDividido')?.checked) {
+            actualizarSaldoRestante();
+        } else {
+            calcularCambio();
+        }
+        if (typeof actualizarResumenCreditoVC === 'function') actualizarResumenCreditoVC();
+    }
+
+    function actualizarPrecioEnVivoVC(index, inputEl) {
+        if (!carrito[index]) return;
+        formatInputCOP(inputEl);
+        const val = parseCOP(inputEl.value);
+        carrito[index].precio_final = isNaN(val) ? 0 : val;
+        recalcularTotalesVC();
+    }
+
+    function sincronizarPreciosDOMVC() {
+        document.querySelectorAll('input[data-cart-price-index]').forEach(inp => {
+            const idx = parseInt(inp.getAttribute('data-cart-price-index'), 10);
+            if (!isNaN(idx) && carrito[idx] && !carrito[idx].es_obsequio) {
+                const val = parseCOP(inp.value);
+                if (!isNaN(val)) carrito[idx].precio_final = val;
+            }
+        });
+        recalcularTotalesVC();
     }
 
     function getModalAprobacion() {
@@ -1416,7 +1465,7 @@
                     <!-- Input de Precio Editable -->
                     <div class="input-group input-group-sm ms-2" style="max-width: 135px;">
                         <span class="input-group-text bg-light text-muted border px-2">$</span>
-                        <input type="text" inputmode="numeric" class="form-control text-end fw-bold border bg-light px-2 text-brand-black" value="${formatCOP(item.precio_final)}" oninput="formatInputCOP(this)" onchange="updateCartItemPrice(${index}, parseCOP(this.value))" ${precioInputState}>
+                        <input type="text" inputmode="numeric" data-cart-price-index="${index}" class="form-control text-end fw-bold border bg-light px-2 text-brand-black" value="${formatCOP(item.precio_final)}" oninput="actualizarPrecioEnVivoVC(${index}, this)" onchange="updateCartItemPrice(${index}, parseCOP(this.value))" ${precioInputState}>
                     </div>
                 </div>
             `;
@@ -1436,11 +1485,12 @@
             if (mItems) mItems.innerText = `${totalItems} items`;
         }
 
-        if (document.getElementById('toggle_pago_mixto').checked) {
+        if (document.getElementById('togglePagoDividido')?.checked) {
             actualizarSaldoRestante();
         } else {
             calcularCambio();
         }
+        if (typeof actualizarResumenCreditoVC === 'function') actualizarResumenCreditoVC();
     }
 
     // Funciones de navegación rápida para móvil
@@ -1822,21 +1872,23 @@
     const btnProcessSale = document.getElementById('btn_process_sale');
     if (btnProcessSale) {
         btnProcessSale.addEventListener('click', async function() {
+            sincronizarPreciosDOMVC();
             if (carrito.length === 0) {
                 showToast('El carrito está vacío. Selecciona productos para cobrar.', 'warning');
                 return;
             }
 
-            // Validación estricta para vendedores: si algún producto está rebajado sin aprobación previa
-            if (!IS_ADMIN) {
-                for (let i = 0; i < carrito.length; i++) {
-                    const it = carrito[i];
-                    if (!it.es_obsequio && it.precio_minimo && it.precio_final < it.precio_minimo) {
-                        if (!it.aprobado || (it.precio_aprobado !== undefined && it.precio_final < it.precio_aprobado)) {
-                            showToast(`"${it.nombre}" tiene un precio (${formatoCOP(it.precio_final)}) por debajo del mínimo permitido (${formatoCOP(it.precio_minimo)}) sin aprobación.`, 'danger');
+            // Validación estricta para vendedores: piso permitido -$100.000 sobre mínimo / nunca menor al costo
+            for (let i = 0; i < carrito.length; i++) {
+                const it = carrito[i];
+                const pisoIt = Math.max(Number(it.precio_costo || 0), Number(it.precio_minimo || 0) - 100000);
+                if (!it.es_obsequio && it.precio_final < pisoIt) {
+                    if (!it.aprobado || (it.precio_aprobado !== undefined && it.precio_final < it.precio_aprobado)) {
+                        showToast(`"${it.nombre}" no puede quedar por debajo de ${formatoCOP(pisoIt)} (máx. -$100.000 sobre mínimo / nunca menor al costo).`, 'danger');
+                        if (!IS_ADMIN) {
                             abrirModalAprobacion(i, it, it.precio_final);
-                            return;
                         }
+                        return;
                     }
                 }
             }

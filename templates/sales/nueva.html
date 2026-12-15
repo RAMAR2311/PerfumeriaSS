@@ -1647,6 +1647,49 @@
         renderizarCarrito();
     }
 
+    function recalcularTotalesSinReRender() {
+        const totalAmountEl = document.getElementById('total_amount');
+        const totalItemsEl = document.getElementById('total_items');
+        let granTotal = 0;
+        let totalItems = 0;
+
+        carrito.forEach((item, index) => {
+            const sub = (Number(item.cantidad) || 0) * (Number(item.precio_final) || 0);
+            granTotal += sub;
+            totalItems += (Number(item.cantidad) || 0);
+            const subCell = document.querySelector(`[data-row-subtotal="${index}"]`);
+            if (subCell) subCell.innerText = formatoCOP(sub);
+        });
+
+        if (totalAmountEl) totalAmountEl.innerText = formatoCOP(granTotal);
+        if (totalItemsEl) totalItemsEl.innerText = totalItems;
+
+        if (document.getElementById('toggle_pago_mixto')?.checked) {
+            actualizarSaldoRestante();
+        }
+        actualizarCalculadoraCambio();
+        if (typeof actualizarResumenCredito === 'function') actualizarResumenCredito();
+    }
+
+    function actualizarPrecioEnVivo(index, inputEl) {
+        if (!carrito[index]) return;
+        formatInputCOP(inputEl);
+        const val = parseCOP(inputEl.value);
+        carrito[index].precio_final = isNaN(val) ? 0 : val;
+        recalcularTotalesSinReRender();
+    }
+
+    function sincronizarPreciosDOM() {
+        document.querySelectorAll('input[data-cart-price-index]').forEach(inp => {
+            const idx = parseInt(inp.getAttribute('data-cart-price-index'), 10);
+            if (!isNaN(idx) && carrito[idx] && !carrito[idx].es_obsequio) {
+                const val = parseCOP(inp.value);
+                if (!isNaN(val)) carrito[idx].precio_final = val;
+            }
+        });
+        recalcularTotalesSinReRender();
+    }
+
     function renderizarCarrito(highlightId = null, highlightVariant = null) {
         const tbody = document.getElementById('cart_body');
         const totalAmountEl = document.getElementById('total_amount');
@@ -1763,12 +1806,12 @@
                     ${item.es_manual ? `
                     <div class="input-group input-group-sm">
                         <span class="input-group-text bg-light border-end-0">$</span>
-                        <input type="text" inputmode="numeric" class="form-control text-end border-start-0 pe-2" value="${formatCOP(item.precio_final)}" oninput="formatInputCOP(this)" onchange="actualizarItem(${index}, 'precio_final', parseCOP(this.value))" ${precioInputState}>
+                        <input type="text" inputmode="numeric" data-cart-price-index="${index}" class="form-control text-end border-start-0 pe-2" value="${formatCOP(item.precio_final)}" oninput="actualizarPrecioEnVivo(${index}, this)" onchange="actualizarItem(${index}, 'precio_final', parseCOP(this.value))" ${precioInputState}>
                     </div>
                     ` : `
                     <div class="input-group input-group-sm">
                         <span class="input-group-text bg-light border-end-0">$</span>
-                        <input type="text" inputmode="numeric" class="form-control text-end pe-2 fw-bold ${item.aprobado ? 'border-success text-success bg-success bg-opacity-10' : 'border-start-0'}" value="${formatCOP(item.precio_final)}" oninput="formatInputCOP(this)" onchange="actualizarItem(${index}, 'precio_final', parseCOP(this.value))" ${precioInputState}>
+                        <input type="text" inputmode="numeric" data-cart-price-index="${index}" class="form-control text-end pe-2 fw-bold ${item.aprobado ? 'border-success text-success bg-success bg-opacity-10' : 'border-start-0'}" value="${formatCOP(item.precio_final)}" oninput="actualizarPrecioEnVivo(${index}, this)" onchange="actualizarItem(${index}, 'precio_final', parseCOP(this.value))" ${precioInputState}>
                         <button class="btn btn-outline-secondary dropdown-toggle dropdown-toggle-split" type="button" data-bs-toggle="dropdown" aria-expanded="false" ${precioInputState}>
                             <span class="visually-hidden">Opciones</span>
                         </button>
@@ -1792,7 +1835,7 @@
                     </div>
                     `}
                 </td>
-                <td class="text-end fw-bold text-brand-black" width="130">
+                <td class="text-end fw-bold text-brand-black" width="130" data-row-subtotal="${index}">
                     ${formatoCOP(subtotal)}
                 </td>
                 <td class="text-center" width="80">
@@ -1838,6 +1881,7 @@
     // --- PROCESAR COBRO Y FINALIZAR VENTA ---
     // ==========================================
     document.getElementById('btn_process_sale').addEventListener('click', function() {
+        sincronizarPreciosDOM();
         if (carrito.length === 0) {
             posToast('El carrito está vacío. Agrega productos para cobrar.', 'warning');
             skuInputEl.focus();
