@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
 from flask_login import login_required, current_user
 from decimal import Decimal
-from models import db, Cliente, Maneo, Product, ProductVariant, Sale, SaleDetail, StockAdjustment, CreditPayment, obtener_hora_bogota
+from models import db, Cliente, Maneo, Product, ProductVariant, Sale, SaleDetail, StockAdjustment, CreditPayment, CreditReturn, obtener_hora_bogota
 
 clientes_bp = Blueprint('clientes_bp', __name__)
 
@@ -335,6 +335,21 @@ def devolver_unidades(id, sale_id):
                         stock_anterior=ant,
                         stock_nuevo=producto.cantidad_stock
                     ))
+
+            # Guardar registro persistente en el historial de devoluciones
+            nombre_prod = d.nombre_manual if d.nombre_manual else (d.producto.nombre if d.producto else 'Fragancia')
+            precio_u = Decimal(str(d.precio_venta_final or 0))
+            db.session.add(CreditReturn(
+                sale_id=venta.id,
+                cliente_id=cliente.id,
+                product_id=d.product_id,
+                socio_id=d.socio_id,
+                nombre_producto=nombre_prod,
+                cantidad_devuelta=cant_dev,
+                precio_unitario=precio_u,
+                monto_descontado=precio_u * cant_dev,
+                usuario_id=current_user.id
+            ))
 
             d.cantidad_vendida -= cant_dev
             if d.cantidad_vendida <= 0:

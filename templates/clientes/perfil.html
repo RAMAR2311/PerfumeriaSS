@@ -179,6 +179,12 @@
                     <td class="text-end">${{ (d.precio_venta_final)|cop }}</td>
                     <td class="text-end fw-bold">${{ (d.precio_venta_final * d.cantidad_vendida)|cop }}</td>
                 </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted small py-2">
+                        Todas las unidades de esta factura fueron devueltas al inventario.
+                    </td>
+                </tr>
                 {% endfor %}
             </tbody>
         </table>
@@ -198,6 +204,28 @@
                     {% if ab.observacion %}<span class="text-muted">({{ ab.observacion }})</span>{% endif %}
                 </span>
                 <strong style="color: var(--btq-emerald);">+${{ (ab.monto)|cop }}</strong>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Historial de Devoluciones de esta Factura -->
+    {% if v.devoluciones_credito %}
+    <div class="mt-2 p-3 rounded-3" style="background-color: #FEF7F5; border: 1px solid #F3D4CE;">
+        <div class="btq-eyebrow mb-2" style="color: var(--btq-crimson);">Historial de Devoluciones al Inventario</div>
+        <div class="d-flex flex-column gap-1 small">
+            {% for dev in v.devoluciones_credito %}
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span>
+                    <i class="fa-solid fa-rotate-left me-1" style="color: var(--btq-crimson);"></i>
+                    {{ dev.fecha_devolucion.strftime('%d/%m/%Y %I:%M %p') }} &middot;
+                    <strong>{{ dev.cantidad_devuelta }}x {{ dev.nombre_producto }}</strong>
+                    {% if dev.socio %}
+                    <span class="badge badge-socio-{{ dev.socio.color_badge }} rounded-2 px-2 py-0 ms-1" style="font-size: 0.68rem;">{{ dev.socio.nombre }}</span>
+                    {% endif %}
+                </span>
+                <strong style="color: var(--btq-crimson);">-${{ (dev.monto_descontado)|cop }}</strong>
             </div>
             {% endfor %}
         </div>

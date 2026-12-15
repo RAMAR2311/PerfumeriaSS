@@ -218,6 +218,7 @@ class Sale(db.Model):
     detalles = db.relationship('SaleDetail', backref='venta', lazy=True, cascade="all, delete-orphan")
     pagos = db.relationship('SalePayment', backref='venta', lazy=True, cascade="all, delete-orphan")
     abonos_credito = db.relationship('CreditPayment', backref='venta', lazy=True, cascade="all, delete-orphan", order_by='CreditPayment.fecha_pago.desc()')
+    devoluciones_credito = db.relationship('CreditReturn', backref='venta', lazy=True, cascade="all, delete-orphan", order_by='CreditReturn.fecha_devolucion.desc()')
 
 
     def __init__(self, **kwargs):
@@ -268,6 +269,29 @@ class CreditPayment(db.Model):
 
     def __init__(self, **kwargs):
         super(CreditPayment, self).__init__(**kwargs)
+
+
+class CreditReturn(db.Model):
+    """Historial de devoluciones parciales/totales en ventas a crédito."""
+    __tablename__ = 'credit_returns'
+
+    id = db.Column(db.Integer, primary_key=True)
+    sale_id = db.Column(db.Integer, db.ForeignKey('sales.id'), nullable=False, index=True)
+    cliente_id = db.Column(db.Integer, db.ForeignKey('clientes.id'), nullable=False, index=True)
+    product_id = db.Column(db.Integer, db.ForeignKey('products.id'), nullable=True)
+    socio_id = db.Column(db.Integer, db.ForeignKey('socios.id'), nullable=True)
+    nombre_producto = db.Column(db.String(200), nullable=False)
+    cantidad_devuelta = db.Column(db.Integer, nullable=False)
+    precio_unitario = db.Column(db.Numeric(10, 2), nullable=False)
+    monto_descontado = db.Column(db.Numeric(10, 2), nullable=False)
+    fecha_devolucion = db.Column(db.DateTime, default=obtener_hora_bogota, index=True)
+    usuario_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+
+    socio = db.relationship('Socio', lazy=True)
+    usuario = db.relationship('User', lazy=True)
+
+    def __init__(self, **kwargs):
+        super(CreditReturn, self).__init__(**kwargs)
 
 class SaleDetail(db.Model):
     __tablename__ = 'sale_details'
