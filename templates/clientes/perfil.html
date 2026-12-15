@@ -142,6 +142,9 @@
                 <i class="fa-solid fa-receipt me-1"></i> Ticket
             </a>
             {% if v.es_credito and v.saldo_pendiente > 0 %}
+            <button type="button" class="btn btn-sm btn-outline-dark fw-semibold px-3" data-bs-toggle="modal" data-bs-target="#modalDevolver{{ v.id }}">
+                <i class="fa-solid fa-rotate-left me-1"></i> Devolver
+            </button>
             <button type="button" class="btn btn-sm fw-semibold px-3" style="background-color: var(--btq-charcoal); color: var(--btq-ivory);" data-bs-toggle="modal" data-bs-target="#modalAbonar{{ v.id }}">
                 <i class="fa-solid fa-hand-holding-dollar me-1" style="color: var(--btq-gold);"></i> Registrar Abono
             </button>
@@ -203,6 +206,63 @@
 </div>
 
 {% if v.es_credito and v.saldo_pendiente > 0 %}
+<!-- Modal Devolver Unidades al Inventario -->
+<div class="modal fade" id="modalDevolver{{ v.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content btq-card border-0 shadow-lg">
+            <form method="POST" action="{{ url_for('clientes_bp.devolver_unidades', id=cliente.id, sale_id=v.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header border-bottom">
+                    <h5 class="btq-serif fw-bold mb-0">Devolver Unidades · Factura #{{ v.id }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="alert alert-light border small mb-3">
+                        <i class="fa-solid fa-circle-info me-1 text-warning"></i>
+                        Las unidades devueltas regresan automáticamente al inventario del socio dueño y su valor se descuenta del saldo pendiente (<strong>${{ (v.saldo_pendiente)|cop }}</strong>).
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                                <tr class="text-muted small">
+                                    <th>Fragancia</th>
+                                    <th>Dueño</th>
+                                    <th class="text-center">Llevó</th>
+                                    <th class="text-end">Precio Unit.</th>
+                                    <th class="text-center" style="width: 130px;">Devolver</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for d in v.detalles %}
+                                <tr>
+                                    <td class="fw-semibold">{{ d.nombre_manual if d.nombre_manual else d.producto.nombre }}</td>
+                                    <td>
+                                        {% if d.socio %}
+                                        <span class="badge badge-socio-{{ d.socio.color_badge }} rounded-2 px-2 py-1" style="font-size: 0.7rem;">{{ d.socio.nombre }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center fw-bold">{{ d.cantidad_vendida }}</td>
+                                    <td class="text-end">${{ (d.precio_venta_final)|cop }}</td>
+                                    <td class="text-center">
+                                        <input type="number" name="devolver_{{ d.id }}" class="form-control form-control-sm text-center fw-bold" min="0" max="{{ d.cantidad_vendida }}" value="0">
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn fw-semibold px-4" style="background-color: var(--btq-charcoal); color: var(--btq-ivory);">
+                        <i class="fa-solid fa-rotate-left me-1" style="color: var(--btq-gold);"></i> Confirmar Devolución
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <!-- Modal Registrar Abono -->
 <div class="modal fade" id="modalAbonar{{ v.id }}" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">

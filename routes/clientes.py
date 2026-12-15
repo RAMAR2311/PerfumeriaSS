@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
 from flask_login import login_required, current_user
 from decimal import Decimal
-from models import db, Cliente, Maneo, Product, ProductVariant, Sale, CreditPayment, obtener_hora_bogota
+from models import db, Cliente, Maneo, Product, ProductVariant, Sale, SaleDetail, StockAdjustment, CreditPayment, obtener_hora_bogota
 
 clientes_bp = Blueprint('clientes_bp', __name__)
 
@@ -265,6 +265,110 @@ def registrar_abono(id, sale_id):
         flash(f'Error al registrar el abono: {str(e)}', 'danger')
 
     return redirect(url_for('clientes_bp.perfil', id=cliente.id))
+
+@clientes_bp.route('/<int:id>/devolver/<int:sale_id>', methods=['POST'])
+@login_required
+def devolver_unidades(id, sale_id):
+    """Devuelve unidades de una factura a crédito al inventario de su socio y las descuenta de la deuda."""
+    cliente = Cliente.query.get_or_404(id)
+    venta = Sale.query.filter_by(id=sale_id, cliente_id=cliente.id).first_or_404()
+
+    if not venta.es_credito or float(venta.saldo_pendiente or 0) <= 0:
+        flash('Esta factura no tiene saldo pendiente para descontar devoluciones.', 'warning')
+        return redirect(url_for('clientes_bp.perfil', id=cliente.id))
+
+    devoluciones = []
+    total_descuento = Decimal('0.00')
+    total_unidades_dev = 0
+
+    for d in list(venta.detalles):
+        try:
+            cant_dev = int(request.form.get(f'devolver_{d.id}', 0) or 0)
+        except (ValueError, TypeError):
+            cant_dev = 0
+        if cant_dev < 0:
+            cant_dev = 0
+        if cant_dev > d.cantidad_vendida:
+            flash(f'No puedes devolver más unidades de las facturadas ({d.cantidad_vendida}).', 'danger')
+            return redirect(url_for('clientes_bp.perfil', id=cliente.id))
+        if cant_dev > 0:
+            devoluciones.append((d, cant_dev))
+            total_descuento += Decimal(str(d.precio_venta_final or 0)) * cant_dev
+            total_unidades_dev += cant_dev
+
+    if not devoluciones:
+        flash('Debes indicar al menos 1 unidad para devolver.', 'warning')
+        return redirect(url_for('clientes_bp.perfil', id=cliente.id))
+
+    saldo_actual = Decimal(str(venta.saldo_pendiente or 0))
+    if total_descuento > saldo_actual:
+        flash(
+            f'El valor a descontar (${total_descuento:,.0f}) supera el saldo pendiente actual (${saldo_actual:,.0f}).',
+            'danger'
+        )
+        return redirect(url_for('clientes_bp.perfil', id=cliente.id))
+
+    try:
+        for d, cant_dev in devoluciones:
+            if d.variant_id:
+                variante = db.session.get(ProductVariant, d.variant_id)
+                if variante:
+                    ant = variante.cantidad_stock or 0
+                    variante.cantidad_stock = ant + cant_dev
+                    if d.product_id:
+                        db.session.add(StockAdjustment(
+                            product_id=d.product_id,
+                            admin_id=current_user.id,
+                            tipo_movimiento=f"Devolución Cartera #{venta.id}",
+                            stock_anterior=ant,
+                            stock_nuevo=variante.cantidad_stock
+                        ))
+            elif d.product_id:
+                producto = db.session.get(Product, d.product_id)
+                if producto:
+                    ant = producto.cantidad_stock or 0
+                    producto.cantidad_stock = ant + cant_dev
+                    db.session.add(StockAdjustment(
+                        product_id=producto.id,
+                        admin_id=current_user.id,
+                        tipo_movimiento=f"Devolución Cartera #{venta.id}",
+                        stock_anterior=ant,
+                        stock_nuevo=producto.cantidad_stock
+                    ))
+
+            d.cantidad_vendida -= cant_dev
+            if d.cantidad_vendida <= 0:
+                db.session.delete(d)
+            else:
+                util_total = (Decimal(str(d.precio_venta_final or 0)) - Decimal(str(d.costo_unitario or 0))) * d.cantidad_vendida
+                if d.es_venta_cruzada:
+                    mitad = (util_total / Decimal('2')).quantize(Decimal('0.01'))
+                    d.utilidad_dueno = mitad
+                    d.utilidad_vendedor = util_total - mitad
+                else:
+                    d.utilidad_dueno = util_total
+                    d.utilidad_vendedor = Decimal('0.00')
+
+        venta.monto_total = max(Decimal('0.00'), Decimal(str(venta.monto_total or 0)) - total_descuento)
+        venta.saldo_pendiente = max(Decimal('0.00'), venta.monto_total - Decimal(str(venta.monto_abonado or 0)))
+        if venta.saldo_pendiente <= 0:
+            venta.estado_pago = 'pagado'
+        elif float(venta.monto_abonado or 0) > 0:
+            venta.estado_pago = 'abono_parcial'
+        else:
+            venta.estado_pago = 'pendiente'
+
+        db.session.commit()
+        flash(
+            f'Devolución registrada: {total_unidades_dev} ud(s) retornaron al inventario y se descontaron ${total_descuento:,.0f} de la factura #{venta.id}.',
+            'success'
+        )
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error al procesar la devolución: {str(e)}', 'danger')
+
+    return redirect(url_for('clientes_bp.perfil', id=cliente.id))
+
 
 @clientes_bp.route('/<int:id>/estado_cuenta', methods=['GET'])
 @login_required
