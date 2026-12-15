@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
 from flask_login import login_required, current_user
 from decimal import Decimal
-from models import db, Cliente, Maneo, Product, ProductVariant, Sale, SaleDetail, StockAdjustment, CreditPayment, CreditReturn, obtener_hora_bogota
+from models import db, Cliente, Maneo, Product, ProductVariant, Sale, SaleDetail, SalePayment, StockAdjustment, CreditPayment, CreditReturn, obtener_hora_bogota
 
 clientes_bp = Blueprint('clientes_bp', __name__)
 
@@ -265,6 +265,104 @@ def registrar_abono(id, sale_id):
         flash(f'Error al registrar el abono: {str(e)}', 'danger')
 
     return redirect(url_for('clientes_bp.perfil', id=cliente.id))
+
+def _recalcular_saldo_venta(venta):
+    """Recalcula monto_abonado, saldo_pendiente y estado_pago a partir de los CreditPayment actuales."""
+    total_abonado = sum((Decimal(str(ab.monto or 0)) for ab in CreditPayment.query.filter_by(sale_id=venta.id).all()), Decimal('0.00'))
+    total_venta = Decimal(str(venta.monto_total or 0))
+    venta.monto_abonado = total_abonado
+    venta.saldo_pendiente = max(Decimal('0.00'), total_venta - total_abonado)
+    if venta.saldo_pendiente <= 0:
+        venta.estado_pago = 'pagado'
+    elif total_abonado > 0:
+        venta.estado_pago = 'abono_parcial'
+    else:
+        venta.estado_pago = 'pendiente'
+
+
+@clientes_bp.route('/<int:id>/abono/<int:abono_id>/editar', methods=['POST'])
+@login_required
+def editar_abono(id, abono_id):
+    cliente = Cliente.query.get_or_404(id)
+    abono = CreditPayment.query.filter_by(id=abono_id, cliente_id=cliente.id).first_or_404()
+    venta = Sale.query.get_or_404(abono.sale_id)
+
+    try:
+        raw_monto = (request.form.get('monto') or '0').replace('.', '').replace(',', '').replace('$', '').strip()
+        nuevo_monto = Decimal(raw_monto or '0')
+    except Exception:
+        nuevo_monto = Decimal('0')
+
+    if nuevo_monto <= 0:
+        flash('El monto del abono debe ser mayor a $0.', 'warning')
+        return redirect(url_for('clientes_bp.perfil', id=cliente.id))
+
+    otros_abonos = sum(
+        (Decimal(str(a.monto or 0)) for a in CreditPayment.query.filter(CreditPayment.sale_id == venta.id, CreditPayment.id != abono.id).all()),
+        Decimal('0.00')
+    )
+    total_venta = Decimal(str(venta.monto_total or 0))
+    if otros_abonos + nuevo_monto > total_venta:
+        max_permitido = max(Decimal('0.00'), total_venta - otros_abonos)
+        flash(f'El abono (${nuevo_monto:,.0f}) supera el saldo permitido (${max_permitido:,.0f}).', 'danger')
+        return redirect(url_for('clientes_bp.perfil', id=cliente.id))
+
+    nuevo_metodo = (request.form.get('metodo_pago') or 'efectivo').strip().lower()
+    nueva_obs = (request.form.get('observacion') or '').strip() or abono.observacion
+
+    try:
+        monto_anterior = Decimal(str(abono.monto or 0))
+        metodo_anterior = (abono.metodo_pago or '').strip().lower()
+
+        if abono.observacion == 'Abono inicial en POS':
+            sp = SalePayment.query.filter_by(sale_id=venta.id, metodo_pago=metodo_anterior, monto=monto_anterior).first()
+            if sp:
+                sp.monto = nuevo_monto
+                sp.metodo_pago = nuevo_metodo
+
+        abono.monto = nuevo_monto
+        abono.metodo_pago = nuevo_metodo
+        abono.observacion = nueva_obs
+
+        _recalcular_saldo_venta(venta)
+        db.session.commit()
+        flash(f'Abono actualizado a ${nuevo_monto:,.0f} ({nuevo_metodo.capitalize()}).', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error al editar el abono: {str(e)}', 'danger')
+
+    return redirect(url_for('clientes_bp.perfil', id=cliente.id))
+
+
+@clientes_bp.route('/<int:id>/abono/<int:abono_id>/eliminar', methods=['POST'])
+@login_required
+def eliminar_abono(id, abono_id):
+    cliente = Cliente.query.get_or_404(id)
+    abono = CreditPayment.query.filter_by(id=abono_id, cliente_id=cliente.id).first_or_404()
+    venta = Sale.query.get_or_404(abono.sale_id)
+
+    try:
+        monto_elim = Decimal(str(abono.monto or 0))
+        if abono.observacion == 'Abono inicial en POS':
+            sp = SalePayment.query.filter_by(
+                sale_id=venta.id,
+                metodo_pago=(abono.metodo_pago or '').strip().lower(),
+                monto=monto_elim
+            ).first()
+            if sp:
+                db.session.delete(sp)
+
+        db.session.delete(abono)
+        db.session.flush()
+        _recalcular_saldo_venta(venta)
+        db.session.commit()
+        flash(f'Abono de ${monto_elim:,.0f} eliminado. Saldo actualizado a ${venta.saldo_pendiente:,.0f}.', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error al eliminar el abono: {str(e)}', 'danger')
+
+    return redirect(url_for('clientes_bp.perfil', id=cliente.id))
+
 
 @clientes_bp.route('/<int:id>/devolver/<int:sale_id>', methods=['POST'])
 @login_required

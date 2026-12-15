@@ -203,11 +203,60 @@
                     <span class="text-capitalize">{{ ab.metodo_pago }}</span>
                     {% if ab.observacion %}<span class="text-muted">({{ ab.observacion }})</span>{% endif %}
                 </span>
-                <strong style="color: var(--btq-emerald);">+${{ (ab.monto)|cop }}</strong>
+                <div class="d-flex align-items-center gap-2">
+                    <strong style="color: var(--btq-emerald);">+${{ (ab.monto)|cop }}</strong>
+                    <button type="button" class="btn btn-sm btn-link text-dark p-0" data-bs-toggle="modal" data-bs-target="#modalEditarAbono{{ ab.id }}" title="Editar abono">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                    </button>
+                    <form method="POST" action="{{ url_for('clientes_bp.eliminar_abono', id=cliente.id, abono_id=ab.id) }}" class="d-inline m-0 p-0" onsubmit="return confirm('¿Eliminar este abono de ${{ (ab.monto)|cop }}? El monto volverá al saldo pendiente.');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-link text-danger p-0" title="Eliminar abono">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </form>
+                </div>
             </div>
             {% endfor %}
         </div>
     </div>
+    {% for ab in v.abonos_credito %}
+    <div class="modal fade" id="modalEditarAbono{{ ab.id }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content btq-card border-0 shadow-lg">
+                <form method="POST" action="{{ url_for('clientes_bp.editar_abono', id=cliente.id, abono_id=ab.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="modal-header border-bottom">
+                        <h5 class="btq-serif fw-bold mb-0">Editar Abono · Factura #{{ v.id }}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <div class="mb-3">
+                            <label class="form-label btq-eyebrow">Monto del Abono ($) <span class="text-danger">*</span></label>
+                            <input type="text" inputmode="numeric" name="monto" class="form-control fw-bold cop-input" value="{{ "%.0f"|format(ab.monto|float) }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label btq-eyebrow">Método de Pago</label>
+                            {% set ab_mp = (ab.metodo_pago or 'efectivo')|lower %}
+                            <select name="metodo_pago" class="form-select">
+                                <option value="efectivo" {% if ab_mp == 'efectivo' %}selected{% endif %}>Efectivo</option>
+                                <option value="nequi" {% if ab_mp == 'nequi' %}selected{% endif %}>Nequi</option>
+                                <option value="tarjeta" {% if ab_mp in ['tarjeta', 'bolt', 'bold', 'datafono'] %}selected{% endif %}>Tarjeta</option>
+                            </select>
+                        </div>
+                        <div class="mb-0">
+                            <label class="form-label btq-eyebrow">Observación</label>
+                            <input type="text" name="observacion" class="form-control" value="{{ ab.observacion or '' }}" placeholder="Ej: Abono quincena">
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top">
+                        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn fw-semibold px-4" style="background-color: var(--btq-charcoal); color: var(--btq-ivory);">Guardar Cambios</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
     {% endif %}
 
     <!-- Historial de Devoluciones de esta Factura -->
