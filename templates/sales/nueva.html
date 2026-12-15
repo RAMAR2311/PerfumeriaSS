@@ -1483,7 +1483,7 @@
                 return;
             }
 
-            const pisoPermitido = Math.max(Number(item.precio_costo || 0), Number(item.precio_minimo || 0) - 30000);
+            const pisoPermitido = Math.max(Number(item.precio_costo || 0), Number(item.precio_minimo || 0) - 100000);
             item.precio_limite = pisoPermitido;
 
             if (item.es_obsequio || item.es_manual) {
@@ -1492,7 +1492,7 @@
                 if (item.aprobado && item.precio_aprobado !== undefined && nuevoPrecio >= item.precio_aprobado) {
                     item.precio_final = nuevoPrecio;
                 } else {
-                    posToast(`No se puede vender por debajo de ${formatoCOP(pisoPermitido)} (máx. -$30.000 sobre mínimo / nunca menor al costo).`, 'danger');
+                    posToast(`No se puede vender por debajo de ${formatoCOP(pisoPermitido)} (máx. -$100.000 sobre mínimo / nunca menor al costo).`, 'danger');
                     if (!IS_ADMIN) {
                         abrirModalAprobacion(index, item, nuevoPrecio);
                         return;
@@ -1603,13 +1603,13 @@
                 ? `<span class="badge rounded-pill px-2" style="${socioColorStyle} font-size: 0.68rem;">${item.socio_nombre}</span>`
                 : '';
 
-            const pisoPermitido = Math.max(Number(item.precio_costo || 0), Number(item.precio_minimo || 0) - 30000);
+            const pisoPermitido = Math.max(Number(item.precio_costo || 0), Number(item.precio_minimo || 0) - 100000);
             let descuentoBadge = '';
             if (!item.es_manual && !item.es_obsequio && item.precio_minimo > 0) {
                 if (item.precio_final < pisoPermitido && !item.aprobado) {
                     descuentoBadge = `<span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 rounded-pill px-2 py-1" style="font-size: 0.68rem;">Bloqueado: mín. ${formatoCOP(pisoPermitido)}</span>`;
                 } else if (item.precio_final < item.precio_minimo - 20000) {
-                    descuentoBadge = `<span class="badge bg-warning text-dark rounded-pill px-2 py-1" style="font-size: 0.68rem;">Tope máximo de descuento (-$30.000)</span>`;
+                    descuentoBadge = `<span class="badge bg-warning text-dark rounded-pill px-2 py-1" style="font-size: 0.68rem;">Tope máximo de descuento (-$100.000)</span>`;
                 } else if (item.precio_final < item.precio_minimo) {
                     descuentoBadge = `<span class="badge bg-warning bg-opacity-25 text-dark rounded-pill px-2 py-1" style="font-size: 0.68rem;">Descuento aplicado dentro del margen</span>`;
                 }
@@ -1728,13 +1728,13 @@
             return;
         }
 
-        // Validación estricta de piso permitido (-$30.000 sobre mínimo / nunca menor al costo)
+        // Validación estricta de piso permitido (-$100.000 sobre mínimo / nunca menor al costo)
         for (let i = 0; i < carrito.length; i++) {
             const it = carrito[i];
-            const pisoIt = Math.max(Number(it.precio_costo || 0), Number(it.precio_minimo || 0) - 30000);
+            const pisoIt = Math.max(Number(it.precio_costo || 0), Number(it.precio_minimo || 0) - 100000);
             if (!it.es_obsequio && !it.es_manual && it.precio_final < pisoIt) {
                 if (!it.aprobado || (it.precio_aprobado !== undefined && it.precio_final < it.precio_aprobado)) {
-                    posToast(`No se puede vender "${it.nombre}" por debajo de ${formatoCOP(pisoIt)} (límite máximo de descuento -$30.000 sobre precio mínimo / nunca menor al costo).`, 'danger');
+                    posToast(`No se puede vender "${it.nombre}" por debajo de ${formatoCOP(pisoIt)} (límite máximo de descuento -$100.000 sobre precio mínimo / nunca menor al costo).`, 'danger');
                     if (!IS_ADMIN) {
                         abrirModalAprobacion(i, it, it.precio_final);
                     }

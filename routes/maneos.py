@@ -90,13 +90,13 @@ def prestar():
     # Precio Maneo (por defecto precio_minimo) y blindaje de piso permitido
     costo_u = float(variante.precio_costo if (variante and variante.precio_costo is not None) else (producto.precio_costo or 0))
     minimo_u = float(variante.precio_minimo if (variante and variante.precio_minimo is not None) else (producto.precio_minimo or 0))
-    piso_permitido = max(costo_u, minimo_u - 30000.0)
+    piso_permitido = max(costo_u, minimo_u - 100000.0)
 
     valor_fijo_raw = request.form.get('valor_fijo', '').strip()
     valor_fijo_val = float(valor_fijo_raw) if valor_fijo_raw else minimo_u
     if valor_fijo_val < piso_permitido:
         db.session.rollback()
-        flash(f"No se puede registrar el maneo por debajo de ${piso_permitido:,.0f} (límite máximo de descuento -$30.000 sobre precio mínimo / nunca menor al costo).", "danger")
+        flash(f"No se puede registrar el maneo por debajo de ${piso_permitido:,.0f} (límite máximo de descuento -$100.000 sobre precio mínimo / nunca menor al costo).", "danger")
         return redirect(url_for('maneos_bp.index'))
 
     # 1. Crear el Maneo
@@ -131,11 +131,11 @@ def facturar(id):
     # Opciones de facturación (por defecto valor_fijo / precio_minimo)
     costo_u = float(maneo.variante.precio_costo if (maneo.variant_id and maneo.variante and maneo.variante.precio_costo is not None) else (maneo.producto.precio_costo or 0))
     minimo_u = float(maneo.variante.precio_minimo if (maneo.variant_id and maneo.variante and maneo.variante.precio_minimo is not None) else (maneo.producto.precio_minimo or 0))
-    piso_permitido = max(costo_u, minimo_u - 30000.0)
+    piso_permitido = max(costo_u, minimo_u - 100000.0)
     default_precio = float(maneo.valor_fijo) if maneo.valor_fijo is not None else minimo_u
     precio_unidad = float(request.form.get('precio_unidad') or default_precio)
     if precio_unidad < piso_permitido:
-        flash(f"No se puede facturar por debajo de ${piso_permitido:,.0f} (límite máximo de descuento -$30.000 sobre precio mínimo / nunca menor al costo).", "danger")
+        flash(f"No se puede facturar por debajo de ${piso_permitido:,.0f} (límite máximo de descuento -$100.000 sobre precio mínimo / nunca menor al costo).", "danger")
         return redirect(url_for('maneos_bp.index'))
 
     metodo_pago = request.form.get('metodo_pago', 'efectivo')

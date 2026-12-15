@@ -235,7 +235,7 @@ def procesar_venta():
                     if (variant_id and variante.precio_minimo is not None)
                     else Decimal(str(producto.precio_minimo or '0.00'))
                 )
-                piso_permitido = max(costo_item, minimo_item - Decimal('30000'))
+                piso_permitido = max(costo_item, minimo_item - Decimal('100000'))
 
                 if not es_obsequio and precio_venta_final < piso_permitido:
                     # Solo se permite por debajo del piso si existe una aprobación remota autorizada
@@ -256,7 +256,7 @@ def procesar_venta():
                     else:
                         raise ValueError(
                             f"No se puede vender '{producto.nombre}' por debajo de ${piso_permitido:,.0f} "
-                            f"(límite máximo de descuento -$30.000 sobre precio mínimo / nunca menor al costo)."
+                            f"(límite máximo de descuento -$100.000 sobre precio mínimo / nunca menor al costo)."
                         )
 
                 item_sv_raw = item.get('socio_vendedor_id') if 'socio_vendedor_id' in item else socio_vendedor_global
@@ -470,7 +470,7 @@ def api_search_products():
                 v_costo = float(v.precio_costo) if v.precio_costo is not None else float(p.precio_costo or 0)
                 v_minimo = float(v.precio_minimo) if v.precio_minimo is not None else float(p.precio_minimo or 0)
                 v_sugerido = float(v.precio_sugerido) if v.precio_sugerido is not None else float(p.precio_sugerido or 0)
-                v_limite = max(v_costo, v_minimo - 30000.0)
+                v_limite = max(v_costo, v_minimo - 100000.0)
                 
                 variantes_data.append({
                     'id': v.id,
@@ -486,7 +486,7 @@ def api_search_products():
         p_costo = float(p.precio_costo or 0)
         p_minimo = float(p.precio_minimo or 0)
         p_sugerido = float(p.precio_sugerido or 0)
-        p_limite = max(p_costo, p_minimo - 30000.0)
+        p_limite = max(p_costo, p_minimo - 100000.0)
         
         results.append({
             'id': p.id,
@@ -538,7 +538,7 @@ def api_buscar_producto(sku):
         v_costo = float(v.precio_costo) if v.precio_costo is not None else float(producto.precio_costo or 0)
         v_minimo = float(v.precio_minimo) if v.precio_minimo is not None else float(producto.precio_minimo or 0)
         v_sugerido = float(v.precio_sugerido) if v.precio_sugerido is not None else float(producto.precio_sugerido or 0)
-        v_limite = max(v_costo, v_minimo - 30000.0)
+        v_limite = max(v_costo, v_minimo - 100000.0)
         variantes_data.append({
             'id': v.id,
             'nombre': v.nombre_variante,
@@ -561,8 +561,8 @@ def api_buscar_producto(sku):
         'cantidad_stock': producto.total_stock,
         'precio_costo': float(producto.precio_costo or 0),
         'precio_minimo': float(producto.precio_minimo or 0),
-        'precio_limite': max(float(producto.precio_costo or 0), float(producto.precio_minimo or 0) - 30000.0),
-        'piso_permitido': max(float(producto.precio_costo or 0), float(producto.precio_minimo or 0) - 30000.0),
+        'precio_limite': max(float(producto.precio_costo or 0), float(producto.precio_minimo or 0) - 100000.0),
+        'piso_permitido': max(float(producto.precio_costo or 0), float(producto.precio_minimo or 0) - 100000.0),
         'precio_sugerido': float(producto.precio_sugerido or 0),
         'variantes': variantes_data,
         'auto_select_variant': None

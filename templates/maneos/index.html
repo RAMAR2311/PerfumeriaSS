@@ -97,8 +97,8 @@
                                                     </p>
                                                     <div class="mb-3">
                                                         <label class="form-label fw-bold small text-muted">Precio Unitario de Venta ($)</label>
-                                                        <input type="number" step="1" min="{{ [maneo.producto.precio_costo|float, (maneo.producto.precio_minimo|float) - 30000]|max|int }}" class="form-control" name="precio_unidad" value="{{ "%.0f"|format(maneo.valor_fijo) if maneo.valor_fijo is not none else "%.0f"|format((maneo.variante.precio_minimo if maneo.variante and maneo.variante.precio_minimo is not none else maneo.producto.precio_minimo)|float) }}" required>
-                                                        <small class="text-muted d-block mt-1">Precio Maneo: ${{ "{:,.0f}".format(maneo.producto.precio_minimo) }} · Piso máx. (-$30k / Costo): ${{ "{:,.0f}".format([maneo.producto.precio_costo|float, (maneo.producto.precio_minimo|float) - 30000]|max) }}</small>
+                                                        <input type="number" step="1" min="{{ [maneo.producto.precio_costo|float, (maneo.producto.precio_minimo|float) - 100000]|max|int }}" class="form-control" name="precio_unidad" value="{{ "%.0f"|format(maneo.valor_fijo) if maneo.valor_fijo is not none else "%.0f"|format((maneo.variante.precio_minimo if maneo.variante and maneo.variante.precio_minimo is not none else maneo.producto.precio_minimo)|float) }}" required>
+                                                        <small class="text-muted d-block mt-1">Precio Maneo: ${{ "{:,.0f}".format(maneo.producto.precio_minimo) }} · Piso máx. (-$100k / Costo): ${{ "{:,.0f}".format([maneo.producto.precio_costo|float, (maneo.producto.precio_minimo|float) - 100000]|max) }}</small>
                                                     </div>
                                                     <div class="mb-3">
                                                         <label class="form-label fw-bold small text-muted">Método de Pago</label>
@@ -306,7 +306,7 @@
                             if (vfEl) {
                                 const minP = Math.round(p.precio_minimo || 0);
                                 const costoP = Math.round(p.precio_costo || 0);
-                                const pisoP = Math.max(costoP, minP - 30000);
+                                const pisoP = Math.max(costoP, minP - 100000);
                                 vfEl.value = minP;
                                 vfEl.min = pisoP;
                                 if (hintEl) hintEl.textContent = `Mínimo/Maneo: $${minP.toLocaleString('es-CO')} · Piso: $${pisoP.toLocaleString('es-CO')}`;
@@ -354,7 +354,7 @@
                 if (vfEl && !vfEl.value) {
                     const minP = Math.round(data.precio_minimo || 0);
                     const costoP = Math.round(data.precio_costo || 0);
-                    const pisoP = Math.max(costoP, minP - 30000);
+                    const pisoP = Math.max(costoP, minP - 100000);
                     vfEl.value = minP;
                     vfEl.min = pisoP;
                     if (hintEl) hintEl.textContent = `Mínimo/Maneo: $${minP.toLocaleString('es-CO')} · Piso: $${pisoP.toLocaleString('es-CO')}`;
