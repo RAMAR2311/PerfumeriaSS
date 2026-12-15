@@ -937,6 +937,33 @@ def catalogo():
         total_sin_foto=total_sin_foto
     )
 
+@sales_bp.route('/catalogo/pdf', methods=['GET'])
+@login_required
+def catalogo_pdf():
+    """Vista y descarga PDF de productos seleccionados desde el catálogo."""
+    ids_raw = request.args.get('ids', '').strip()
+    ids = [int(x) for x in ids_raw.split(',') if x.strip().isdigit()]
+    if not ids:
+        flash('Selecciona al menos un producto para generar el catálogo PDF.', 'warning')
+        return redirect(url_for('sales_bp.catalogo'))
+
+    productos = Product.query.filter(
+        Product.id.in_(ids),
+        Product.activo.is_(True)
+    ).order_by(Product.nombre.asc()).all()
+
+    if not productos:
+        flash('No se encontraron productos válidos para el PDF.', 'warning')
+        return redirect(url_for('sales_bp.catalogo'))
+
+    return render_template(
+        'sales/catalogo_pdf.html',
+        productos=productos,
+        fecha_actual=obtener_hora_bogota().strftime('%d/%m/%Y'),
+        auto_download=(request.args.get('auto') == '1')
+    )
+
+
 @sales_bp.route('/catalogo/cambiar_foto/<int:id>', methods=['POST'])
 @login_required
 def cambiar_foto_catalogo(id):

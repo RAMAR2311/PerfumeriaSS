@@ -47,6 +47,11 @@
                 <i class="fa-solid fa-xmark me-1"></i> Limpiar Búsqueda
             </a>
         {% endif %}
+        <div class="ms-auto d-flex gap-2 align-items-center">
+            <button type="button" class="btn btn-sm btn-outline-dark rounded-pill px-3 fw-bold" onclick="toggleSeleccionarTodosCatalogo()">
+                <i class="fa-regular fa-square-check me-1"></i> Seleccionar Todos
+            </button>
+        </div>
     </div>
 </div>
 
@@ -72,6 +77,11 @@
     <div class="col">
         <div class="card h-100 border-0 shadow-sm {% if p.total_stock <= 0 %}opacity-50{% endif %}" style="border-radius: 12px; overflow: hidden;">
             <div class="position-relative bg-light border-bottom border-light" style="height: 220px;">
+                <!-- Checkbox de selección para PDF -->
+                <label class="position-absolute top-0 start-0 m-2 d-flex align-items-center gap-1 px-2 py-1 rounded-pill shadow-sm border bg-white" style="z-index: 6; cursor: pointer; font-size: 0.75rem; font-weight: 700;">
+                    <input type="checkbox" class="form-check-input m-0 cat-select-check" value="{{ p.id }}" onchange="actualizarBarraPDF()" style="cursor: pointer;">
+                    <span>PDF</span>
+                </label>
                 {% if p.imagen %}
                     <img src="{{ url_for('static', filename='uploads/' ~ p.imagen) }}" class="card-img-top w-100 h-100" alt="{{ p.nombre }}" style="object-fit: contain; padding: 1.25rem;">
                     
@@ -261,5 +271,49 @@ function previewSelectedImage(input) {
         reader.readAsDataURL(input.files[0]);
     }
 }
+
+function getSelectedCatalogIds() {
+    return Array.from(document.querySelectorAll('.cat-select-check:checked')).map(cb => cb.value);
+}
+
+function actualizarBarraPDF() {
+    const ids = getSelectedCatalogIds();
+    const bar = document.getElementById('floatingPdfBar');
+    const countEl = document.getElementById('pdfSelectedCount');
+    if (countEl) countEl.textContent = ids.length;
+    if (bar) bar.style.display = ids.length > 0 ? 'flex' : 'none';
+}
+
+function toggleSeleccionarTodosCatalogo() {
+    const checks = Array.from(document.querySelectorAll('.cat-select-check'));
+    const allChecked = checks.length > 0 && checks.every(cb => cb.checked);
+    checks.forEach(cb => cb.checked = !allChecked);
+    actualizarBarraPDF();
+}
+
+function limpiarSeleccionCatalogo() {
+    document.querySelectorAll('.cat-select-check').forEach(cb => cb.checked = false);
+    actualizarBarraPDF();
+}
+
+function descargarCatalogoPDF() {
+    const ids = getSelectedCatalogIds();
+    if (!ids.length) return;
+    window.open(`/sales/catalogo/pdf?ids=${ids.join(',')}&auto=1`, '_blank');
+}
 </script>
+
+<!-- Barra flotante inferior para descargar PDF -->
+<div id="floatingPdfBar" class="position-fixed bottom-0 start-50 translate-middle-x mb-3 px-4 py-3 rounded-pill shadow-lg align-items-center gap-3" style="display: none; z-index: 1060; background: #18181B; color: #F8F7F4; border: 1px solid #B69354;">
+    <span class="small fw-bold">
+        <i class="fa-solid fa-check-double text-warning me-1"></i>
+        <span id="pdfSelectedCount">0</span> fragancia(s) seleccionadas
+    </span>
+    <button type="button" class="btn btn-sm fw-bold rounded-pill px-3" style="background: #B69354; color: #18181B;" onclick="descargarCatalogoPDF()">
+        <i class="fa-solid fa-file-pdf me-1"></i> Descargar PDF
+    </button>
+    <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-2" onclick="limpiarSeleccionCatalogo()" title="Limpiar selección">
+        <i class="fa-solid fa-xmark"></i>
+    </button>
+</div>
 {% endblock %}
