@@ -1916,6 +1916,18 @@
                 return;
             }
 
+            // Alerta automática si hay perfumes de ambos socios y sigue en "Directo al dueño"
+            const sociosEnCarritoVC = new Set(carrito.map(it => Number(it.socio_id)).filter(Boolean));
+            const svElVC = document.getElementById('vc_socio_vendedor_id');
+            if (sociosEnCarritoVC.size > 1 && svElVC && !svElVC.value && !window._mixtoSocioConfirmadoVC) {
+                const modalEl = document.getElementById('modalConfirmarMixtoVC');
+                if (modalEl && window.bootstrap) {
+                    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+                    return;
+                }
+            }
+            window._mixtoSocioConfirmadoVC = false;
+
             if (esCredito) {
                 clienteIdCredito = document.getElementById('vc_cliente_id')?.value;
                 if (!clienteIdCredito) {
@@ -2118,7 +2130,43 @@
             }
         }
     };
+    window.confirmarSocioVentaMixtaVC = function(socioId) {
+        const svEl = document.getElementById('vc_socio_vendedor_id');
+        if (svEl) svEl.value = socioId;
+        window._mixtoSocioConfirmadoVC = true;
+        const modalEl = document.getElementById('modalConfirmarMixtoVC');
+        if (modalEl && window.bootstrap) bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+        renderCart();
+        document.getElementById('btn_procesar_cobro')?.click();
+    };
 </script>
+
+<!-- Modal Confirmación Venta Mixta entre Socios (Caja Visual) -->
+<div class="modal fade" id="modalConfirmarMixtoVC" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+            <div class="modal-header border-0 bg-light">
+                <h5 class="modal-title fw-bold text-dark"><i class="fa-solid fa-people-arrows me-2 text-warning"></i>Confirmar Venta con Ambos Socios</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="text-dark mb-3">Esta factura incluye perfumes de <strong>Santiago</strong> y de <strong>Sebastián</strong>. ¿Quién concretó la venta?</p>
+                <div class="d-grid gap-2">
+                    <button type="button" class="btn btn-outline-dark fw-bold py-2 text-start px-3" onclick="confirmarSocioVentaMixtaVC('')">
+                        <i class="fa-solid fa-store me-2 text-warning"></i> Directo al dueño (Paula / Boutique)
+                        <div class="small fw-normal text-muted">Cada perfume va 100% a su dueño, sin reparto 50/50.</div>
+                    </button>
+                    {% for s in socios %}
+                    <button type="button" class="btn fw-bold py-2 text-start px-3 text-white" style="background-color: {{ '#6B2D38' if s.color_badge == 'purple' else '#1E3A5F' }};" onclick="confirmarSocioVentaMixtaVC('{{ s.id }}')">
+                        <i class="fa-solid fa-user-check me-2"></i> Concretó {{ s.nombre }}
+                        <div class="small fw-normal text-white-50">Los perfumes del otro socio se dividen 50/50 automáticamente.</div>
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
 <!-- Modal Nuevo Cliente Rápido (Caja Visual) -->
 <div class="modal fade" id="modalNuevoClienteVC" tabindex="-1" aria-hidden="true">

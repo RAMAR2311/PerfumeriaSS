@@ -150,6 +150,23 @@ def main():
         except Exception:
             db.session.rollback()
 
+        # 8. Auto-asignar socio_id a clientes sin socio que ya tengan compras según el dueño del perfume
+        try:
+            from models import Cliente
+            clientes_sin_socio = Cliente.query.filter(Cliente.socio_id.is_(None)).all()
+            for cli in clientes_sin_socio:
+                montos_por_socio = {}
+                for v in cli.ventas:
+                    for d in v.detalles:
+                        if d.socio_id:
+                            montos_por_socio[d.socio_id] = montos_por_socio.get(d.socio_id, 0.0) + (float(d.precio_venta_final or 0) * (d.cantidad_vendida or 0))
+                if montos_por_socio:
+                    cli.socio_id = max(montos_por_socio.items(), key=lambda x: x[1])[0]
+            db.session.commit()
+        except Exception as e:
+            db.session.rollback()
+            print(f"[Aviso asignación clientes] -> {e}")
+
         print("[OK] Base de datos actualizada y todas las columnas sincronizadas correctamente.")
 
 if __name__ == '__main__':

@@ -289,6 +289,14 @@ def procesar_venta():
 
         nueva_venta.monto_total = monto_total
 
+        # Auto-asociar socio al cliente si aún no tenía uno asignado según los perfumes comprados
+        if cliente_id:
+            cli_obj = db.session.get(Cliente, cliente_id)
+            if cli_obj and cli_obj.socio_id is None:
+                socios_en_venta = set(d.socio_id for d in nueva_venta.detalles if d.socio_id)
+                if len(socios_en_venta) == 1:
+                    cli_obj.socio_id = next(iter(socios_en_venta))
+
         if es_credito:
             abono_inicial = Decimal(str(abono_inicial_raw or '0.00'))
             if abono_inicial < 0:

@@ -76,6 +76,25 @@ def index():
     )
 
 
+@clientes_bp.route('/<int:id>/asignar_socio', methods=['POST'])
+@login_required
+def asignar_socio(id):
+    """Permite asignar o cambiar rápidamente el socio dueño del cliente desde el Directorio."""
+    cliente = Cliente.query.get_or_404(id)
+    socio_id = request.form.get('socio_id', type=int) or None
+    cliente.socio_id = socio_id
+    try:
+        db.session.commit()
+        socio_txt = cliente.socio.nombre if cliente.socio else 'Boutique / Compartido'
+        flash(f'Cliente "{cliente.nombre}" asignado a {socio_txt}.', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error al asignar socio: {str(e)}', 'danger')
+    q = request.form.get('q', '')
+    socio_filtro = request.form.get('socio_id_filtro', '')
+    return redirect(url_for('clientes_bp.directorio', q=q, socio_id=socio_filtro or None))
+
+
 @clientes_bp.route('/directorio', methods=['GET'])
 @login_required
 def directorio():

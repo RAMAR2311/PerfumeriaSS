@@ -172,14 +172,18 @@
                     <tr>
                         <td class="ps-4 py-3">
                             <div class="fw-bold text-dark">{{ c.nombre }}</div>
-                            <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
-                                {% if c.socio %}
-                                <span class="badge rounded-2 px-2 py-0" style="font-size: 0.68rem; background-color: {{ '#6B2D38' if c.socio.color_badge == 'purple' else '#1E3A5F' }}; color: #fff;">
-                                    {{ c.socio.nombre }}
-                                </span>
-                                {% else %}
-                                <span class="badge bg-light text-muted border rounded-2 px-2 py-0" style="font-size: 0.68rem;">Boutique</span>
-                                {% endif %}
+                            <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
+                                <form method="POST" action="{{ url_for('clientes_bp.asignar_socio', id=c.id) }}" class="d-inline m-0">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="q" value="{{ q }}">
+                                    <input type="hidden" name="socio_id_filtro" value="{{ socio_id_filtro or '' }}">
+                                    <select name="socio_id" onchange="this.form.submit()" class="form-select form-select-sm py-0 px-2 fw-semibold border-0" style="width: auto; font-size: 0.72rem; cursor: pointer; {% if c.socio %}background-color: {{ '#6B2D38' if c.socio.color_badge == 'purple' else '#1E3A5F' }}; color: #fff;{% else %}background-color: #E6E2D8; color: #18181B;{% endif %}">
+                                        <option value="" style="background:#fff; color:#18181B;">Boutique</option>
+                                        {% for s in socios %}
+                                        <option value="{{ s.id }}" style="background:#fff; color:#18181B;" {% if c.socio_id == s.id %}selected{% endif %}>{{ s.nombre }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </form>
                                 {% if c.email %}
                                 <small class="text-muted">{{ c.email }}</small>
                                 {% endif %}
