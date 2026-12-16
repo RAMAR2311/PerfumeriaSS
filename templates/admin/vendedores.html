@@ -15,17 +15,16 @@
         <p class="text-muted mb-0">Administra cuentas, roles, credenciales de acceso y permisos de los colaboradores.</p>
     </div>
     <div class="d-flex align-items-center gap-2">
-        <button type="button" class="btn btn-blue rounded-pill px-4 fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#modalNuevoPersonal">
-            <i class="fa-solid fa-user-plus me-1"></i> Nuevo Empleado
-        </button>
         <a href="/admin/dashboard" class="btn btn-outline-secondary rounded-pill px-4 fw-bold shadow-sm">
             <i class="fa-solid fa-arrow-left me-1"></i> Panel Principal
         </a>
     </div>
 </div>
 
-<!-- Tabla de Personal a Ancho Completo (Sin Desplazamiento Horizontal) -->
-<div class="card card-custom p-0 overflow-hidden border-0 shadow-sm mb-5">
+<!-- Layout 2 Columnas: Tabla Personal (8 cols) + Creación Lateral (4 cols) -->
+<div class="row g-4 align-items-start mb-5">
+    <div class="col-12 col-xl-8">
+        <div class="card card-custom p-0 overflow-hidden border-0 shadow-sm">
     <div class="bg-light px-4 py-3 border-bottom d-flex justify-content-between align-items-center">
         <h5 class="fw-bold text-brand-black m-0" style="font-size: 1.05rem;">
             <i class="fa-solid fa-address-card me-2 text-primary"></i>Plantilla de Personal Activo en Sistema
@@ -157,61 +156,56 @@
         </table>
     </div>
 </div>
+    </div>
 
-<!-- MODAL: ALTA DE NUEVO PERSONAL / USUARIO -->
-<div class="modal fade" id="modalNuevoPersonal" tabindex="-1" aria-labelledby="modalNuevoPersonalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-            <div class="modal-header text-white border-0 py-3" style="background: var(--brand-gradient);">
-                <div class="d-flex align-items-center gap-2">
-                    <i class="fa-solid fa-id-badge fs-5"></i>
-                    <h5 class="modal-title fw-bold m-0" id="modalNuevoPersonalLabel">Alta de Nuevo Personal / Usuario</h5>
-                </div>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+    <!-- Panel Lateral: Nuevo Empleado -->
+    <div class="col-12 col-xl-4">
+        <div class="card border-0 shadow-sm overflow-hidden" style="border-radius: 14px; border: 1px solid #E6E2D8 !important;">
+            <div class="px-4 py-3 text-white d-flex align-items-center gap-2" style="background: #18181B; border-bottom: 2px solid #B69354;">
+                <i class="fa-solid fa-user-plus" style="color: #E5C158;"></i>
+                <h5 class="fw-bold m-0 text-white" style="font-size: 1rem;">Nuevo Empleado</h5>
             </div>
             <form method="POST" action="{{ url_for('admin_bp.vendedores') }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-                <div class="modal-body p-4">
+                <div class="card-body p-4 bg-white">
                     <div class="mb-3">
-                        <label class="form-label text-brand-black fw-semibold small">Nombre Completo</label>
-                        <input type="text" name="nombre" class="form-control bg-light border-0 py-2 rounded-3" required placeholder="Ej. Ana Pérez">
+                        <label class="form-label text-brand-black fw-semibold small">Nombre Completo <span class="text-danger">*</span></label>
+                        <input type="text" name="nombre" class="form-control bg-light border-0 py-2 rounded-3" required placeholder="Ej. Camila Pérez">
                     </div>
-                    
+
                     <div class="mb-3">
-                        <label class="form-label text-brand-black fw-semibold small">Correo Empresarial (Login)</label>
+                        <label class="form-label text-brand-black fw-semibold small">Correo Empresarial (Login) <span class="text-danger">*</span></label>
                         <input type="email" name="email" class="form-control bg-light border-0 py-2 rounded-3" required placeholder="empleado@perfumeriass.com">
                     </div>
-                    
+
                     <div class="mb-3">
-                        <label class="form-label text-brand-black fw-semibold small">Celular / Móvil de Contacto</label>
+                        <label class="form-label text-brand-black fw-semibold small">Celular / Móvil <span class="text-muted fw-normal">(Opcional)</span></label>
                         <input type="text" name="telefono" class="form-control bg-light border-0 py-2 rounded-3" placeholder="Ej. 300 123 4567">
                     </div>
-                    
+
                     <div class="mb-3">
                         <label class="form-label text-brand-black fw-semibold small">Rol / Perfil en Sistema</label>
                         <select name="rol" class="form-select bg-light border-0 py-2 rounded-3" required>
                             <option value="vendedor" selected>🏪 Vendedor (Cajas/Tienda)</option>
-                            <option value="admin">🛡️ Administrador (Acceso Total al Sistema)</option>
+                            <option value="admin">🛡️ Administrador (Acceso Total)</option>
                         </select>
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label text-brand-black fw-semibold small">Sede / Punto de Venta</label>
-                        <select name="sede" class="form-select bg-light border-0 py-2 rounded-3" required>
+                        <select name="sede" class="form-select bg-light border-0 py-2 rounded-3 fw-semibold" required>
                             <option value="bogota" selected>📍 Bogotá (Principal)</option>
                             <option value="bucaramanga">📍 Bucaramanga</option>
                         </select>
                     </div>
 
-                    <div class="mb-2">
-                        <label class="form-label text-brand-black fw-semibold small">Contraseña (PIN)</label>
+                    <div class="mb-4">
+                        <label class="form-label text-brand-black fw-semibold small">Contraseña (PIN) <span class="text-danger">*</span></label>
                         <input type="password" name="password" class="form-control bg-light border-0 py-2 rounded-3" required placeholder="••••••••">
                     </div>
-                </div>
-                <div class="modal-footer border-0 pt-0 px-4 pb-4">
-                    <button type="button" class="btn btn-light rounded-pill px-4 fw-bold" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-blue rounded-pill px-4 fw-bold shadow-sm">
-                        <i class="fa-solid fa-user-plus me-1"></i> Registrar Empleado
+
+                    <button type="submit" class="btn w-100 py-2 rounded-3 fw-bold shadow-sm" style="background: #18181B; color: #F8F7F4; border: 1px solid #B69354;">
+                        <i class="fa-solid fa-user-plus me-1" style="color: #E5C158;"></i> Registrar Empleado
                     </button>
                 </div>
             </form>
