@@ -122,9 +122,20 @@
         </div>
     </div>
 
-    <!-- Buscador -->
+    <!-- Filtros por Socio y Buscador -->
     <div class="btq-card p-3 mb-4">
+        <div class="d-flex flex-wrap gap-2 mb-3 pb-2 border-bottom">
+            <a href="{{ url_for('clientes_bp.directorio', q=q) }}" class="btn btn-sm rounded-3 fw-semibold {% if not socio_id_filtro %}btn-dark{% else %}btn-outline-secondary{% endif %}">
+                Todos
+            </a>
+            {% for s in socios %}
+            <a href="{{ url_for('clientes_bp.directorio', q=q, socio_id=s.id) }}" class="btn btn-sm rounded-3 fw-semibold {% if socio_id_filtro != s.id %}btn-outline-secondary{% endif %}" style="{% if socio_id_filtro == s.id %}background-color: {{ '#6B2D38' if s.color_badge == 'purple' else '#1E3A5F' }}; color: #fff; border-color: transparent;{% endif %}">
+                {{ s.nombre }}
+            </a>
+            {% endfor %}
+        </div>
         <form method="GET" action="{{ url_for('clientes_bp.directorio') }}" class="row g-2 align-items-center">
+            {% if socio_id_filtro %}<input type="hidden" name="socio_id" value="{{ socio_id_filtro }}">{% endif %}
             <div class="col-12 col-md-9">
                 <div class="input-group">
                     <span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
@@ -134,7 +145,7 @@
             <div class="col-12 col-md-3 d-flex gap-2">
                 <button type="submit" class="btn btq-btn-primary w-100">Buscar</button>
                 {% if q %}
-                <a href="{{ url_for('clientes_bp.directorio') }}" class="btn btn-outline-secondary">Limpiar</a>
+                <a href="{{ url_for('clientes_bp.directorio', socio_id=socio_id_filtro) }}" class="btn btn-outline-secondary">Limpiar</a>
                 {% endif %}
             </div>
         </form>
@@ -161,9 +172,18 @@
                     <tr>
                         <td class="ps-4 py-3">
                             <div class="fw-bold text-dark">{{ c.nombre }}</div>
-                            {% if c.email %}
-                            <small class="text-muted">{{ c.email }}</small>
-                            {% endif %}
+                            <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
+                                {% if c.socio %}
+                                <span class="badge rounded-2 px-2 py-0" style="font-size: 0.68rem; background-color: {{ '#6B2D38' if c.socio.color_badge == 'purple' else '#1E3A5F' }}; color: #fff;">
+                                    {{ c.socio.nombre }}
+                                </span>
+                                {% else %}
+                                <span class="badge bg-light text-muted border rounded-2 px-2 py-0" style="font-size: 0.68rem;">Boutique</span>
+                                {% endif %}
+                                {% if c.email %}
+                                <small class="text-muted">{{ c.email }}</small>
+                                {% endif %}
+                            </div>
                         </td>
                         <td>
                             {% if c.telefono %}

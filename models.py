@@ -470,8 +470,11 @@ class Cliente(db.Model):
     zona = db.Column(db.String(100), nullable=True) # Zona geográfica: Centro, Norte, San José, etc.
     notas = db.Column(db.Text, nullable=True)
     creado_por_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True) # ID del vendedor/admin que lo creó
+    socio_id = db.Column(db.Integer, db.ForeignKey('socios.id'), nullable=True, index=True)
     activo = db.Column(db.Boolean, default=True, server_default='1', nullable=False)
     fecha_registro = db.Column(db.DateTime, default=obtener_hora_bogota)
+
+    socio = db.relationship('Socio', lazy=True)
 
     facturas = db.relationship('FacturaBodega', backref='cliente', lazy=True)
     abonos = db.relationship('AbonoBodega', backref='cliente', lazy=True)
@@ -512,6 +515,32 @@ class Cliente(db.Model):
     @property
     def saldo_credito_pendiente(self):
         return sum(float(v.saldo_pendiente or 0) for v in self.ventas if v.es_credito and float(v.saldo_pendiente or 0) > 0)
+
+    @property
+    def deuda_por_socio(self):
+        """Retorna lista ordenada [{'socio_id', 'nombre', 'color_badge', 'monto'}] prorrateada según los perfumes de cada factura."""
+        acum = {}
+        for v in self.ventas:
+            if not v.es_credito or float(v.saldo_pendiente or 0) <= 0:
+                continue
+            tot_v = float(v.monto_total or 0)
+            saldo_v = float(v.saldo_pendiente or 0)
+            if tot_v <= 0:
+                continue
+            ratio = saldo_v / tot_v
+            for d in v.detalles:
+                if not d.socio:
+                    continue
+                sid = d.socio_id
+                if sid not in acum:
+                    acum[sid] = {
+                        'socio_id': sid,
+                        'nombre': d.socio.nombre,
+                        'color_badge': d.socio.color_badge or 'primary',
+                        'monto': 0.0
+                    }
+                acum[sid]['monto'] += (float(d.precio_venta_final or 0) * (d.cantidad_vendida or 0)) * ratio
+        return sorted([x for x in acum.values() if x['monto'] > 0.01], key=lambda x: x['socio_id'])
 
     @property
     def maneos_activos(self):

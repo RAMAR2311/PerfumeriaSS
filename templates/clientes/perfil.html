@@ -64,10 +64,26 @@
         </a>
         <div>
             <div class="btq-eyebrow" style="color: var(--btq-gold);">Perfil de Cartera</div>
-            <h1 class="btq-serif fw-bold mb-0" style="font-size: 1.9rem; color: var(--btq-charcoal);">{{ cliente.nombre }}</h1>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <h1 class="btq-serif fw-bold mb-0" style="font-size: 1.9rem; color: var(--btq-charcoal);">{{ cliente.nombre }}</h1>
+                {% if cliente.socio %}
+                <span class="badge rounded-2 px-2 py-1" style="font-size: 0.75rem; background-color: {{ '#6B2D38' if cliente.socio.color_badge == 'purple' else '#1E3A5F' }}; color: #fff;">
+                    Cliente de {{ cliente.socio.nombre }}
+                </span>
+                {% endif %}
+            </div>
             <div class="small" style="color: var(--btq-muted);">
                 {% if cliente.telefono %}<i class="fa-solid fa-phone me-1"></i>{{ cliente.telefono }}{% endif %}
                 {% if cliente.documento %} &middot; Doc: {{ cliente.documento }}{% endif %}
+                {% set desglose = cliente.deuda_por_socio %}
+                {% if desglose %}
+                    &middot;
+                    {% for ds in desglose %}
+                    <span class="badge rounded-2 px-2 py-0 ms-1" style="font-size: 0.7rem; background-color: {{ '#6B2D38' if ds.color_badge == 'purple' else '#1E3A5F' }}; color: #fff;">
+                        Debe a {{ ds.nombre }}: ${{ (ds.monto)|cop }}
+                    </span>
+                    {% endfor %}
+                {% endif %}
             </div>
         </div>
     </div>

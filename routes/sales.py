@@ -1036,6 +1036,8 @@ def api_clientes():
         telefono = (data.get('telefono') or '').strip()
         documento = (data.get('documento') or '').strip() or None
         notas = (data.get('notas') or '').strip() or None
+        raw_socio_id = data.get('socio_id')
+        socio_id = int(raw_socio_id) if (raw_socio_id is not None and str(raw_socio_id).strip().isdigit()) else None
         if not nombre:
             return jsonify({'error': 'El nombre del cliente es obligatorio.'}), 400
         if documento:
@@ -1047,6 +1049,7 @@ def api_clientes():
             telefono=telefono,
             documento_o_nit=documento,
             notas=notas,
+            socio_id=socio_id,
             creado_por_id=current_user.id,
             activo=True
         )
@@ -1057,6 +1060,9 @@ def api_clientes():
             'nombre': nuevo.nombre_o_razon_social,
             'telefono': nuevo.telefono or '',
             'documento': nuevo.documento_o_nit or '',
+            'socio_id': nuevo.socio_id,
+            'socio_nombre': nuevo.socio.nombre if nuevo.socio else '',
+            'socio_color': nuevo.socio.color_badge if nuevo.socio else '',
             'saldo_pendiente': 0.0
         }), 201
 
@@ -1076,6 +1082,9 @@ def api_clientes():
         'nombre': c.nombre_o_razon_social,
         'telefono': c.telefono or '',
         'documento': c.documento_o_nit or '',
+        'socio_id': c.socio_id,
+        'socio_nombre': c.socio.nombre if c.socio else '',
+        'socio_color': c.socio.color_badge if c.socio else '',
         'saldo_pendiente': c.saldo_credito_pendiente
     } for c in clientes])
 

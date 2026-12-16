@@ -429,9 +429,18 @@
                     <label class="form-label fw-bold">Teléfono / WhatsApp</label>
                     <input type="text" id="pos_nuevo_cliente_telefono" class="form-control bg-light border-0" placeholder="Ej: 3001234567">
                 </div>
-                <div class="mb-0">
+                <div class="mb-3">
                     <label class="form-label fw-bold">Documento / Cédula (Opcional)</label>
                     <input type="text" id="pos_nuevo_cliente_documento" class="form-control bg-light border-0" placeholder="Ej: 1098765432">
+                </div>
+                <div class="mb-0">
+                    <label class="form-label fw-bold">¿De qué socio es el cliente?</label>
+                    <select id="pos_nuevo_cliente_socio_id" class="form-select bg-light border-0 fw-semibold">
+                        <option value="">Compartido / Boutique</option>
+                        {% for s in socios %}
+                        <option value="{{ s.id }}" {% if current_user.socio_id == s.id %}selected{% endif %}>{{ s.nombre }}</option>
+                        {% endfor %}
+                    </select>
                 </div>
             </div>
             <div class="modal-footer border-0 bg-light">
@@ -1471,7 +1480,10 @@
                 resultsEl.innerHTML = list.map(c => {
                     const meta = [c.telefono, c.documento].filter(Boolean).join(' · ');
                     return `<button type="button" class="list-group-item list-group-item-action py-2 text-start pos-cli-opt" data-id="${c.id}" data-nombre="${(c.nombre || '').replace(/"/g, '&quot;')}" data-tel="${(c.telefono || '').replace(/"/g, '&quot;')}" data-doc="${(c.documento || '').replace(/"/g, '&quot;')}">
-                        <div class="fw-bold small text-dark">${c.nombre}</div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="fw-bold small text-dark">${c.nombre}</div>
+                            ${c.socio_nombre ? `<span class="badge rounded-2 px-2 py-0" style="font-size:0.65rem; background:${c.socio_color === 'purple' ? '#6B2D38' : '#1E3A5F'}; color:#fff;">${c.socio_nombre}</span>` : ''}
+                        </div>
                         ${meta ? `<small class="text-muted">${meta}</small>` : ''}
                     </button>`;
                 }).join('');
@@ -1504,12 +1516,14 @@
         const nombreEl = document.getElementById('pos_nuevo_cliente_nombre');
         const telEl = document.getElementById('pos_nuevo_cliente_telefono');
         const docEl = document.getElementById('pos_nuevo_cliente_documento');
+        const socioEl = document.getElementById('pos_nuevo_cliente_socio_id');
         const alertEl = document.getElementById('pos_nuevo_cliente_alert');
         if (alertEl) { alertEl.classList.add('d-none'); alertEl.textContent = ''; }
 
         const nombre = (nombreEl?.value || '').trim();
         const telefono = (telEl?.value || '').trim();
         const documento = (docEl?.value || '').trim();
+        const socio_id = socioEl?.value || '';
         const showModalErr = (msg) => {
             if (alertEl) {
                 alertEl.textContent = msg;
@@ -1536,7 +1550,7 @@
             const resp = await fetch('/sales/api/clientes', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf_token },
-                body: JSON.stringify({ nombre, telefono, documento })
+                body: JSON.stringify({ nombre, telefono, documento, socio_id })
             });
             const contentType = resp.headers.get('content-type') || '';
             if (!contentType.includes('application/json')) {

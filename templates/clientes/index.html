@@ -192,13 +192,21 @@
 <div class="btq-card p-3 mb-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div class="d-flex flex-wrap align-items-center gap-2">
-            <a href="{{ url_for('clientes_bp.index', filtro='todos', q=q) }}" class="btq-filter-pill {% if filtro == 'todos' %}active{% endif %}">Todos</a>
-            <a href="{{ url_for('clientes_bp.index', filtro='con_deuda', q=q) }}" class="btq-filter-pill {% if filtro == 'con_deuda' %}active{% endif %}">Con Deuda</a>
-            <a href="{{ url_for('clientes_bp.index', filtro='al_dia', q=q) }}" class="btq-filter-pill {% if filtro == 'al_dia' %}active{% endif %}">Al Día</a>
+            <a href="{{ url_for('clientes_bp.index', filtro='todos', q=q, socio_id=socio_id_filtro) }}" class="btq-filter-pill {% if filtro == 'todos' %}active{% endif %}">Todos</a>
+            <a href="{{ url_for('clientes_bp.index', filtro='con_deuda', q=q, socio_id=socio_id_filtro) }}" class="btq-filter-pill {% if filtro == 'con_deuda' %}active{% endif %}">Con Deuda</a>
+            <a href="{{ url_for('clientes_bp.index', filtro='al_dia', q=q, socio_id=socio_id_filtro) }}" class="btq-filter-pill {% if filtro == 'al_dia' %}active{% endif %}">Al Día</a>
+            <span class="mx-1 text-muted">|</span>
+            <a href="{{ url_for('clientes_bp.index', filtro=filtro, q=q) }}" class="btq-filter-pill {% if not socio_id_filtro %}active{% endif %}">Todos los Socios</a>
+            {% for s in socios %}
+            <a href="{{ url_for('clientes_bp.index', filtro=filtro, q=q, socio_id=s.id) }}" class="btq-filter-pill {% if socio_id_filtro == s.id %}active{% endif %}" style="{% if socio_id_filtro == s.id %}background-color: {{ '#6B2D38' if s.color_badge == 'purple' else '#1E3A5F' }}; border-color: transparent; color: #fff;{% endif %}">
+                {{ s.nombre }}
+            </a>
+            {% endfor %}
         </div>
 
         <form method="GET" action="{{ url_for('clientes_bp.index') }}" class="d-flex gap-2 flex-grow-1" style="max-width: 420px;">
             <input type="hidden" name="filtro" value="{{ filtro }}">
+            {% if socio_id_filtro %}<input type="hidden" name="socio_id" value="{{ socio_id_filtro }}">{% endif %}
             <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Buscar por nombre o teléfono..." style="background-color: var(--btq-ivory); border-color: var(--btq-border);">
             <button type="submit" class="btn btn-sm px-3 fw-semibold" style="background-color: var(--btq-charcoal); color: var(--btq-ivory);">Buscar</button>
         </form>
@@ -225,9 +233,18 @@
                 <tr>
                     <td class="ps-4">
                         <div class="fw-bold" style="color: var(--btq-charcoal);">{{ c.nombre }}</div>
-                        {% if c.documento %}
-                        <small class="text-muted">Doc: {{ c.documento }}</small>
-                        {% endif %}
+                        <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
+                            {% if c.socio %}
+                            <span class="badge rounded-2 px-2 py-0" style="font-size: 0.68rem; background-color: {{ '#6B2D38' if c.socio.color_badge == 'purple' else '#1E3A5F' }}; color: #fff;">
+                                Cliente de {{ c.socio.nombre }}
+                            </span>
+                            {% else %}
+                            <span class="badge bg-light text-muted border rounded-2 px-2 py-0" style="font-size: 0.68rem;">Boutique</span>
+                            {% endif %}
+                            {% if c.documento %}
+                            <small class="text-muted">Doc: {{ c.documento }}</small>
+                            {% endif %}
+                        </div>
                     </td>
                     <td>
                         {% if c.telefono %}
@@ -244,6 +261,16 @@
                     <td class="text-end">
                         {% if saldo > 0 %}
                         <span class="btq-badge-debt">${{ (saldo)|cop }}</span>
+                        {% set desglose = c.deuda_por_socio %}
+                        {% if desglose %}
+                        <div class="d-flex flex-wrap justify-content-end gap-1 mt-1">
+                            {% for ds in desglose %}
+                            <span class="badge rounded-2 px-2 py-1" style="font-size: 0.68rem; background-color: {{ '#6B2D38' if ds.color_badge == 'purple' else '#1E3A5F' }}; color: #fff;">
+                                Debe a {{ ds.nombre }}: ${{ (ds.monto)|cop }}
+                            </span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
                         {% else %}
                         <span class="btq-badge-ok">Al día</span>
                         {% endif %}

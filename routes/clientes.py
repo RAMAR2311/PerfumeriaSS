@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
 from flask_login import login_required, current_user
 from decimal import Decimal
-from models import db, Cliente, Maneo, Product, ProductVariant, Sale, SaleDetail, SalePayment, StockAdjustment, CreditPayment, CreditReturn, obtener_hora_bogota
+from models import db, Cliente, Maneo, Product, ProductVariant, Sale, SaleDetail, SalePayment, StockAdjustment, CreditPayment, CreditReturn, Socio, obtener_hora_bogota
 
 clientes_bp = Blueprint('clientes_bp', __name__)
 
@@ -10,6 +10,8 @@ clientes_bp = Blueprint('clientes_bp', __name__)
 def index():
     q = request.args.get('q', '').strip()
     filtro = request.args.get('filtro', 'todos').strip()
+    socio_id_filtro = request.args.get('socio_id', type=int)
+    socios = Socio.query.filter_by(activo=True).order_by(Socio.id).all()
 
     query = Cliente.query
     if q:
@@ -28,19 +30,38 @@ def index():
     # Cartera / Créditos: solo clientes que tienen o han tenido ventas a crédito
     clientes_cartera = [c for c in todos_los_clientes if any(v.es_credito for v in c.ventas)]
 
-    total_clientes = len(clientes_cartera)
-    cartera_total_cobrar = sum(c.saldo_credito_pendiente for c in clientes_cartera)
-    clientes_con_deuda_count = sum(1 for c in clientes_cartera if c.saldo_credito_pendiente > 0)
+    def _saldo_para_vista(cli):
+        if not socio_id_filtro:
+            return cli.saldo_credito_pendiente
+        return sum(d['monto'] for d in cli.deuda_por_socio if d['socio_id'] == socio_id_filtro)
+
+    if socio_id_filtro:
+        clientes_cartera_vista = [
+            c for c in clientes_cartera
+            if c.socio_id == socio_id_filtro or any(d['socio_id'] == socio_id_filtro for d in c.deuda_por_socio)
+        ]
+    else:
+        clientes_cartera_vista = clientes_cartera
+
+    total_clientes = len(clientes_cartera_vista)
+    cartera_total_cobrar = sum(_saldo_para_vista(c) for c in clientes_cartera_vista)
+    clientes_con_deuda_count = sum(1 for c in clientes_cartera_vista if _saldo_para_vista(c) > 0)
 
     lista_clientes = [
         c for c in query.filter(Cliente.activo.is_(True)).order_by(Cliente.nombre_o_razon_social.asc()).all()
         if any(v.es_credito for v in c.ventas)
     ]
 
+    if socio_id_filtro:
+        lista_clientes = [
+            c for c in lista_clientes
+            if c.socio_id == socio_id_filtro or any(d['socio_id'] == socio_id_filtro for d in c.deuda_por_socio)
+        ]
+
     if filtro == 'con_deuda':
-        lista_clientes = [c for c in lista_clientes if c.saldo_credito_pendiente > 0]
+        lista_clientes = [c for c in lista_clientes if _saldo_para_vista(c) > 0]
     elif filtro == 'al_dia':
-        lista_clientes = [c for c in lista_clientes if c.saldo_credito_pendiente == 0]
+        lista_clientes = [c for c in lista_clientes if _saldo_para_vista(c) == 0]
 
     return render_template(
         'clientes/index.html',
@@ -49,7 +70,9 @@ def index():
         cartera_total_cobrar=cartera_total_cobrar,
         clientes_con_deuda_count=clientes_con_deuda_count,
         q=q,
-        filtro=filtro
+        filtro=filtro,
+        socios=socios,
+        socio_id_filtro=socio_id_filtro
     )
 
 
@@ -58,7 +81,12 @@ def index():
 def directorio():
     """Directorio general de compradores (independiente de la cartera de crédito)."""
     q = request.args.get('q', '').strip()
+    socio_id_filtro = request.args.get('socio_id', type=int)
+    socios = Socio.query.filter_by(activo=True).order_by(Socio.id).all()
+
     query = Cliente.query.filter(Cliente.activo.is_(True))
+    if socio_id_filtro:
+        query = query.filter(Cliente.socio_id == socio_id_filtro)
     if q:
         from sqlalchemy import or_
         query = query.filter(
@@ -71,7 +99,10 @@ def directorio():
         )
 
     compradores = query.order_by(Cliente.nombre_o_razon_social.asc()).all()
-    todos = Cliente.query.filter(Cliente.activo.is_(True)).all()
+    todos_q = Cliente.query.filter(Cliente.activo.is_(True))
+    if socio_id_filtro:
+        todos_q = todos_q.filter(Cliente.socio_id == socio_id_filtro)
+    todos = todos_q.all()
     total_compradores = len(todos)
     compradores_con_compras = sum(1 for c in todos if len(c.ventas) > 0)
     total_facturado = sum(
@@ -97,12 +128,15 @@ def directorio():
         total_compradores=total_compradores,
         compradores_con_compras=compradores_con_compras,
         total_facturado=total_facturado,
-        q=q
+        q=q,
+        socios=socios,
+        socio_id_filtro=socio_id_filtro
     )
 
 @clientes_bp.route('/nuevo', methods=['GET', 'POST'])
 @login_required
 def nuevo():
+    socios = Socio.query.filter_by(activo=True).order_by(Socio.id).all()
     if request.method == 'POST':
         nombre = request.form.get('nombre', '').strip()
         contacto_persona = request.form.get('contacto_persona', '').strip()
@@ -112,16 +146,17 @@ def nuevo():
         direccion = request.form.get('direccion', '').strip()
         documento_o_nit = request.form.get('documento_o_nit', '').strip() or None
         notas = request.form.get('notas', '').strip()
+        socio_id = request.form.get('socio_id', type=int) or None
 
         if not nombre:
             flash('El nombre del local o persona es obligatorio.', 'danger')
-            return render_template('clientes/form.html', cliente=None)
+            return render_template('clientes/form.html', cliente=None, socios=socios)
 
         if documento_o_nit:
             existente = Cliente.query.filter_by(documento_o_nit=documento_o_nit).first()
             if existente:
                 flash(f'Ya existe un cliente con el documento/NIT "{documento_o_nit}".', 'warning')
-                return render_template('clientes/form.html', cliente=None)
+                return render_template('clientes/form.html', cliente=None, socios=socios)
 
         nuevo_cliente = Cliente(
             nombre_o_razon_social=nombre,
@@ -132,6 +167,7 @@ def nuevo():
             direccion=direccion,
             documento_o_nit=documento_o_nit,
             notas=notas,
+            socio_id=socio_id,
             creado_por_id=current_user.id
         )
 
@@ -144,7 +180,7 @@ def nuevo():
             db.session.rollback()
             flash(f'Error al guardar el cliente: {str(e)}', 'danger')
 
-    return render_template('clientes/form.html', cliente=None)
+    return render_template('clientes/form.html', cliente=None, socios=socios)
 
 @clientes_bp.route('/api/crear_rapido', methods=['POST'])
 @login_required
@@ -515,6 +551,7 @@ def estado_cuenta(id):
 @login_required
 def editar(id):
     cliente = Cliente.query.get_or_404(id)
+    socios = Socio.query.filter_by(activo=True).order_by(Socio.id).all()
 
     if request.method == 'POST':
         nombre = request.form.get('nombre', '').strip()
@@ -525,16 +562,17 @@ def editar(id):
         direccion = request.form.get('direccion', '').strip()
         documento_o_nit = request.form.get('documento_o_nit', '').strip() or None
         notas = request.form.get('notas', '').strip()
+        socio_id = request.form.get('socio_id', type=int) or None
 
         if not nombre:
             flash('El nombre del local o persona es obligatorio.', 'danger')
-            return render_template('clientes/form.html', cliente=cliente)
+            return render_template('clientes/form.html', cliente=cliente, socios=socios)
 
         if documento_o_nit and documento_o_nit != cliente.documento_o_nit:
             existente = Cliente.query.filter_by(documento_o_nit=documento_o_nit).first()
             if existente:
                 flash(f'Ya existe otro cliente con el documento/NIT "{documento_o_nit}".', 'warning')
-                return render_template('clientes/form.html', cliente=cliente)
+                return render_template('clientes/form.html', cliente=cliente, socios=socios)
 
         cliente.nombre_o_razon_social = nombre
         cliente.contacto_persona = contacto_persona
@@ -544,6 +582,7 @@ def editar(id):
         cliente.direccion = direccion
         cliente.documento_o_nit = documento_o_nit
         cliente.notas = notas
+        cliente.socio_id = socio_id
 
         try:
             db.session.commit()
@@ -553,7 +592,7 @@ def editar(id):
             db.session.rollback()
             flash(f'Error al actualizar el cliente: {str(e)}', 'danger')
 
-    return render_template('clientes/form.html', cliente=cliente)
+    return render_template('clientes/form.html', cliente=cliente, socios=socios)
 
 @clientes_bp.route('/<int:id>/eliminar', methods=['POST'])
 @login_required

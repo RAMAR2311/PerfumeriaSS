@@ -26,6 +26,7 @@ def main():
             ("facturas_bodega_detalles", "variant_id", "INTEGER"),
             ("facturas_bodega_detalles", "precio_venta", "NUMERIC(10, 2)"),
             ("clientes", "creado_por_id", "INTEGER"),
+            ("clientes", "socio_id", "INTEGER"),
             ("clientes", "contacto_persona", "VARCHAR(100)"),
             ("clientes", "local_numero", "VARCHAR(50)"),
             ("clientes", "notas", "TEXT"),
