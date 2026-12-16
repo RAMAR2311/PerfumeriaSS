@@ -420,6 +420,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-4">
+                <div id="pos_nuevo_cliente_alert" class="alert alert-danger py-2 small d-none mb-3"></div>
                 <div class="mb-3">
                     <label class="form-label fw-bold">Nombre Completo <span class="text-danger">*</span></label>
                     <input type="text" id="pos_nuevo_cliente_nombre" class="form-control bg-light border-0" placeholder="Ej: Laura Gómez" required>
@@ -435,7 +436,7 @@
             </div>
             <div class="modal-footer border-0 bg-light">
                 <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Cancelar</button>
-                <button type="button" class="btn btn-dark rounded-pill fw-bold px-4" id="btn_guardar_cliente_pos">
+                <button type="button" class="btn btn-dark rounded-pill fw-bold px-4" id="btn_guardar_cliente_pos" onclick="guardarClienteRapidoPOS(this)">
                     Guardar y Seleccionar
                 </button>
             </div>
@@ -1499,34 +1500,74 @@
         }
     });
 
-    document.getElementById('btn_guardar_cliente_pos')?.addEventListener('click', async function() {
-        const nombre = document.getElementById('pos_nuevo_cliente_nombre').value.trim();
-        const telefono = document.getElementById('pos_nuevo_cliente_telefono').value.trim();
-        const documento = (document.getElementById('pos_nuevo_cliente_documento')?.value || '').trim();
-        if (!nombre) return posToast('El nombre del cliente es obligatorio.', 'warning');
+    window.guardarClienteRapidoPOS = async function(btnGuardar) {
+        const nombreEl = document.getElementById('pos_nuevo_cliente_nombre');
+        const telEl = document.getElementById('pos_nuevo_cliente_telefono');
+        const docEl = document.getElementById('pos_nuevo_cliente_documento');
+        const alertEl = document.getElementById('pos_nuevo_cliente_alert');
+        if (alertEl) { alertEl.classList.add('d-none'); alertEl.textContent = ''; }
 
-        const csrf_token = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+        const nombre = (nombreEl?.value || '').trim();
+        const telefono = (telEl?.value || '').trim();
+        const documento = (docEl?.value || '').trim();
+        const showModalErr = (msg) => {
+            if (alertEl) {
+                alertEl.textContent = msg;
+                alertEl.classList.remove('d-none');
+            }
+            posToast(msg, 'danger');
+        };
+
+        if (!nombre) {
+            showModalErr('El nombre del cliente es obligatorio.');
+            if (nombreEl) nombreEl.focus();
+            return;
+        }
+
+        const btn = btnGuardar || document.getElementById('btn_guardar_cliente_pos');
+        const origText = btn ? btn.innerHTML : '';
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> Guardando...';
+        }
+
+        const csrf_token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
         try {
             const resp = await fetch('/sales/api/clientes', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf_token },
                 body: JSON.stringify({ nombre, telefono, documento })
             });
+            const contentType = resp.headers.get('content-type') || '';
+            if (!contentType.includes('application/json')) {
+                showModalErr('La sesión expiró o hubo un problema de seguridad (recarga la página e intenta de nuevo).');
+                return;
+            }
             const data = await resp.json();
-            if (!resp.ok) return posToast(data.error || 'Error al crear cliente.', 'danger');
+            if (!resp.ok) {
+                showModalErr(data.error || 'Error al crear cliente.');
+                return;
+            }
 
             seleccionarCompradorPOS(data);
 
-            document.getElementById('pos_nuevo_cliente_nombre').value = '';
-            document.getElementById('pos_nuevo_cliente_telefono').value = '';
-            if (document.getElementById('pos_nuevo_cliente_documento')) document.getElementById('pos_nuevo_cliente_documento').value = '';
-            const modal = bootstrap.Modal.getInstance(document.getElementById('modalNuevoClientePOS'));
-            if (modal) modal.hide();
+            if (nombreEl) nombreEl.value = '';
+            if (telEl) telEl.value = '';
+            if (docEl) docEl.value = '';
+            const modalEl = document.getElementById('modalNuevoClientePOS');
+            if (modalEl && window.bootstrap) {
+                bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+            }
             posToast(`Cliente "${data.nombre}" creado y seleccionado.`, 'success');
         } catch (err) {
-            posToast('Error de conexión al crear cliente.', 'danger');
+            showModalErr('Error de conexión al crear cliente.');
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = origText || 'Guardar y Seleccionar';
+            }
         }
-    });
+    };
 
     // ==========================================
     // --- CONTROLES Y RENDERIZADO DE CARRITO ---
