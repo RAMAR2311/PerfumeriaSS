@@ -1023,7 +1023,14 @@ document.addEventListener('DOMContentLoaded', function() {
                         <label class="form-label btq-eyebrow">Observación / Nota de Envío</label>
                         <input type="text" name="observacion" class="form-control" placeholder="Ej: Despacho semana Bucaramanga">
                     </div>
-                    <input type="text" id="filtroLoteBga" class="form-control form-control-sm mb-3" placeholder="Filtrar fragancia por nombre o socio...">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                        <span class="btq-eyebrow me-1">Inventario de:</span>
+                        <button type="button" class="btn btn-sm rounded-pill px-3 fw-semibold btn-dark btn-socio-lote" data-socio="" onclick="filtrarSocioLoteBga('', this)">Todos</button>
+                        {% for s in socios %}
+                        <button type="button" class="btn btn-sm rounded-pill px-3 fw-semibold btn-outline-secondary btn-socio-lote" data-socio="{{ s.id }}" onclick="filtrarSocioLoteBga('{{ s.id }}', this)">{{ s.nombre }}</button>
+                        {% endfor %}
+                    </div>
+                    <input type="text" id="filtroLoteBga" class="form-control form-control-sm mb-3" placeholder="Filtrar fragancia por nombre o SKU...">
                     <div class="table-responsive" style="max-height: 360px;">
                         <table class="table table-sm align-middle">
                             <thead>
@@ -1035,7 +1042,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             </thead>
                             <tbody>
                                 {% for pt in productos_trasladables %}
-                                <tr class="fila-lote-bga" data-text="{{ (pt.nombre ~ ' ' ~ pt.sku ~ ' ' ~ (pt.socio.nombre if pt.socio else ''))|lower }}">
+                                <tr class="fila-lote-bga" data-socio-id="{{ pt.socio_id or '' }}" data-text="{{ (pt.nombre ~ ' ' ~ pt.sku ~ ' ' ~ (pt.socio.nombre if pt.socio else ''))|lower }}">
                                     <td>
                                         <div class="fw-semibold small">{{ pt.nombre }}</div>
                                         <small class="text-muted">{{ pt.sku }} · {{ pt.socio.nombre if pt.socio else '' }}</small>
@@ -1167,12 +1174,28 @@ document.addEventListener('DOMContentLoaded', function() {
 </div>
 
 <script>
-document.getElementById('filtroLoteBga')?.addEventListener('input', function() {
-    const q = this.value.toLowerCase().trim();
+let socioLoteBgaActivo = '';
+function aplicarFiltrosLoteBga() {
+    const q = (document.getElementById('filtroLoteBga')?.value || '').toLowerCase().trim();
     document.querySelectorAll('.fila-lote-bga').forEach(tr => {
-        tr.style.display = (!q || (tr.dataset.text || '').includes(q)) ? '' : 'none';
+        const matchTexto = !q || (tr.dataset.text || '').includes(q);
+        const matchSocio = !socioLoteBgaActivo || String(tr.dataset.socioId) === String(socioLoteBgaActivo);
+        tr.style.display = (matchTexto && matchSocio) ? '' : 'none';
     });
-});
+}
+function filtrarSocioLoteBga(socioId, btn) {
+    socioLoteBgaActivo = socioId;
+    document.querySelectorAll('.btn-socio-lote').forEach(b => {
+        b.classList.remove('btn-dark');
+        b.classList.add('btn-outline-secondary');
+    });
+    if (btn) {
+        btn.classList.remove('btn-outline-secondary');
+        btn.classList.add('btn-dark');
+    }
+    aplicarFiltrosLoteBga();
+}
+document.getElementById('filtroLoteBga')?.addEventListener('input', aplicarFiltrosLoteBga);
 
 function actualizarBarraInv() {
     const checks = Array.from(document.querySelectorAll('.inv-select-check:checked'));
