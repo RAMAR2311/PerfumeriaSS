@@ -2044,6 +2044,18 @@
     // Fallback directo por si el DOM ya estaba listo
     handleMetodoPagoChange();
 
+    document.addEventListener('show.bs.modal', function(e) {
+        if (!e.target || e.target.id !== 'modalNuevoClienteVC') return;
+        const sel = document.getElementById('vc_nuevo_cliente_socio_id');
+        if (!sel) return;
+        const sociosCarrito = new Set(carrito.map(it => Number(it.socio_id)).filter(Boolean));
+        if (sociosCarrito.size === 1) {
+            sel.value = String([...sociosCarrito][0]);
+        } else if (sociosCarrito.size > 1) {
+            sel.value = '';
+        }
+    });
+
     window.guardarClienteRapidoVC = async function(btnGuardar) {
         const nombreEl = document.getElementById('vc_nuevo_cliente_nombre');
         const telEl = document.getElementById('vc_nuevo_cliente_telefono');

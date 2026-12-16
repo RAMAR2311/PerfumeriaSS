@@ -1512,6 +1512,18 @@
         }
     });
 
+    document.addEventListener('show.bs.modal', function(e) {
+        if (!e.target || e.target.id !== 'modalNuevoClientePOS') return;
+        const sel = document.getElementById('pos_nuevo_cliente_socio_id');
+        if (!sel) return;
+        const sociosCarrito = new Set(carrito.map(it => Number(it.socio_id)).filter(Boolean));
+        if (sociosCarrito.size === 1) {
+            sel.value = String([...sociosCarrito][0]);
+        } else if (sociosCarrito.size > 1) {
+            sel.value = '';
+        }
+    });
+
     window.guardarClienteRapidoPOS = async function(btnGuardar) {
         const nombreEl = document.getElementById('pos_nuevo_cliente_nombre');
         const telEl = document.getElementById('pos_nuevo_cliente_telefono');
