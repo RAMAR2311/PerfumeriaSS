@@ -1,4 +1,4 @@
-const CACHE_NAME = 'perfumeriass-pwa-v4';
+const CACHE_NAME = 'perfumeriass-pwa-v5';
 
 const PRECACHE_ASSETS = [
     '/',
@@ -51,8 +51,8 @@ self.addEventListener('fetch', (event) => {
 
     const url = new URL(event.request.url);
 
-    // 2. Rutas dinámicas sensibles que NO deben ser cacheadas (autenticación, cierres, endpoints api)
-    if (url.pathname.startsWith('/auth/') || url.pathname.includes('logout') || url.pathname.startsWith('/api/')) {
+    // 2. Rutas dinámicas sensibles que NO deben ser cacheadas (autenticación, cierres, endpoints api, POS/ventas)
+    if (url.pathname.startsWith('/auth/') || url.pathname.includes('logout') || url.pathname.startsWith('/api/') || url.pathname.startsWith('/sales/')) {
         event.respondWith(fetch(event.request));
         return;
     }

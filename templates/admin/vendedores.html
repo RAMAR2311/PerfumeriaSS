@@ -109,6 +109,11 @@
                         <span class="badge bg-success bg-opacity-10 text-success border border-success rounded-pill px-2 py-1 small">
                             <i class="fa-solid fa-circle-check me-1"></i>Activo
                         </span>
+                        <div class="mt-1">
+                            <span class="badge rounded-pill px-2 py-0" style="font-size: 0.7rem; background-color: {{ '#B69354' if vendedor.sede == 'bucaramanga' else '#1E3A5F' }}; color: #fff;">
+                                📍 {{ 'Bucaramanga' if vendedor.sede == 'bucaramanga' else 'Bogotá' }}
+                            </span>
+                        </div>
                     </td>
 
                     <!-- Acciones -->
@@ -122,7 +127,8 @@
                                     data-nombre="{{ vendedor.nombre }}"
                                     data-email="{{ vendedor.email }}"
                                     data-telefono="{{ vendedor.telefono or '' }}"
-                                    data-rol="{{ vendedor.rol }}">
+                                    data-rol="{{ vendedor.rol }}"
+                                    data-sede="{{ vendedor.sede or 'bogota' }}">
                                 <i class="fa-solid fa-user-pen"></i>
                                 <span class="small fw-semibold">Editar</span>
                             </button>
@@ -189,6 +195,14 @@
                         </select>
                     </div>
 
+                    <div class="mb-3">
+                        <label class="form-label text-brand-black fw-semibold small">Sede / Punto de Venta</label>
+                        <select name="sede" class="form-select bg-light border-0 py-2 rounded-3" required>
+                            <option value="bogota" selected>📍 Bogotá (Principal)</option>
+                            <option value="bucaramanga">📍 Bucaramanga</option>
+                        </select>
+                    </div>
+
                     <div class="mb-2">
                         <label class="form-label text-brand-black fw-semibold small">Contraseña (PIN)</label>
                         <input type="password" name="password" class="form-control bg-light border-0 py-2 rounded-3" required placeholder="••••••••">
@@ -245,6 +259,14 @@
                         </select>
                     </div>
 
+                    <div class="mb-3">
+                        <label class="form-label text-brand-black fw-semibold small">Sede / Punto de Venta</label>
+                        <select name="sede" id="edit_sede" class="form-select bg-light border-0 py-2 rounded-3" required>
+                            <option value="bogota">📍 Bogotá (Principal)</option>
+                            <option value="bucaramanga">📍 Bucaramanga</option>
+                        </select>
+                    </div>
+
                     <div class="mb-2 p-3 rounded-3" style="background: var(--bg-subtle); border: 1px dashed var(--border-default);">
                         <label class="form-label text-brand-black fw-semibold small mb-1">
                             <i class="fa-solid fa-key me-1 text-warning"></i> Cambiar Contraseña (PIN)
@@ -285,8 +307,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const email = btn.dataset.email || '';
         const telefono = btn.dataset.telefono || '';
         const rol = btn.dataset.rol || 'vendedor';
+        const sede = btn.dataset.sede || 'bogota';
 
-        abrirModalEditar(id, nombre, email, telefono, rol);
+        abrirModalEditar(id, nombre, email, telefono, rol, sede);
     });
 
     // Confirmación para eliminar usuario
@@ -299,7 +322,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-function abrirModalEditar(id, nombre, email, telefono, rol) {
+function abrirModalEditar(id, nombre, email, telefono, rol, sede) {
     const form = document.getElementById('formEditarPersonal');
     if (!form) return;
     form.action = `/admin/vendedores/${id}/editar`;
@@ -310,6 +333,8 @@ function abrirModalEditar(id, nombre, email, telefono, rol) {
     
     const selectRol = document.getElementById('edit_rol');
     if (selectRol) selectRol.value = rol;
+    const selectSede = document.getElementById('edit_sede');
+    if (selectSede) selectSede.value = sede || 'bogota';
 
     // Resetear campo de contraseña
     const passInput = form.querySelector('input[name="password"]');

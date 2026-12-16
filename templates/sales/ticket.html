@@ -413,6 +413,9 @@
             {% endif %}
         </div>
         {% endif %}
+        <p style="margin-top: 4px; font-size: 0.78rem;">
+            Sede: <strong>{{ 'BUCARAMANGA' if venta.sede == 'bucaramanga' else 'BOGOTÁ' }}</strong>
+        </p>
         {% if not es_venta_mixta and grupos_socios %}
         <p style="margin-top: 4px; font-weight: 700;">
             Cuenta / Socio: {{ grupos_socios[0].socio_nombre|upper }}

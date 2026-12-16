@@ -107,6 +107,24 @@
             </div>
             {% endif %}
 
+            <!-- Selector: Sede de Facturación (Bogotá vs Bucaramanga) -->
+            <div class="mb-3">
+                <label class="form-label fw-bold text-brand-black small text-uppercase mb-1">
+                    <i class="fa-solid fa-location-dot me-1 text-warning"></i>Sede de Facturación
+                </label>
+                {% if current_user.rol == 'admin' %}
+                <select id="pos_sede_venta" class="form-select form-select-sm border-0 shadow-sm bg-light fw-semibold">
+                    <option value="bogota" {% if (current_user.sede or 'bogota') != 'bucaramanga' %}selected{% endif %}>📍 Bogotá (Principal)</option>
+                    <option value="bucaramanga" {% if current_user.sede == 'bucaramanga' %}selected{% endif %}>📍 Bucaramanga</option>
+                </select>
+                {% else %}
+                <input type="hidden" id="pos_sede_venta" value="{{ current_user.sede or 'bogota' }}">
+                <div class="px-3 py-2 rounded-3 bg-light border fw-bold small" style="color: #18181B;">
+                    📍 {{ 'Bucaramanga' if current_user.sede == 'bucaramanga' else 'Bogotá (Principal)' }}
+                </div>
+                {% endif %}
+            </div>
+
             <!-- Selector: Quién concretó la venta (Ventas Cruzadas 50/50) -->
             <div class="mb-3">
                 <label class="form-label fw-bold text-brand-black small text-uppercase mb-1">
@@ -426,7 +444,7 @@
                     <input type="text" id="pos_nuevo_cliente_nombre" class="form-control bg-light border-0" placeholder="Ej: Laura Gómez" required>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label fw-bold">Teléfono / WhatsApp</label>
+                    <label class="form-label fw-bold">Teléfono / WhatsApp <span class="text-muted fw-normal small">(Opcional)</span></label>
                     <input type="text" id="pos_nuevo_cliente_telefono" class="form-control bg-light border-0" placeholder="Ej: 3001234567">
                 </div>
                 <div class="mb-3">
@@ -923,12 +941,17 @@
                             ? `<span class="badge rounded-pill px-2 ms-1" style="${socioBadgeStyle} font-size: 0.7rem;">${escapeHtml(p.socio_nombre)}</span>`
                             : '';
 
+                        const sedeBadges = (Number(p.stock_bucaramanga || 0) > 0)
+                            ? `<span class="badge rounded-2 px-1 py-0" style="font-size: 0.68rem; background-color: #1E3A5F; color: #fff;">BOG: ${p.stock_bogota ?? p.cantidad_stock}</span> <span class="badge rounded-2 px-1 py-0" style="font-size: 0.68rem; background-color: #B69354; color: #18181B;">BGA: ${p.stock_bucaramanga}</span>`
+                            : '';
+
                         itemDiv.innerHTML = `
                             <div style="flex: 1; min-width: 0;" class="me-3">
                                 <div class="fw-bold text-brand-black text-truncate">${highlightQuery(p.nombre, query)} ${socioBadge}</div>
-                                <div class="small text-muted d-flex align-items-center gap-2 mt-1">
+                                <div class="small text-muted d-flex flex-wrap align-items-center gap-2 mt-1">
                                     <span><i class="fa-solid fa-barcode me-1"></i>${highlightQuery(p.sku, query)}</span>
                                     ${stockBadge}
+                                    ${sedeBadges}
                                 </div>
                                 ${variantesHtml}
                             </div>
@@ -2072,6 +2095,7 @@
             }),
             pagos: pagosPayload,
             socio_vendedor_id: document.getElementById('socio_vendedor_id')?.value || '',
+            sede: document.getElementById('pos_sede_venta')?.value || 'bogota',
             es_credito: esCredito,
             cliente_id: esCredito ? clienteIdCredito : (document.getElementById('pos_cliente_id')?.value || null),
             abono_inicial: abonoInicialCredito,

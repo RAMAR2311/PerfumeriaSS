@@ -4,7 +4,7 @@ import time
 from werkzeug.utils import secure_filename
 from flask import current_app, Blueprint, render_template, request, redirect, url_for, flash, abort, send_file, jsonify
 from flask_login import login_required, current_user
-from models import db, Product, StockAdjustment, ProductVariant, Socio
+from models import db, Product, StockAdjustment, ProductVariant, Socio, InventoryTransfer
 from decorators import admin_required, admin_or_bodega_required
 import pandas as pd
 from io import BytesIO
@@ -19,6 +19,7 @@ def index():
     page = request.args.get('page', 1, type=int)
     q = request.args.get('q', '').strip()
     socio_id = request.args.get('socio_id', type=int)
+    sede = request.args.get('sede', 'todas').strip().lower()
     per_page = 20
 
     socios = Socio.query.filter_by(activo=True).order_by(Socio.id).all()
@@ -26,6 +27,10 @@ def index():
     base_query = Product.query.filter_by(tipo_inventario=tipo, activo=True)
     if socio_id:
         base_query = base_query.filter(Product.socio_id == socio_id)
+    if sede == 'bucaramanga':
+        base_query = base_query.filter(Product.stock_bucaramanga > 0)
+    elif sede == 'bogota':
+        base_query = base_query.filter((Product.cantidad_stock - Product.stock_bucaramanga) > 0)
     if q:
         from sqlalchemy import or_
         base_query = base_query.filter(
@@ -71,6 +76,13 @@ def index():
             valor_sugerido += sugerido * stock
             total_unidades_fisicas += stock
 
+    traslados_recientes = InventoryTransfer.query.order_by(InventoryTransfer.fecha.desc()).limit(25).all()
+    productos_trasladables = Product.query.filter(
+        Product.tipo_inventario == tipo,
+        Product.activo.is_(True),
+        Product.cantidad_stock > Product.stock_bucaramanga
+    ).order_by(Product.nombre.asc()).all()
+
     return render_template(
         'inventory/index.html',
         productos=productos,
@@ -81,8 +93,153 @@ def index():
         total_unidades_fisicas=total_unidades_fisicas,
         q=q,
         socios=socios,
-        socio_id=socio_id
+        socio_id=socio_id,
+        sede=sede,
+        traslados_recientes=traslados_recientes,
+        productos_trasladables=productos_trasladables
     )
+
+
+@inventory_bp.route('/trasladar/<int:id>', methods=['POST'])
+@login_required
+@admin_required
+def trasladar_producto(id):
+    producto = Product.query.get_or_404(id)
+    direccion = request.form.get('direccion', 'bog_to_bga').strip()
+    observacion = request.form.get('observacion', '').strip() or 'Traslado de mercancía'
+    try:
+        cantidad = int(request.form.get('cantidad', 0) or 0)
+    except (ValueError, TypeError):
+        cantidad = 0
+
+    if cantidad <= 0:
+        flash('La cantidad a trasladar debe ser mayor a 0.', 'warning')
+        return redirect(url_for('inventory_bp.index'))
+
+    if direccion == 'bog_to_bga':
+        disp_bog = producto.stock_bogota
+        if cantidad > disp_bog:
+            flash(f'Stock insuficiente en Bogotá para "{producto.nombre}". Disponible en Bogotá: {disp_bog}.', 'danger')
+            return redirect(url_for('inventory_bp.index'))
+        producto.stock_bucaramanga = (producto.stock_bucaramanga or 0) + cantidad
+        origen, destino = 'bogota', 'bucaramanga'
+    elif direccion == 'bga_to_bog':
+        disp_bga = producto.stock_bucaramanga or 0
+        if cantidad > disp_bga:
+            flash(f'Stock insuficiente en Bucaramanga para "{producto.nombre}". Disponible en Bucaramanga: {disp_bga}.', 'danger')
+            return redirect(url_for('inventory_bp.index'))
+        producto.stock_bucaramanga = disp_bga - cantidad
+        origen, destino = 'bucaramanga', 'bogota'
+    else:
+        flash('Dirección de traslado no válida.', 'danger')
+        return redirect(url_for('inventory_bp.index'))
+
+    db.session.add(InventoryTransfer(
+        product_id=producto.id,
+        socio_id=producto.socio_id,
+        origen=origen,
+        destino=destino,
+        cantidad=cantidad,
+        observacion=observacion,
+        usuario_id=current_user.id
+    ))
+    db.session.commit()
+    dest_lbl = 'Bucaramanga' if destino == 'bucaramanga' else 'Bogotá'
+    flash(f'Traslado exitoso: {cantidad} ud(s) de "{producto.nombre}" movidas a {dest_lbl}.', 'success')
+    return redirect(url_for('inventory_bp.index'))
+
+
+@inventory_bp.route('/traslados', methods=['GET'])
+@login_required
+@admin_required
+def traslados_historial():
+    direccion = request.args.get('direccion', '').strip()
+    socio_id = request.args.get('socio_id', type=int)
+    socios = Socio.query.filter_by(activo=True).order_by(Socio.id).all()
+
+    q = InventoryTransfer.query
+    if direccion == 'bog_to_bga':
+        q = q.filter(InventoryTransfer.destino == 'bucaramanga')
+    elif direccion == 'bga_to_bog':
+        q = q.filter(InventoryTransfer.destino == 'bogota')
+    if socio_id:
+        q = q.filter(InventoryTransfer.socio_id == socio_id)
+
+    traslados = q.order_by(InventoryTransfer.fecha.desc()).all()
+    total_enviado_bga = sum(t.cantidad for t in traslados if t.destino == 'bucaramanga')
+    total_retornado_bog = sum(t.cantidad for t in traslados if t.destino == 'bogota')
+
+    return render_template(
+        'inventory/traslados.html',
+        traslados=traslados,
+        socios=socios,
+        direccion=direccion,
+        socio_id=socio_id,
+        total_enviado_bga=total_enviado_bga,
+        total_retornado_bog=total_retornado_bog
+    )
+
+
+@inventory_bp.route('/trasladar_lote', methods=['POST'])
+@login_required
+@admin_required
+def trasladar_lote():
+    direccion = request.form.get('direccion', 'bog_to_bga').strip()
+    default_obs = 'Envío en lote a Bucaramanga' if direccion == 'bog_to_bga' else 'Retorno en lote a Bogotá'
+    observacion = request.form.get('observacion', '').strip() or default_obs
+    prod_ids = request.form.getlist('product_id[]')
+    cantidades = request.form.getlist('cantidad[]')
+    movidos = 0
+    total_uds = 0
+
+    for pid_raw, cant_raw in zip(prod_ids, cantidades):
+        if not pid_raw or not cant_raw:
+            continue
+        try:
+            pid = int(pid_raw)
+            cant = int(cant_raw)
+        except (ValueError, TypeError):
+            continue
+        if cant <= 0:
+            continue
+        prod = db.session.get(Product, pid)
+        if not prod:
+            continue
+        if direccion == 'bga_to_bog':
+            disp_bga = prod.stock_bucaramanga or 0
+            if cant > disp_bga:
+                flash(f'Stock insuficiente en Bucaramanga para "{prod.nombre}" (disp: {disp_bga}).', 'warning')
+                db.session.rollback()
+                return redirect(url_for('inventory_bp.index'))
+            prod.stock_bucaramanga = disp_bga - cant
+            origen, destino = 'bucaramanga', 'bogota'
+        else:
+            if cant > prod.stock_bogota:
+                flash(f'Stock insuficiente en Bogotá para "{prod.nombre}" (disp: {prod.stock_bogota}).', 'warning')
+                db.session.rollback()
+                return redirect(url_for('inventory_bp.index'))
+            prod.stock_bucaramanga = (prod.stock_bucaramanga or 0) + cant
+            origen, destino = 'bogota', 'bucaramanga'
+        db.session.add(InventoryTransfer(
+            product_id=prod.id,
+            socio_id=prod.socio_id,
+            origen=origen,
+            destino=destino,
+            cantidad=cant,
+            observacion=observacion,
+            usuario_id=current_user.id
+        ))
+        movidos += 1
+        total_uds += cant
+
+    if movidos == 0:
+        flash('Selecciona al menos un producto con cantidad mayor a 0 para enviar.', 'warning')
+        return redirect(url_for('inventory_bp.index'))
+
+    db.session.commit()
+    dest_lbl = 'Bogotá' if direccion == 'bga_to_bog' else 'Bucaramanga'
+    flash(f'¡Traslado a {dest_lbl} registrado! {movidos} referencia(s), {total_uds} unidad(es) movidas.', 'success')
+    return redirect(url_for('inventory_bp.index'))
 
 @inventory_bp.route('/nuevo', methods=['GET', 'POST'])
 @login_required

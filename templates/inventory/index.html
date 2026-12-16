@@ -375,6 +375,12 @@
         <h1 class="btq-serif fw-bold mb-0" style="font-size: 2rem; color: var(--btq-charcoal); letter-spacing: -0.02em;">Catálogo de Fragancias</h1>
     </div>
     <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btq-btn-outline" data-bs-toggle="modal" data-bs-target="#modalHistorialEnvios">
+            <i class="fa-solid fa-clock-rotate-left me-1"></i> Historial Envíos
+        </button>
+        <button type="button" class="btn btq-btn-outline" data-bs-toggle="modal" data-bs-target="#modalEnvioLoteBga">
+            <i class="fa-solid fa-truck-fast me-1" style="color: var(--btq-gold);"></i> Enviar a Bucaramanga
+        </button>
         <button type="button" class="btn btq-btn-outline" data-bs-toggle="modal" data-bs-target="#importarModal">
             <i class="fa-solid fa-file-excel me-1" style="color: var(--btq-emerald);"></i> Importar Masivo
         </button>
@@ -455,15 +461,20 @@
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-3" style="border-bottom: 1px solid var(--btq-border);">
         <div class="d-flex flex-wrap align-items-center gap-2">
             <span class="btq-eyebrow me-1"><i class="fa-solid fa-users me-1" style="color: var(--btq-gold);"></i>Socio:</span>
-            <a href="{{ url_for('inventory_bp.index', q=q) }}" class="btq-socio-pill {% if not socio_id %}active-all{% endif %}">
+            <a href="{{ url_for('inventory_bp.index', q=q, sede=sede) }}" class="btq-socio-pill {% if not socio_id %}active-all{% endif %}">
                 Todos
             </a>
             {% for s in socios %}
-            <a href="{{ url_for('inventory_bp.index', socio_id=s.id, q=q) }}"
+            <a href="{{ url_for('inventory_bp.index', socio_id=s.id, q=q, sede=sede) }}"
                class="btq-socio-pill {% if socio_id == s.id %}active-{{ s.color_badge }}{% endif %}">
                 {{ s.nombre }}
             </a>
             {% endfor %}
+            <span class="mx-1 text-muted">|</span>
+            <span class="btq-eyebrow me-1"><i class="fa-solid fa-location-dot me-1" style="color: var(--btq-gold);"></i>Sede:</span>
+            <a href="{{ url_for('inventory_bp.index', socio_id=socio_id, q=q, sede='todas') }}" class="btq-socio-pill {% if sede == 'todas' %}active-all{% endif %}">Todas</a>
+            <a href="{{ url_for('inventory_bp.index', socio_id=socio_id, q=q, sede='bogota') }}" class="btq-socio-pill {% if sede == 'bogota' %}active-all{% endif %}">Bogotá</a>
+            <a href="{{ url_for('inventory_bp.index', socio_id=socio_id, q=q, sede='bucaramanga') }}" class="btq-socio-pill {% if sede == 'bucaramanga' %}active-all{% endif %}" style="{% if sede == 'bucaramanga' %}background-color: #B69354; border-color: #B69354; color: #18181B;{% endif %}">Bucaramanga</a>
         </div>
         <small class="fw-semibold" style="color: var(--btq-muted); font-size: 0.78rem;">
             Mostrando <span id="visibleCount" style="color: var(--btq-charcoal); font-weight: 700;">{% if q %}{{ paginacion.total }}{% else %}{{ productos|length }}{% endif %}</span>
@@ -521,7 +532,10 @@
         <table class="table btq-table mb-0">
             <thead>
                 <tr>
-                    <th width="130" class="ps-4">SKU</th>
+                    <th width="42" class="ps-3 text-center">
+                        <input type="checkbox" class="form-check-input" id="checkAllInv" title="Seleccionar todos" style="cursor: pointer;">
+                    </th>
+                    <th width="120">SKU</th>
                     <th>Fragancia</th>
                     <th width="155" class="text-center">Stock</th>
                     <th width="145" class="text-end">Precio Costo</th>
@@ -538,16 +552,39 @@
                     data-sku="{{ p.sku|lower }}"
                     data-nombre="{{ p.nombre|lower }}"
                     data-variantes="{% if p.variantes %}{% for v in p.variantes %}{{ v.nombre_variante|lower }} {% endfor %}{% endif %}">
-                    <td class="ps-4 text-nowrap" style="color: var(--btq-muted);">
+                    <td class="ps-3 text-center">
+                        <input type="checkbox"
+                               class="form-check-input inv-select-check"
+                               value="{{ p.id }}"
+                               data-nombre="{{ p.nombre }}"
+                               data-sku="{{ p.sku }}"
+                               data-socio="{{ p.socio.nombre if p.socio else '' }}"
+                               data-bog="{{ p.stock_bogota }}"
+                               data-bga="{{ p.stock_bucaramanga or 0 }}"
+                               style="cursor: pointer;">
+                    </td>
+                    <td class="text-nowrap" style="color: var(--btq-muted);">
                         <small class="fw-semibold">{{ p.sku }}</small>
                     </td>
                     <td>
                         <div class="fw-bold" style="color: var(--btq-charcoal); font-size: 0.95rem;">{{ p.nombre }}</div>
-                        {% if p.socio %}
-                        <span class="badge badge-socio-{{ p.socio.color_badge }} rounded-2 px-2 py-1 mt-1" style="font-size: 0.7rem; font-weight: 600;">
-                            {{ p.socio.nombre }}
-                        </span>
-                        {% endif %}
+                        <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
+                            {% if p.socio %}
+                            <span class="badge badge-socio-{{ p.socio.color_badge }} rounded-2 px-2 py-1" style="font-size: 0.7rem; font-weight: 600;">
+                                {{ p.socio.nombre }}
+                            </span>
+                            {% endif %}
+                            {% if p.stock_bogota > 0 %}
+                            <span class="badge rounded-2 px-2 py-1" style="font-size: 0.68rem; background-color: #EEF2F7; color: #1E3A5F; border: 1px solid #CBD5E1;">
+                                📍 Bogotá: {{ p.stock_bogota }}
+                            </span>
+                            {% endif %}
+                            {% if (p.stock_bucaramanga or 0) > 0 %}
+                            <span class="badge rounded-2 px-2 py-1" style="font-size: 0.68rem; background-color: #FEF7E6; color: #9A7B3E; border: 1px solid #E5C158;">
+                                📍 Bucaramanga: {{ p.stock_bucaramanga }}
+                            </span>
+                            {% endif %}
+                        </div>
                     </td>
                     <td class="text-center">
                         <span class="btq-stock-ok">{{ p.total_stock }} uds.</span>
@@ -587,6 +624,13 @@
                     </td>
                     <td class="text-end pe-4 text-nowrap">
                         <div class="d-inline-flex align-items-center justify-content-end gap-2">
+                            <button type="button"
+                                    class="btq-action-btn"
+                                    title="Trasladar Bogotá / Bucaramanga"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#modalTrasladar{{ p.id }}">
+                                <i class="fa-solid fa-truck-fast" style="font-size: 0.85rem; color: var(--btq-gold);"></i>
+                            </button>
                             <a href="{{ url_for('inventory_bp.ver_producto', id=p.id) }}"
                                class="btq-action-btn"
                                title="Ver detalle">
@@ -610,7 +654,7 @@
                 </tr>
                 {% else %}
                 <tr>
-                    <td colspan="7" class="text-center py-5 text-muted">
+                    <td colspan="8" class="text-center py-5 text-muted">
                         <i class="fa-solid fa-spray-can-sparkles fs-2 mb-3" style="color: var(--btq-gold);"></i>
                         <p class="mb-0">
                             {% if q %}
@@ -920,5 +964,280 @@ document.addEventListener('DOMContentLoaded', function() {
         filterLocalTable(searchInput.value.toLowerCase().trim());
     }
 });
+</script>
+{% for p in productos %}
+<div class="modal fade" id="modalTrasladar{{ p.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 12px;">
+            <form method="POST" action="{{ url_for('inventory_bp.trasladar_producto', id=p.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header border-bottom">
+                    <h5 class="btq-serif fw-bold mb-0">Trasladar · {{ p.nombre }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="d-flex justify-content-between p-3 rounded-3 mb-3" style="background: var(--btq-ivory); border: 1px solid var(--btq-border);">
+                        <div><small class="text-muted d-block">En Bogotá</small><strong class="fs-5">{{ p.stock_bogota }} uds.</strong></div>
+                        <div class="text-end"><small class="text-muted d-block">En Bucaramanga</small><strong class="fs-5" style="color: #9A7B3E;">{{ p.stock_bucaramanga or 0 }} uds.</strong></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label btq-eyebrow">Dirección del Traslado</label>
+                        <select name="direccion" class="form-select fw-semibold">
+                            <option value="bog_to_bga">Bogotá → Bucaramanga (Enviar)</option>
+                            {% if (p.stock_bucaramanga or 0) > 0 %}
+                            <option value="bga_to_bog">Bucaramanga → Bogotá (Retornar)</option>
+                            {% endif %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label btq-eyebrow">Cantidad</label>
+                        <input type="number" name="cantidad" class="form-control fw-bold" min="1" max="{{ p.total_stock }}" value="1" required>
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label btq-eyebrow">Observación / Guía (Opcional)</label>
+                        <input type="text" name="observacion" class="form-control" placeholder="Ej: Envío caja #1 a Bucaramanga">
+                    </div>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btq-btn-primary">Confirmar Traslado</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<!-- Modal Envío en Lote a Bucaramanga -->
+<div class="modal fade" id="modalEnvioLoteBga" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 12px;">
+            <form method="POST" action="{{ url_for('inventory_bp.trasladar_lote') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header border-bottom">
+                    <h5 class="btq-serif fw-bold mb-0"><i class="fa-solid fa-truck-fast me-2" style="color: var(--btq-gold);"></i>Enviar Varios Productos a Bucaramanga</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label btq-eyebrow">Observación / Nota de Envío</label>
+                        <input type="text" name="observacion" class="form-control" placeholder="Ej: Despacho semana Bucaramanga">
+                    </div>
+                    <input type="text" id="filtroLoteBga" class="form-control form-control-sm mb-3" placeholder="Filtrar fragancia por nombre o socio...">
+                    <div class="table-responsive" style="max-height: 360px;">
+                        <table class="table table-sm align-middle">
+                            <thead>
+                                <tr class="text-muted small">
+                                    <th>Fragancia</th>
+                                    <th class="text-center">Disp. Bogotá</th>
+                                    <th class="text-center" style="width: 120px;">Enviar</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for pt in productos_trasladables %}
+                                <tr class="fila-lote-bga" data-text="{{ (pt.nombre ~ ' ' ~ pt.sku ~ ' ' ~ (pt.socio.nombre if pt.socio else ''))|lower }}">
+                                    <td>
+                                        <div class="fw-semibold small">{{ pt.nombre }}</div>
+                                        <small class="text-muted">{{ pt.sku }} · {{ pt.socio.nombre if pt.socio else '' }}</small>
+                                    </td>
+                                    <td class="text-center fw-bold">{{ pt.stock_bogota }}</td>
+                                    <td class="text-center">
+                                        <input type="hidden" name="product_id[]" value="{{ pt.id }}">
+                                        <input type="number" name="cantidad[]" class="form-control form-control-sm text-center fw-bold" min="0" max="{{ pt.stock_bogota }}" value="0">
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btq-btn-primary">Confirmar Envío a Bucaramanga</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Historial de Envíos / Traslados -->
+<div class="modal fade" id="modalHistorialEnvios" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 12px;">
+            <div class="modal-header border-bottom">
+                <h5 class="btq-serif fw-bold mb-0"><i class="fa-solid fa-clock-rotate-left me-2" style="color: var(--btq-gold);"></i>Historial de Envíos Bogotá ↔ Bucaramanga</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr class="text-muted small">
+                                <th>Fecha</th>
+                                <th>Fragancia</th>
+                                <th class="text-center">Movimiento</th>
+                                <th class="text-center">Cant.</th>
+                                <th>Nota</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for t in traslados_recientes %}
+                            <tr>
+                                <td class="small text-muted">{{ t.fecha.strftime('%d/%m/%Y %H:%M') }}</td>
+                                <td class="fw-semibold small">{{ t.producto.nombre if t.producto else 'Producto' }}</td>
+                                <td class="text-center small">
+                                    {% if t.destino == 'bucaramanga' %}
+                                    <span class="badge rounded-2" style="background-color: #B69354; color: #18181B;">Bogotá → Bucaramanga</span>
+                                    {% else %}
+                                    <span class="badge rounded-2" style="background-color: #1E3A5F; color: #fff;">Bucaramanga → Bogotá</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center fw-bold">{{ t.cantidad }}</td>
+                                <td class="small text-muted">{{ t.observacion or '—' }}</td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="5" class="text-center text-muted py-4">Aún no se han registrado traslados entre sedes.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Barra Flotante para Traslado de Productos Seleccionados -->
+<div id="floatingTransferBar" class="position-fixed bottom-0 start-50 translate-middle-x mb-3 px-4 py-3 rounded-pill shadow-lg align-items-center gap-3" style="display: none; z-index: 1060; background: #18181B; color: #F8F7F4; border: 1px solid #B69354;">
+    <span class="small fw-bold">
+        <i class="fa-solid fa-boxes-stacked text-warning me-1"></i>
+        <span id="invSelectedCount">0</span> producto(s) seleccionados
+    </span>
+    <button type="button" class="btn btn-sm fw-bold rounded-pill px-3" style="background: #B69354; color: #18181B;" onclick="abrirModalTrasladoSeleccionados()">
+        <i class="fa-solid fa-truck-fast me-1"></i> Trasladar Seleccionados
+    </button>
+    <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-2" onclick="limpiarSeleccionInv()" title="Limpiar selección">
+        <i class="fa-solid fa-xmark"></i>
+    </button>
+</div>
+
+<!-- Modal Trasladar Productos Seleccionados -->
+<div class="modal fade" id="modalTrasladarSeleccionados" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 12px;">
+            <form method="POST" action="{{ url_for('inventory_bp.trasladar_lote') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header border-bottom">
+                    <h5 class="btq-serif fw-bold mb-0"><i class="fa-solid fa-truck-fast me-2" style="color: var(--btq-gold);"></i>Trasladar Productos Seleccionados</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label btq-eyebrow">Dirección del Traslado</label>
+                            <select name="direccion" id="selDireccionLote" class="form-select fw-semibold" onchange="actualizarMaximosLoteSeleccionado()">
+                                <option value="bog_to_bga">Bogotá → Bucaramanga (Enviar)</option>
+                                <option value="bga_to_bog">Bucaramanga → Bogotá (Retornar)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label btq-eyebrow">Nota / Guía de Envío</label>
+                            <input type="text" name="observacion" class="form-control" placeholder="Ej: Despacho #2 a Bucaramanga">
+                        </div>
+                    </div>
+                    <div class="table-responsive" style="max-height: 360px;">
+                        <table class="table table-sm align-middle">
+                            <thead>
+                                <tr class="text-muted small">
+                                    <th>Fragancia</th>
+                                    <th class="text-center" id="colDispLote">Disp. Bogotá</th>
+                                    <th class="text-center" style="width: 130px;">Cantidad a enviar</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyTrasladoSeleccionados"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btq-btn-primary">Confirmar Envío</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('filtroLoteBga')?.addEventListener('input', function() {
+    const q = this.value.toLowerCase().trim();
+    document.querySelectorAll('.fila-lote-bga').forEach(tr => {
+        tr.style.display = (!q || (tr.dataset.text || '').includes(q)) ? '' : 'none';
+    });
+});
+
+function actualizarBarraInv() {
+    const checks = Array.from(document.querySelectorAll('.inv-select-check:checked'));
+    const bar = document.getElementById('floatingTransferBar');
+    const countEl = document.getElementById('invSelectedCount');
+    if (countEl) countEl.textContent = checks.length;
+    if (bar) bar.style.display = checks.length > 0 ? 'flex' : 'none';
+}
+
+document.getElementById('checkAllInv')?.addEventListener('change', function() {
+    const checked = this.checked;
+    document.querySelectorAll('.inv-select-check').forEach(cb => cb.checked = checked);
+    actualizarBarraInv();
+});
+
+document.addEventListener('change', function(e) {
+    if (e.target && e.target.classList.contains('inv-select-check')) {
+        actualizarBarraInv();
+    }
+});
+
+function limpiarSeleccionInv() {
+    document.querySelectorAll('.inv-select-check').forEach(cb => cb.checked = false);
+    const allCb = document.getElementById('checkAllInv');
+    if (allCb) allCb.checked = false;
+    actualizarBarraInv();
+}
+
+function abrirModalTrasladoSeleccionados() {
+    const checks = Array.from(document.querySelectorAll('.inv-select-check:checked'));
+    if (!checks.length) return;
+    const tbody = document.getElementById('tbodyTrasladoSeleccionados');
+    tbody.innerHTML = checks.map(cb => {
+        const bog = parseInt(cb.dataset.bog || '0', 10);
+        const bga = parseInt(cb.dataset.bga || '0', 10);
+        return `<tr class="fila-sel-lote" data-bog="${bog}" data-bga="${bga}">
+            <td>
+                <div class="fw-semibold small">${cb.dataset.nombre}</div>
+                <small class="text-muted">${cb.dataset.sku} · ${cb.dataset.socio}</small>
+            </td>
+            <td class="text-center fw-bold td-disp-lote">${bog}</td>
+            <td class="text-center">
+                <input type="hidden" name="product_id[]" value="${cb.value}">
+                <input type="number" name="cantidad[]" class="form-control form-control-sm text-center fw-bold inp-cant-lote" min="0" max="${bog}" value="${bog > 0 ? 1 : 0}">
+            </td>
+        </tr>`;
+    }).join('');
+    actualizarMaximosLoteSeleccionado();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalTrasladarSeleccionados')).show();
+}
+
+function actualizarMaximosLoteSeleccionado() {
+    const dir = document.getElementById('selDireccionLote')?.value || 'bog_to_bga';
+    const colHdr = document.getElementById('colDispLote');
+    if (colHdr) colHdr.textContent = dir === 'bga_to_bog' ? 'Disp. Bucaramanga' : 'Disp. Bogotá';
+    document.querySelectorAll('.fila-sel-lote').forEach(tr => {
+        const disp = parseInt(dir === 'bga_to_bog' ? tr.dataset.bga : tr.dataset.bog, 10) || 0;
+        const tdDisp = tr.querySelector('.td-disp-lote');
+        const inp = tr.querySelector('.inp-cant-lote');
+        if (tdDisp) tdDisp.textContent = disp;
+        if (inp) {
+            inp.max = disp;
+            if (parseInt(inp.value || '0', 10) > disp) inp.value = disp;
+        }
+    });
+}
 </script>
 {% endblock %}

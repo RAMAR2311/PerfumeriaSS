@@ -32,12 +32,16 @@ def vendedores():
         else:
             try:
                 # Se aplica un hash a la contraseña para evitar guardar texto plano, previniendo exposición en caso de brechas
+                sede = request.form.get('sede', 'bogota').strip().lower()
+                if sede not in ['bogota', 'bucaramanga']:
+                    sede = 'bogota'
                 nuevo_usuario = User(
                     nombre=nombre.strip(),
                     email=email.strip(),
                     telefono=telefono.strip() if telefono else None,
                     password_hash=generate_password_hash(password),
-                    rol=rol
+                    rol=rol,
+                    sede=sede
                 )
                 db.session.add(nuevo_usuario)
                 db.session.commit()
@@ -107,6 +111,9 @@ def editar_vendedor(id):
     usuario.nombre = nombre
     usuario.email = email
     usuario.telefono = telefono
+    sede = request.form.get('sede', 'bogota').strip().lower()
+    if sede in ['bogota', 'bucaramanga']:
+        usuario.sede = sede
 
     if nueva_password:
         usuario.password_hash = generate_password_hash(nueva_password)

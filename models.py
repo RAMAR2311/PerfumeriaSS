@@ -96,6 +96,7 @@ class User(UserMixin, db.Model):
     password_hash = db.Column(db.String(256), nullable=False)
     rol = db.Column(db.String(50), nullable=False, default='vendedor')
     socio_id = db.Column(db.Integer, db.ForeignKey('socios.id'), nullable=True, index=True)
+    sede = db.Column(db.String(30), nullable=False, default='bogota', server_default='bogota')
     
     socio = db.relationship('Socio', backref='usuarios', lazy=True)
     ventas = db.relationship('Sale', backref='vendedor', lazy=True)
@@ -122,6 +123,7 @@ class Product(db.Model):
     sku = db.Column(db.String(50), nullable=False, index=True)
     tipo_inventario = db.Column(db.String(50), nullable=False, server_default='tienda') # 'tienda' o 'bodega'
     cantidad_stock = db.Column(db.Integer, nullable=False, default=0)
+    stock_bucaramanga = db.Column(db.Integer, nullable=False, default=0, server_default='0')
     precio_costo = db.Column(db.Numeric(10, 2), nullable=False, default=0.00) # El Costo de Bodega
     precio_minimo = db.Column(db.Numeric(10, 2), nullable=False)
     precio_sugerido = db.Column(db.Numeric(10, 2), nullable=False)
@@ -144,6 +146,10 @@ class Product(db.Model):
         if self.variantes:
             return sum(v.cantidad_stock for v in self.variantes)
         return self.cantidad_stock
+
+    @property
+    def stock_bogota(self):
+        return max(0, int(self.total_stock or 0) - int(self.stock_bucaramanga or 0))
 
     @property
     def rango_precios(self):
@@ -213,6 +219,7 @@ class Sale(db.Model):
     monto_abonado = db.Column(db.Numeric(10, 2), nullable=False, default=0.0)
     saldo_pendiente = db.Column(db.Numeric(10, 2), nullable=False, default=0.0)
     estado_pago = db.Column(db.String(30), nullable=False, default='pagado', server_default='pagado')
+    sede = db.Column(db.String(30), nullable=False, default='bogota', server_default='bogota', index=True)
 
     
     detalles = db.relationship('SaleDetail', backref='venta', lazy=True, cascade="all, delete-orphan")
@@ -292,6 +299,28 @@ class CreditReturn(db.Model):
 
     def __init__(self, **kwargs):
         super(CreditReturn, self).__init__(**kwargs)
+
+
+class InventoryTransfer(db.Model):
+    """Historial de traslados de mercancía entre Bogotá y Bucaramanga."""
+    __tablename__ = 'inventory_transfers'
+
+    id = db.Column(db.Integer, primary_key=True)
+    product_id = db.Column(db.Integer, db.ForeignKey('products.id'), nullable=False, index=True)
+    socio_id = db.Column(db.Integer, db.ForeignKey('socios.id'), nullable=True)
+    origen = db.Column(db.String(30), nullable=False, default='bogota')
+    destino = db.Column(db.String(30), nullable=False, default='bucaramanga')
+    cantidad = db.Column(db.Integer, nullable=False)
+    observacion = db.Column(db.String(255), nullable=True)
+    usuario_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    fecha = db.Column(db.DateTime, default=obtener_hora_bogota, index=True)
+
+    producto = db.relationship('Product', lazy=True)
+    socio = db.relationship('Socio', lazy=True)
+    usuario = db.relationship('User', lazy=True)
+
+    def __init__(self, **kwargs):
+        super(InventoryTransfer, self).__init__(**kwargs)
 
 class SaleDetail(db.Model):
     __tablename__ = 'sale_details'

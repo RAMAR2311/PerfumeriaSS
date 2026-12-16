@@ -109,12 +109,20 @@ def procesar_venta():
                 'error': f'La caja del día {fecha_venta_obj.date().strftime("%Y-%m-%d")} ya se encuentra cerrada. No es posible registrar nuevas ventas.'
             }), 400
 
+        if current_user.rol != 'admin':
+            sede = (getattr(current_user, 'sede', 'bogota') or 'bogota').strip().lower()
+        else:
+            sede = (data.get('sede') or getattr(current_user, 'sede', 'bogota') or 'bogota').strip().lower()
+        if sede not in ['bogota', 'bucaramanga']:
+            sede = 'bogota'
+
         nueva_venta = Sale(
             vendedor_id=current_user.id,
             cliente_id=cliente_id,
             monto_total=Decimal('0.00'),
             metodo_pago=metodo_pago_principal,
             es_credito=es_credito,
+            sede=sede,
             fecha_venta=fecha_venta_obj
         )
         db.session.add(nueva_venta)
@@ -208,9 +216,22 @@ def procesar_venta():
                     )
                     db.session.add(ajuste)
                 else:
-                    if cantidad_vendida > producto.cantidad_stock:
-                        raise ValueError(f"Stock insuficiente para el producto '{producto.nombre}'. Solicitado: {cantidad_vendida}, Disponible: {producto.cantidad_stock}.")
-                    
+                    if sede == 'bucaramanga':
+                        disp_bga = producto.stock_bucaramanga or 0
+                        if cantidad_vendida > disp_bga:
+                            raise ValueError(
+                                f"Stock insuficiente en Bucaramanga para '{producto.nombre}'. "
+                                f"Solicitado: {cantidad_vendida}, En Bucaramanga: {disp_bga} (En Bogotá: {producto.stock_bogota})."
+                            )
+                        producto.stock_bucaramanga = disp_bga - cantidad_vendida
+                    else:
+                        disp_bog = producto.stock_bogota
+                        if cantidad_vendida > disp_bog:
+                            raise ValueError(
+                                f"Stock insuficiente en Bogotá para '{producto.nombre}'. "
+                                f"Solicitado: {cantidad_vendida}, En Bogotá: {disp_bog} (En Bucaramanga: {producto.stock_bucaramanga or 0})."
+                            )
+
                     stock_anterior = producto.cantidad_stock
                     producto.cantidad_stock -= cantidad_vendida
                     precio_limite_autorizado = producto.precio_costo if current_user.rol == 'admin' else producto.precio_minimo
@@ -462,6 +483,12 @@ def api_search_products():
                 break
                 
         if coincide_todo:
+            if current_user.rol != 'admin':
+                sede_usr = (getattr(current_user, 'sede', 'bogota') or 'bogota').strip().lower()
+                if sede_usr == 'bucaramanga' and (p.stock_bucaramanga or 0) <= 0:
+                    continue
+                if sede_usr != 'bucaramanga' and p.stock_bogota <= 0:
+                    continue
             productos_filtrados.append(p)
     
     # Asegurar que la coincidencia exacta de SKU vaya de primera si existe
@@ -511,6 +538,8 @@ def api_search_products():
             'socio_color': p.socio.color_badge if p.socio else 'secondary',
             'tipo_inventario': p.tipo_inventario,
             'cantidad_stock': p.total_stock,
+            'stock_bogota': p.stock_bogota,
+            'stock_bucaramanga': p.stock_bucaramanga or 0,
             'precio_minimo': p_minimo,
             'precio_sugerido': p_sugerido,
             'precio_costo': p_costo,
@@ -546,6 +575,13 @@ def api_buscar_producto(sku):
     
     if not producto:
         return jsonify({'error': f"Código o producto '{sku_clean}' no encontrado en la tienda"}), 404
+
+    if not is_admin:
+        sede_usr = (getattr(current_user, 'sede', 'bogota') or 'bogota').strip().lower()
+        if sede_usr == 'bucaramanga' and (producto.stock_bucaramanga or 0) <= 0:
+            return jsonify({'error': f"'{producto.nombre}' no tiene stock disponible en Bucaramanga."}), 404
+        if sede_usr != 'bucaramanga' and producto.stock_bogota <= 0:
+            return jsonify({'error': f"'{producto.nombre}' no tiene stock disponible en Bogotá."}), 404
         
     variantes_data = []
     for v in producto.variantes:
@@ -573,6 +609,8 @@ def api_buscar_producto(sku):
         'socio_color': producto.socio.color_badge if producto.socio else 'secondary',
         'tipo_inventario': producto.tipo_inventario,
         'cantidad_stock': producto.total_stock,
+        'stock_bogota': producto.stock_bogota,
+        'stock_bucaramanga': producto.stock_bucaramanga or 0,
         'precio_costo': float(producto.precio_costo or 0),
         'precio_minimo': float(producto.precio_minimo or 0),
         'precio_limite': max(float(producto.precio_costo or 0), float(producto.precio_minimo or 0) - 100000.0),
@@ -787,6 +825,8 @@ def eliminar_venta(sale_id):
                 if producto:
                     stock_anterior = producto.cantidad_stock
                     producto.cantidad_stock += detalle.cantidad_vendida
+                    if venta.sede == 'bucaramanga':
+                        producto.stock_bucaramanga = (producto.stock_bucaramanga or 0) + detalle.cantidad_vendida
                     
                     ajuste = StockAdjustment(
                         product_id=producto.id,
@@ -1031,6 +1071,12 @@ def caja_visual():
     from models import obtener_hora_bogota
     hoy_bogota = obtener_hora_bogota()
     productos = Product.query.filter(Product.tipo_inventario == 'tienda', Product.activo.is_(True)).order_by(Product.nombre.asc()).all()
+    if current_user.rol != 'admin':
+        sede_usr = (getattr(current_user, 'sede', 'bogota') or 'bogota').strip().lower()
+        if sede_usr == 'bucaramanga':
+            productos = [p for p in productos if (p.stock_bucaramanga or 0) > 0]
+        else:
+            productos = [p for p in productos if p.stock_bogota > 0]
     clientes = Cliente.query.filter(Cliente.activo.is_(True)).order_by(Cliente.nombre_o_razon_social.asc()).all()
     socios = Socio.query.filter_by(activo=True).order_by(Socio.id).all()
     return render_template('sales/caja_visual.html', productos=productos, clientes=clientes, socios=socios, hoy=hoy_bogota.strftime('%Y-%m-%d'))

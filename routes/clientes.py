@@ -481,6 +481,8 @@ def devolver_unidades(id, sale_id):
                 if producto:
                     ant = producto.cantidad_stock or 0
                     producto.cantidad_stock = ant + cant_dev
+                    if venta.sede == 'bucaramanga':
+                        producto.stock_bucaramanga = (producto.stock_bucaramanga or 0) + cant_dev
                     db.session.add(StockAdjustment(
                         product_id=producto.id,
                         admin_id=current_user.id,

@@ -284,6 +284,9 @@
                 <tr>
                     <td class="fw-bold text-brand-black align-middle">
                         Ticket #{{ "%05d"|format(venta.id) }}
+                        <span class="badge d-block mt-1" style="font-size: 0.66rem; background-color: {{ '#B69354' if venta.sede == 'bucaramanga' else '#1E3A5F' }}; color: {{ '#18181B' if venta.sede == 'bucaramanga' else '#fff' }};">
+                            📍 {{ 'Bucaramanga' if venta.sede == 'bucaramanga' else 'Bogotá' }}
+                        </span>
                         {% if venta.es_credito %}
                             <span class="badge bg-warning text-dark d-block mt-1" style="font-size: 0.68rem;">CRÉDITO</span>
                         {% endif %}

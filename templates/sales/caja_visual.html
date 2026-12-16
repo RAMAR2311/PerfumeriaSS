@@ -346,7 +346,7 @@
                  data-sku="{{ p.sku }}"
                  data-variants='{{ vars_data|tojson|safe }}'>
                 <div class="card h-100 border shadow-sm product-card {{ 'out-of-stock cursor-not-allowed' if total_stock <= 0 else 'cursor-pointer' }}" 
-                     data-product='{{ {"id": p.id, "nombre": p.nombre, "sku": p.sku, "socio_id": p.socio_id, "socio_nombre": (p.socio.nombre if p.socio else ""), "socio_color": (p.socio.color_badge if p.socio else "secondary"), "precio_costo": (p.precio_costo|float if p.precio_costo else 0), "precio_sugerido": p.precio_sugerido or 0, "precio_minimo": p.precio_minimo or 0, "cantidad_stock": total_stock, "tipo_inventario": p.tipo_inventario}|tojson|safe }}'
+                     data-product='{{ {"id": p.id, "nombre": p.nombre, "sku": p.sku, "socio_id": p.socio_id, "socio_nombre": (p.socio.nombre if p.socio else ""), "socio_color": (p.socio.color_badge if p.socio else "secondary"), "precio_costo": (p.precio_costo|float if p.precio_costo else 0), "precio_sugerido": p.precio_sugerido or 0, "precio_minimo": p.precio_minimo or 0, "cantidad_stock": total_stock, "stock_bogota": p.stock_bogota, "stock_bucaramanga": (p.stock_bucaramanga or 0), "tipo_inventario": p.tipo_inventario}|tojson|safe }}'
                      data-variants='{{ vars_data|tojson|safe }}'
                      onclick="handleProductClick(this)">
                     
@@ -403,8 +403,19 @@
                             <h5 class="fw-bolder mb-1" style="color: var(--brand-pink); font-size: 1.08rem;">${{ p.precio_sugerido|cop }}</h5>
                             <small class="d-flex align-items-center justify-content-center gap-1" style="font-size: 0.76rem;">
                                 <i class="fa-solid fa-box text-secondary"></i>
-                                <span class="{{ 'text-danger fw-bold' if total_stock <= 0 else 'text-muted' }}">{{ total_stock }} en stock</span>
+                                {% if current_user.rol != 'admin' %}
+                                    {% set stock_sede = (p.stock_bucaramanga or 0) if current_user.sede == 'bucaramanga' else p.stock_bogota %}
+                                    <span class="{{ 'text-danger fw-bold' if stock_sede <= 0 else 'text-muted' }}">{{ stock_sede }} en stock</span>
+                                {% else %}
+                                    <span class="{{ 'text-danger fw-bold' if total_stock <= 0 else 'text-muted' }}">{{ total_stock }} en stock</span>
+                                {% endif %}
                             </small>
+                            {% if current_user.rol == 'admin' and (p.stock_bucaramanga or 0) > 0 %}
+                            <div class="d-flex justify-content-center gap-1 mt-1 flex-wrap">
+                                <span class="badge rounded-2 px-1 py-0" style="font-size: 0.64rem; background-color: #1E3A5F; color: #fff;">BOG: {{ p.stock_bogota }}</span>
+                                <span class="badge rounded-2 px-1 py-0" style="font-size: 0.64rem; background-color: #B69354; color: #18181B;">BGA: {{ p.stock_bucaramanga }}</span>
+                            </div>
+                            {% endif %}
                         </div>
                     </div>
                 </div>
@@ -471,6 +482,24 @@
                 <input type="date" id="fecha_venta_input" class="form-control form-control-sm bg-light border shadow-none" value="{{ hoy }}">
             </div>
             {% endif %}
+
+            <!-- Selector: Sede de Facturación (Bogotá vs Bucaramanga) -->
+            <div class="mb-3">
+                <label class="form-label fw-bold text-brand-black small text-uppercase mb-1">
+                    <i class="fa-solid fa-location-dot me-1 text-warning"></i>Sede de Facturación
+                </label>
+                {% if current_user.rol == 'admin' %}
+                <select id="vc_sede_venta" class="form-select form-select-sm bg-light fw-semibold">
+                    <option value="bogota" {% if (current_user.sede or 'bogota') != 'bucaramanga' %}selected{% endif %}>📍 Bogotá (Principal)</option>
+                    <option value="bucaramanga" {% if current_user.sede == 'bucaramanga' %}selected{% endif %}>📍 Bucaramanga</option>
+                </select>
+                {% else %}
+                <input type="hidden" id="vc_sede_venta" value="{{ current_user.sede or 'bogota' }}">
+                <div class="px-3 py-2 rounded-3 bg-light border fw-bold small" style="color: #18181B;">
+                    📍 {{ 'Bucaramanga' if current_user.sede == 'bucaramanga' else 'Bogotá (Principal)' }}
+                </div>
+                {% endif %}
+            </div>
 
             <!-- Selector: Quién concretó la venta (Ventas Cruzadas 50/50) -->
             <div class="mb-3">
@@ -1012,11 +1041,19 @@
             }
             modalInstance.show();
         } else {
-            if (pData.cantidad_stock <= 0) {
-                showToast(`⚠️ "${pData.nombre}" no tiene stock disponible en tienda.`, 'warning');
+            const sedeSel = document.getElementById('vc_sede_venta')?.value || 'bogota';
+            const dispSede = (sedeSel === 'bucaramanga') ? Number(pData.stock_bucaramanga || 0) : Number(pData.stock_bogota ?? pData.cantidad_stock ?? 0);
+            if (dispSede <= 0) {
+                if (sedeSel === 'bogota' && Number(pData.stock_bucaramanga || 0) > 0) {
+                    showToast(`⚠️ "${pData.nombre}" no tiene stock en Bogotá (${pData.stock_bucaramanga} uds. están en Bucaramanga).`, 'warning', 4000);
+                } else if (sedeSel === 'bucaramanga' && Number(pData.stock_bogota || 0) > 0) {
+                    showToast(`⚠️ "${pData.nombre}" no tiene stock en Bucaramanga (${pData.stock_bogota} uds. están en Bogotá).`, 'warning', 4000);
+                } else {
+                    showToast(`⚠️ "${pData.nombre}" no tiene stock disponible en tienda.`, 'warning');
+                }
                 return;
             }
-            addToCart(pData.id, null, pData.nombre, pData.sku, pData.precio_sugerido, pData.cantidad_stock, null, pData.precio_minimo || 0, pData.precio_costo || 0, pData.socio_id || null, pData.socio_nombre || '', pData.socio_color || 'secondary');
+            addToCart(pData.id, null, pData.nombre, pData.sku, pData.precio_sugerido, dispSede, null, pData.precio_minimo || 0, pData.precio_costo || 0, pData.socio_id || null, pData.socio_nombre || '', pData.socio_color || 'secondary');
         }
     }
 
@@ -1980,6 +2017,7 @@
                 })),
                 pagos: pagosPayload,
                 socio_vendedor_id: document.getElementById('vc_socio_vendedor_id')?.value || '',
+                sede: document.getElementById('vc_sede_venta')?.value || 'bogota',
                 es_credito: esCredito,
                 cliente_id: esCredito ? clienteIdCredito : posClienteId,
                 abono_inicial: abonoInicialCredito,
@@ -2042,7 +2080,7 @@
         handleMetodoPagoChange();
     });
     // Fallback directo por si el DOM ya estaba listo
-    handleMetodoPagoChange();
+    try { handleMetodoPagoChange(); } catch (e) { console.error(e); }
 
     document.addEventListener('show.bs.modal', function(e) {
         if (!e.target || e.target.id !== 'modalNuevoClienteVC') return;
@@ -2056,92 +2094,6 @@
         }
     });
 
-    window.guardarClienteRapidoVC = async function(btnGuardar) {
-        const nombreEl = document.getElementById('vc_nuevo_cliente_nombre');
-        const telEl = document.getElementById('vc_nuevo_cliente_telefono');
-        const docEl = document.getElementById('vc_nuevo_cliente_documento');
-        const socioEl = document.getElementById('vc_nuevo_cliente_socio_id');
-        const alertEl = document.getElementById('vc_nuevo_cliente_alert');
-        if (alertEl) { alertEl.classList.add('d-none'); alertEl.textContent = ''; }
-
-        const nombre = (nombreEl?.value || '').trim();
-        const telefono = (telEl?.value || '').trim();
-        const documento = (docEl?.value || '').trim();
-        const socio_id = socioEl?.value || '';
-        const showModalErr = (msg) => {
-            if (alertEl) {
-                alertEl.textContent = msg;
-                alertEl.classList.remove('d-none');
-            }
-            showToast(msg, 'danger');
-        };
-
-        if (!nombre) {
-            showModalErr('El nombre del cliente es obligatorio.');
-            if (nombreEl) nombreEl.focus();
-            return;
-        }
-
-        const btn = btnGuardar || document.getElementById('btn_guardar_cliente_vc');
-        const origText = btn ? btn.innerHTML : '';
-        if (btn) {
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> Guardando...';
-        }
-
-        const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || csrf_token;
-        try {
-            const resp = await fetch('/sales/api/clientes', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': token },
-                body: JSON.stringify({ nombre, telefono, documento, socio_id })
-            });
-            const contentType = resp.headers.get('content-type') || '';
-            if (!contentType.includes('application/json')) {
-                showModalErr('La sesión expiró o hubo un problema de seguridad (recarga la página e intenta de nuevo).');
-                return;
-            }
-            const data = await resp.json();
-            if (!resp.ok) {
-                showModalErr(data.error || 'Error al crear cliente.');
-                return;
-            }
-
-            const sel = document.getElementById('vc_cliente_id');
-            if (sel) {
-                let opt = Array.from(sel.options).find(o => String(o.value) === String(data.id));
-                if (!opt) {
-                    opt = document.createElement('option');
-                    opt.value = data.id;
-                    opt.text = data.telefono ? `${data.nombre} (${data.telefono})` : data.nombre;
-                    opt.setAttribute('data-search', `${data.nombre} ${data.telefono || ''}`.toLowerCase());
-                    sel.appendChild(opt);
-                }
-                sel.value = data.id;
-            }
-
-            if (typeof seleccionarCompradorVC === 'function') {
-                seleccionarCompradorVC(data);
-            }
-            if (nombreEl) nombreEl.value = '';
-            if (telEl) telEl.value = '';
-            if (docEl) docEl.value = '';
-
-            const modalEl = document.getElementById('modalNuevoClienteVC');
-            if (modalEl && window.bootstrap) {
-                const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
-                modal.hide();
-            }
-            showToast(`Cliente "${data.nombre}" creado y seleccionado.`, 'success');
-        } catch (err) {
-            showModalErr('Error de conexión al crear cliente.');
-        } finally {
-            if (btn) {
-                btn.disabled = false;
-                btn.innerHTML = origText || 'Guardar y Seleccionar';
-            }
-        }
-    };
     window.confirmarSocioVentaMixtaVC = function(socioId) {
         const svEl = document.getElementById('vc_socio_vendedor_id');
         if (svEl) svEl.value = socioId;
@@ -2195,7 +2147,7 @@
                     <input type="text" id="vc_nuevo_cliente_nombre" class="form-control bg-light border-0" placeholder="Ej: Laura Gómez" required>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label fw-bold">Teléfono / WhatsApp</label>
+                    <label class="form-label fw-bold">Teléfono / WhatsApp <span class="text-muted fw-normal small">(Opcional)</span></label>
                     <input type="text" id="vc_nuevo_cliente_telefono" class="form-control bg-light border-0" placeholder="Ej: 3001234567">
                 </div>
                 <div class="mb-3">
@@ -2219,4 +2171,94 @@
         </div>
     </div>
 </div>
+
+<!-- Script aislado garantizado para Guardar Cliente Rápido -->
+<script>
+    window.guardarClienteRapidoVC = async function(btnGuardar) {
+        const nombreEl = document.getElementById('vc_nuevo_cliente_nombre');
+        const telEl = document.getElementById('vc_nuevo_cliente_telefono');
+        const docEl = document.getElementById('vc_nuevo_cliente_documento');
+        const socioEl = document.getElementById('vc_nuevo_cliente_socio_id');
+        const alertEl = document.getElementById('vc_nuevo_cliente_alert');
+        if (alertEl) { alertEl.classList.add('d-none'); alertEl.textContent = ''; }
+
+        const nombre = (nombreEl ? nombreEl.value : '').trim();
+        const telefono = (telEl ? telEl.value : '').trim();
+        const documento = (docEl ? docEl.value : '').trim();
+        const socio_id = socioEl ? socioEl.value : '';
+        const showModalErr = (msg) => {
+            if (alertEl) {
+                alertEl.textContent = msg;
+                alertEl.classList.remove('d-none');
+            }
+            if (typeof showToast === 'function') showToast(msg, 'danger');
+        };
+
+        if (!nombre) {
+            showModalErr('El nombre del cliente es obligatorio.');
+            if (nombreEl) nombreEl.focus();
+            return;
+        }
+
+        const btn = btnGuardar || document.getElementById('btn_guardar_cliente_vc');
+        const origText = btn ? btn.innerHTML : '';
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> Guardando...';
+        }
+
+        const metaToken = document.querySelector('meta[name="csrf-token"]');
+        const token = (metaToken ? metaToken.getAttribute('content') : '') || (typeof csrf_token !== 'undefined' ? csrf_token : '');
+        try {
+            const resp = await fetch('/sales/api/clientes', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': token },
+                body: JSON.stringify({ nombre, telefono, documento, socio_id })
+            });
+            const contentType = resp.headers.get('content-type') || '';
+            if (!contentType.includes('application/json')) {
+                showModalErr('La sesión expiró o hubo un problema de seguridad (recarga la página e intenta de nuevo).');
+                return;
+            }
+            const data = await resp.json();
+            if (!resp.ok) {
+                showModalErr(data.error || 'Error al crear cliente.');
+                return;
+            }
+
+            const sel = document.getElementById('vc_cliente_id');
+            if (sel) {
+                let opt = Array.from(sel.options).find(o => String(o.value) === String(data.id));
+                if (!opt) {
+                    opt = document.createElement('option');
+                    opt.value = data.id;
+                    opt.text = data.telefono ? `${data.nombre} (${data.telefono})` : data.nombre;
+                    opt.setAttribute('data-search', `${data.nombre} ${data.telefono || ''}`.toLowerCase());
+                    sel.appendChild(opt);
+                }
+                sel.value = data.id;
+            }
+
+            if (typeof seleccionarCompradorVC === 'function') {
+                seleccionarCompradorVC(data);
+            }
+            if (nombreEl) nombreEl.value = '';
+            if (telEl) telEl.value = '';
+            if (docEl) docEl.value = '';
+
+            const modalEl = document.getElementById('modalNuevoClienteVC');
+            if (modalEl && window.bootstrap) {
+                bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+            }
+            if (typeof showToast === 'function') showToast(`Cliente "${data.nombre}" creado y seleccionado.`, 'success');
+        } catch (err) {
+            showModalErr('Error de conexión al crear cliente.');
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = origText || 'Guardar y Seleccionar';
+            }
+        }
+    };
+</script>
 {% endblock %}

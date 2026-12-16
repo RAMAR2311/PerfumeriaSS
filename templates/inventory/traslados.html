@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --btq-bg: #F1EFEA;
+        --btq-ivory: #F8F7F4;
+        --btq-border: #E6E2D8;
+        --btq-charcoal: #18181B;
+        --btq-muted: #6B6860;
+        --btq-gold: #B69354;
+    }
+    body, .content-wrapper, main {
+        background-color: var(--btq-bg) !important;
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .btq-serif { font-family: 'Playfair Display', Georgia, serif; }
+    .btq-eyebrow { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--btq-muted); }
+    .btq-card {
+        background: linear-gradient(180deg, #FFFFFF 0%, #FAF8F3 100%) !important;
+        border: 1px solid var(--btq-border) !important;
+        border-radius: 10px !important;
+        box-shadow: 0 12px 30px -12px rgba(24, 24, 27, 0.1) !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4 pb-3 pt-2" style="border-bottom: 1px solid var(--btq-border);">
+    <div>
+        <div class="btq-eyebrow mb-1" style="color: var(--btq-gold);">Perfumería SS · Control Logístico</div>
+        <h1 class="btq-serif fw-bold mb-0" style="font-size: 2rem; color: var(--btq-charcoal);">Envíos y Traslados Bogotá ↔ Bucaramanga</h1>
+    </div>
+    <a href="{{ url_for('inventory_bp.index') }}" class="btn fw-semibold px-4" style="background-color: var(--btq-charcoal); color: var(--btq-ivory); border: 1px solid var(--btq-gold); border-radius: 8px;">
+        <i class="fa-solid fa-boxes-stacked me-1" style="color: #E5C158;"></i> Ir al Inventario
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+        <div class="btq-card p-4 h-100">
+            <span class="btq-eyebrow d-block mb-1">Total Movimientos</span>
+            <h2 class="btq-serif fw-bold mb-0" style="color: var(--btq-charcoal);">{{ traslados|length }}</h2>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="btq-card p-4 h-100">
+            <span class="btq-eyebrow d-block mb-1">Enviados a Bucaramanga</span>
+            <h2 class="btq-serif fw-bold mb-0" style="color: #9A7B3E;">{{ total_enviado_bga }} uds.</h2>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="btq-card p-4 h-100">
+            <span class="btq-eyebrow d-block mb-1">Retornados a Bogotá</span>
+            <h2 class="btq-serif fw-bold mb-0" style="color: #1E3A5F;">{{ total_retornado_bog }} uds.</h2>
+        </div>
+    </div>
+</div>
+
+<div class="btq-card p-3 mb-4">
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+        <span class="btq-eyebrow me-1">Dirección:</span>
+        <a href="{{ url_for('inventory_bp.traslados_historial', socio_id=socio_id) }}" class="btn btn-sm rounded-3 fw-semibold {% if not direccion %}btn-dark{% else %}btn-outline-secondary{% endif %}">Todos</a>
+        <a href="{{ url_for('inventory_bp.traslados_historial', direccion='bog_to_bga', socio_id=socio_id) }}" class="btn btn-sm rounded-3 fw-semibold {% if direccion == 'bog_to_bga' %}btn-warning text-dark{% else %}btn-outline-secondary{% endif %}">Bogotá → Bucaramanga</a>
+        <a href="{{ url_for('inventory_bp.traslados_historial', direccion='bga_to_bog', socio_id=socio_id) }}" class="btn btn-sm rounded-3 fw-semibold {% if direccion == 'bga_to_bog' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Bucaramanga → Bogotá</a>
+        <span class="mx-1 text-muted">|</span>
+        <span class="btq-eyebrow me-1">Socio:</span>
+        <a href="{{ url_for('inventory_bp.traslados_historial', direccion=direccion) }}" class="btn btn-sm rounded-3 fw-semibold {% if not socio_id %}btn-dark{% else %}btn-outline-secondary{% endif %}">Todos</a>
+        {% for s in socios %}
+        <a href="{{ url_for('inventory_bp.traslados_historial', direccion=direccion, socio_id=s.id) }}" class="btn btn-sm rounded-3 fw-semibold {% if socio_id != s.id %}btn-outline-secondary{% endif %}" style="{% if socio_id == s.id %}background-color: {{ '#6B2D38' if s.color_badge == 'purple' else '#1E3A5F' }}; color: #fff; border-color: transparent;{% endif %}">{{ s.nombre }}</a>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="btq-card p-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead style="background-color: var(--btq-ivory);">
+                <tr>
+                    <th class="ps-4 py-3 btq-eyebrow">Fecha y Hora</th>
+                    <th class="py-3 btq-eyebrow">Fragancia</th>
+                    <th class="py-3 btq-eyebrow">Socio</th>
+                    <th class="py-3 btq-eyebrow text-center">Movimiento</th>
+                    <th class="py-3 btq-eyebrow text-center">Cantidad</th>
+                    <th class="py-3 btq-eyebrow">Nota / Guía</th>
+                    <th class="pe-4 py-3 btq-eyebrow">Registrado por</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in traslados %}
+                <tr>
+                    <td class="ps-4 small text-muted">{{ t.fecha.strftime('%d/%m/%Y %I:%M %p') }}</td>
+                    <td>
+                        <div class="fw-bold text-dark">{{ t.producto.nombre if t.producto else 'Producto' }}</div>
+                        {% if t.producto %}<small class="text-muted">{{ t.producto.sku }}</small>{% endif %}
+                    </td>
+                    <td>
+                        {% if t.socio %}
+                        <span class="badge rounded-2 px-2 py-1" style="font-size: 0.7rem; background-color: {{ '#6B2D38' if t.socio.color_badge == 'purple' else '#1E3A5F' }}; color: #fff;">{{ t.socio.nombre }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-center">
+                        {% if t.destino == 'bucaramanga' %}
+                        <span class="badge rounded-2 px-2 py-1" style="background-color: #B69354; color: #18181B;">Bogotá → Bucaramanga</span>
+                        {% else %}
+                        <span class="badge rounded-2 px-2 py-1" style="background-color: #1E3A5F; color: #fff;">Bucaramanga → Bogotá</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-center fw-bold fs-6">{{ t.cantidad }}</td>
+                    <td class="small text-muted">{{ t.observacion or '—' }}</td>
+                    <td class="pe-4 small text-muted">{{ t.usuario.nombre if t.usuario else 'Sistema' }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center py-5 text-muted">No hay traslados registrados con los filtros seleccionados.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

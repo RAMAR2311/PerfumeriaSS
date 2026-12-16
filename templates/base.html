@@ -921,9 +921,13 @@
                         </a>
                         <div class="collapse {% if request.path.startswith('/inventory') or request.path.startswith('/sales/catalogo') %}show{% endif %}" id="collapseInventario">
                             <div class="sidebar-submenu-box">
-                                <a class="sidebar-sub-item {% if request.path.startswith('/inventory') %}active{% endif %}" href="/inventory">
+                                <a class="sidebar-sub-item {% if request.path.startswith('/inventory') and not request.path.startswith('/inventory/traslados') %}active{% endif %}" href="/inventory">
                                     <i class="fa-solid fa-box-open" style="color: #059669;"></i>
                                     <span>Inventario Tienda</span>
+                                </a>
+                                <a class="sidebar-sub-item {% if request.path.startswith('/inventory/traslados') %}active{% endif %}" href="/inventory/traslados">
+                                    <i class="fa-solid fa-truck-fast" style="color: #B69354;"></i>
+                                    <span>Envíos / Traslados</span>
                                 </a>
                                 <a class="sidebar-sub-item {% if request.path.startswith('/sales/catalogo') %}active{% endif %}" href="/sales/catalogo">
                                     <i class="fa-solid fa-book-open" style="color: #0D9488;"></i>
